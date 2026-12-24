@@ -1,31 +1,13 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.app-shell { --ribbon-night: #1d3350; --ribbon-dusk: #a87f8e; --ribbon-day: #9cc7dd; --shard-red: #f08a7c; --shard-black: #a9bccb; --wax: #e9bd6b; }
-.sky-ui--light { --ribbon-night: #34506d; --ribbon-dusk: #d9a79a; --ribbon-day: #b9dcea; --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #955b08; }
+/* Period colours were checked in both themes: every pair stays apart for colour-blind readers. */
+.app-shell { --scene-night: #14284a; --scene-dusk: #9a6f8c; --scene-day: #5f9fc4; --scene-far: #1b3a52; --scene-near: #122031; --scene-ink: #ffffff; --shard-red: #ff9d8c; --shard-black: #c3d3df; --wax: #e9bd6b; --bar-ink: #0b1828; --bar-season: #4a8fca; --bar-event: #d75e7b; --bar-spirit: #995ff6; --bar-bonus: #b79b31; }
+.sky-ui--light { --scene-night: #2b456b; --scene-dusk: #b98495; --scene-day: #6fb0d2; --scene-far: #a9cbd6; --scene-near: #fafcfc; --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #955b08; --bar-ink: #ffffff; --bar-season: #225c92; --bar-event: #a03350; --bar-spirit: #7a35c9; --bar-bonus: #8c701d; }
 .almanac-page { max-width: 60rem; }
 .almanac-page h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .almanac-page details { margin-block: var(--space-3); }
 .almanac-page summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
 .almanac-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, auto); gap: var(--space-5); align-items: end; }
 .almanac-intro h1 { margin-bottom: var(--space-2); }
-.day-ribbon { grid-column: 1 / -1; margin: 0; }
-.day-ribbon__chart { position: relative; padding-bottom: var(--space-2); }
-.day-ribbon__sky { height: 2.75rem; border-radius: var(--radius-small) var(--radius-small) 0 0; }
-.day-ribbon__hours { position: relative; height: 1.6rem; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border); }
-.day-ribbon__hours span { position: absolute; top: .2rem; padding-left: .3rem; border-left: 1px solid var(--border); }
-.day-ribbon__lane { position: relative; height: 1.5rem; margin-top: .4rem; }
-.day-ribbon__lane--thin { height: .55rem; margin-top: .3rem; }
-.ribbon-mark { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 3px; background: var(--wax); }
-.ribbon-mark--red { background: var(--shard-red); }
-.ribbon-mark--black { background: var(--shard-black); }
-.day-ribbon__now { position: absolute; top: -.35rem; bottom: 0; width: 2px; margin-left: -1px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
-.day-ribbon figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-3); color: var(--muted); font-size: .8rem; }
-.ribbon-key::before { content: ''; display: inline-block; width: .8rem; height: .55rem; margin-right: .4rem; border-radius: 2px; background: var(--wax); }
-.ribbon-key--shard::before { background: linear-gradient(90deg, var(--shard-red) 50%, var(--shard-black) 50%); }
-.shard-now { font-size: 1.35rem; line-height: 1.4; }
-.almanac-page .shard-now { color: var(--muted); }
-.shard-now strong { font-weight: 600; }
-.shard-now--red strong { color: var(--shard-red); }
-.shard-now--black strong { color: var(--shard-black); }
 .countdown { font-variant-numeric: tabular-nums; }
 .timeline-list, .activity-list, .spirit-ledger, .visit-list, .channel-list, .hub-today { list-style: none; margin: 0; padding: 0; }
 .timeline-list > li, .activity-list > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem) 9.5rem; gap: var(--space-2) var(--space-4); align-items: center; padding-block: var(--space-3); border-top: 1px solid var(--border); }
@@ -66,9 +48,149 @@
 .hub-today { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
 .hub-today .countdown { color: var(--muted); }
 .hub-page #season-event .button, .hub-page #traveling-spirit .button { margin-right: var(--space-4); }
+.almanac-page--calendar { max-width: none; }
+.shard-gem { flex: none; overflow: visible; }
+.shard-gem__body { fill: none; stroke: var(--shard-black); stroke-width: 2; stroke-linejoin: round; }
+.shard-gem--red .shard-gem__body { fill: var(--shard-red); stroke: var(--shard-red); }
+.shard-gem__facet { fill: none; stroke: var(--surface); stroke-width: 1; opacity: .7; }
+
+.today { margin-bottom: var(--space-5); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.today__intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-4); padding: 1.75rem 2rem 1.25rem; }
+.today__intro h1 { margin-bottom: var(--space-1); }
+.today__intro .zone-select { flex: 0 1 15rem; }
+.panorama__scene { position: relative; height: 13rem; overflow: hidden; }
+.panorama__land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panorama__orbit { fill: none; stroke: var(--scene-ink); stroke-width: 1.5; stroke-dasharray: 2 6; opacity: .55; vector-effect: non-scaling-stroke; }
+.panorama__hill { fill: var(--scene-near); }
+.panorama__hill--far { fill: var(--scene-far); }
+.panorama__now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(transparent, var(--scene-ink) 30%); }
+.panorama__orb { position: absolute; left: 1px; width: 2.1rem; height: 2.1rem; border-radius: 50%; transform: translate(-50%, -50%); }
+.panorama__orb--sun { background: radial-gradient(circle, #fffbe6 0 42%, #ffe39a 60%, #ffd36f); box-shadow: 0 0 0 .35rem rgba(255,238,184,.35), 0 0 2.5rem .75rem rgba(255,226,150,.6); }
+.panorama__orb--moon { background: radial-gradient(circle at 70% 35%, #c9d7ee 0 16%, transparent 17%), radial-gradient(circle at 35% 62%, #cdd9ee 0 11%, transparent 12%), #f3f6ff; box-shadow: 0 0 2rem .5rem rgba(214,226,255,.45); }
+/* Only the ground line marks the exact span; the storm above it fades out at the sides. */
+.shard-fall { position: absolute; top: 0; bottom: 15%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .3rem; padding-bottom: .55rem; border-bottom: .3rem solid var(--ground); border-radius: 0 0 .2rem .2rem; --beam: rgba(6,14,28,.82); --ground: var(--shard-black); }
+.shard-fall::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--beam), transparent); }
+.shard-fall > * { position: relative; }
+.shard-fall--red { --beam: rgba(128,18,30,.9); --ground: var(--shard-red); }
+.shard-fall .shard-gem { width: 1.35rem; height: 1.85rem; }
+.shard-fall .shard-gem__body { stroke: #fff; }
+.shard-fall--red .shard-gem__body { fill: #ffb1a3; stroke: #ffb1a3; }
+.shard-fall .shard-gem__facet { stroke: #7a1c20; }
+.shard-fall__time { color: #fff; font-size: .85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .shard-fall::before { animation: shard-beam .7s ease-out both; }
+  .shard-fall .shard-gem { animation: shard-land .7s cubic-bezier(.5,0,.8,.6) both; }
+}
+@keyframes shard-beam { from { opacity: 0; } }
+@keyframes shard-land { from { transform: translateY(-9rem); } }
+.panorama__hours { position: relative; height: 1.75rem; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.panorama__hours span { position: absolute; top: .25rem; padding-left: .4rem; border-left: 1px solid var(--border); }
+.today__facts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-5) var(--space-6); padding: 1.25rem 2rem 1.75rem; }
+.today__facts p { margin: 0; }
+.today__shard { display: flex; gap: var(--space-4); align-items: flex-start; }
+.today__shard > .shard-gem { width: 2.4rem; height: 3.3rem; margin-top: .3rem; }
+.today__shard h2 { font-size: 1.75rem; }
+.almanac-page .today__count { margin-top: var(--space-2); color: var(--text); font-weight: 600; }
+.today__count span + span { color: var(--muted); font-weight: 400; }
+.today__wax h2 { margin-bottom: var(--space-2); font-size: 1rem; letter-spacing: 0; }
+.today__wax ul, .month-key, .day-periods, .day-specials, .day-shard ul { list-style: none; margin: 0; padding: 0; }
+.today__wax li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); padding-block: .3rem; border-top: 1px solid var(--border); }
+.today__wax li:first-child { border-top: 0; }
+.today__wax strong { font-weight: 550; }
+.today__wax .countdown { color: var(--muted); }
+.today__wax .is-running .countdown { color: var(--wax); font-weight: 600; }
+
+.month { --date-row: 2.1rem; --bar-row: 1.5rem; --shard-row: 3rem; }
+.month h2 { font-size: 1.9rem; }
+.month__nav { display: flex; gap: var(--space-2); }
+.month__nav .button { min-width: 44px; }
+.month__nav .button:first-child, .month__nav .button:last-child { padding: 0; font-size: 1.4rem; line-height: 1; }
+.month__body { display: grid; grid-template-columns: minmax(0, 1fr) 18.5rem; gap: var(--space-6); align-items: start; }
+.month-grid__weekdays, .month-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.month-grid__weekdays { padding-bottom: var(--space-2); color: var(--muted); font-size: var(--font-small); text-align: center; }
+.month-week { position: relative; border-top: 1px solid var(--border); }
+.month-day { grid-row: 1 / -1; min-width: 0; }
+.month-day + .month-day { border-left: 1px solid color-mix(in srgb, var(--border) 45%, transparent); }
+.month-day button { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: .25rem .3rem .4rem; border: 0; color: var(--text); background: none; text-align: left; cursor: pointer; }
+.month-day button:hover { background: color-mix(in srgb, var(--surface-soft) 60%, transparent); }
+.month-day[aria-selected='true'] button { background: var(--surface-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.month-day button:focus-visible { position: relative; z-index: 2; outline-offset: 0; }
+.month-day button:disabled { cursor: default; }
+.month-day__date { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.month-day button[aria-current] .month-day__date { color: var(--accent-ink); background: var(--accent); font-weight: 700; }
+.month-day--outside .month-day__date, .month-day--outside .month-day__shard { opacity: .65; }
+.month-day__shard { display: flex; align-items: center; gap: .35rem; min-height: 2.2rem; color: var(--muted); font-size: .72rem; line-height: 1.25; overflow-wrap: break-word; }
+.month-day__shard .shard-gem { width: .8rem; height: 1.1rem; }
+.month-day__area { min-width: 0; }
+.month-bar { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; height: 1.25rem; padding-inline: .45rem; color: var(--bar-ink); background: var(--bar); font-size: .75rem; font-weight: 600; line-height: 1; pointer-events: none; }
+.month-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.month-bar--opens { margin-left: 3px; border-start-start-radius: .35rem; border-end-start-radius: .35rem; }
+.month-bar--closes { margin-right: 3px; border-start-end-radius: .35rem; border-end-end-radius: .35rem; }
+.month-bar--spirit.month-bar--opens { border-start-start-radius: 1rem; border-end-start-radius: 1rem; }
+.month-bar--spirit.month-bar--closes { border-start-end-radius: 1rem; border-end-end-radius: 1rem; }
+.month-bar--season, .month-swatch--season, .timeline-list__item--season { --bar: var(--bar-season); }
+.month-bar--event, .month-swatch--event, .timeline-list__item--event { --bar: var(--bar-event); }
+.month-bar--spirit, .month-swatch--spirit, .timeline-list__item--spirit { --bar: var(--bar-spirit); }
+.month-bar--bonus, .month-swatch--bonus, .timeline-list__item--bonus { --bar: var(--bar-bonus); }
+.month-bar--estimate { color: var(--text); background: var(--surface); border: 2px dashed var(--bar-spirit); }
+.month-key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem; }
+.month-key li { display: flex; align-items: center; gap: .4rem; }
+.month-key .shard-gem { width: .75rem; height: 1rem; }
+.month-swatch { flex: none; width: 1.1rem; height: .65rem; border-radius: .2rem; background: var(--bar); }
+.month-swatch--spirit { border-radius: 1rem; }
+.month-swatch--estimate { border: 2px dashed var(--bar-spirit); border-radius: 1rem; background: none; }
+
+.day-details { position: sticky; top: var(--space-4); padding-left: var(--space-5); border-left: 1px solid var(--border); font-size: var(--font-small); }
+.almanac-page .day-details__title { font-size: 1.35rem; font-weight: 550; line-height: 1.3; }
+.day-details p { margin: 0; }
+.day-details > :not(:first-child) { margin-top: var(--space-4); }
+.day-details > .day-details__reset { margin-top: var(--space-1); }
+.day-details .section-note { font-size: .8rem; }
+.day-shard { display: flex; gap: var(--space-3); }
+.day-shard > .shard-gem { width: 1.5rem; height: 2.1rem; }
+.almanac-page .day-shard__place strong { color: var(--text); font-size: 1rem; }
+.day-shard ul { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
+.day-shard li span { color: var(--muted); }
+.day-shard .is-past { color: var(--muted); }
+.day-shard .is-past strong { font-weight: 400; text-decoration: line-through; }
+.day-shard .is-running span { color: var(--wax); font-weight: 600; }
+.day-periods > li { display: flex; gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border); }
+.day-periods .month-swatch { margin-top: .4rem; }
+.day-periods__entry + .day-periods__entry { margin-top: var(--space-3); }
+.day-periods__entry a { display: inline-block; margin-top: .3rem; }
+.day-specials { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.day-specials li { color: var(--muted); }
+.day-specials strong { color: var(--text); }
+.timeline-list__item h3 { display: flex; align-items: baseline; gap: .6rem; }
+.timeline-list__item h3::before { content: ''; flex: none; width: .65rem; height: .65rem; border-radius: .2rem; background: var(--bar); }
+.timeline-list__item--spirit h3::before { border-radius: 50%; }
+.timeline-list__progress { grid-column: 1 / -1; height: .3rem; border-radius: 1rem; background: var(--surface-soft); overflow: hidden; }
+.timeline-list__progress > span { display: block; height: 100%; border-radius: inherit; background: var(--bar); }
+.almanac-page--calendar .activity-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+.almanac-page--calendar .activity-list > li:nth-child(2) { border-top: 0; }
+@media (max-width: 64rem) {
+  .month__body { grid-template-columns: minmax(0, 1fr); }
+  .day-details { position: static; padding: var(--space-5) 0 0; border-left: 0; border-top: 1px solid var(--border); }
+}
 @media (max-width: 40rem) {
   .almanac-intro, .almanac-filters, .timeline-list > li, .timeline-list--archive > li, .activity-list > li, .spirit-ledger summary { grid-template-columns: minmax(0, 1fr); }
   .almanac-page .page-intro, .almanac-page .section-card { padding: 1.25rem; }
   .timeline-list__source { justify-self: start; padding-block: .25rem; }
-  .day-ribbon__hours span:nth-child(odd) { display: none; }
+  .today__intro { padding: 1.25rem 1.25rem 1rem; }
+  .today__intro .zone-select { flex-basis: 100%; }
+  .panorama__scene { height: 10.5rem; }
+  .shard-fall__time { font-size: .75rem; }
+  .panorama__hours span:nth-child(even) { display: none; }
+  .today__facts { grid-template-columns: minmax(0, 1fr); padding: 1rem 1.25rem 1.25rem; }
+  .today__shard h2, .month h2 { font-size: 1.45rem; }
+  .month { --bar-row: .5rem; --shard-row: 1.9rem; }
+  .almanac-page .month { padding-inline: .75rem; }
+  .month-day button { align-items: center; padding: .2rem 0 .3rem; }
+  .month-day__shard { min-height: 0; }
+  .month-day__area, .month-bar > span { display: none; }
+  .month-bar { height: .35rem; padding: 0; }
+  .month-bar--estimate { height: .4rem; }
+  .month-key, .day-details { margin-inline: .5rem; }
+  .almanac-page--calendar .activity-list { grid-template-columns: minmax(0, 1fr); }
+  .almanac-page--calendar .activity-list > li:nth-child(2) { border-top: 1px solid var(--border); }
 }
