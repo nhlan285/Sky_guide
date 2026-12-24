@@ -1,8 +1,8 @@
 # Current state
 
-## 2026-12-24 — Sky calendar and knowledge archive (local branch only)
+## 2026-12-24 — Sky calendar and knowledge archive
 
-Branch `feature/sky-event-archive`, cut from `develop` `eab410c`. Not pushed, merged or deployed.
+Merged into `develop` from `feature/sky-event-archive`, which was cut from `eab410c`. Not on `main` or production.
 The 2026-10-09 handoff below still describes everything else.
 
 - Pages: `/events` (live calendar, shards, recurring activities), `/traveling-spirits` (current, next, estimate,
@@ -20,7 +20,7 @@ The 2026-10-09 handoff below still describes everything else.
   archive data needs a new pin in `scripts/import-archive.mjs`. After January 7, 2027 the calendar has no running
   season or event until one of those is updated.
 
-Next: the owner decides on pushing. The owner also has to create the Discord bot and Meta
+Next: the owner decides when `develop` goes to `main`. The owner also has to create the Discord bot and Meta
 app described in [INTEL_RUNBOOK](INTEL_RUNBOOK.md).
 
 # Handoff — 2026-10-09
