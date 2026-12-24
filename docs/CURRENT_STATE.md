@@ -1,8 +1,25 @@
 # Current state
 
+## 2026-12-24 — Release and month calendar
+
+- Release: `develop` `c252004` was merged into `main` as `7784037` (PR 14) at the owner's request. Production serves it.
+  This replaces the older instruction to keep `main` at `8b371de`, which is still the rollback point.
+- Month calendar, branch `feature/sky-month-calendar`: `/events` opens with a 24-hour landscape (the visitor's own day
+  and night, shards placed by time) and a month grid from July 2019 to three months ahead. Seasons, events, spirit visits
+  and bonuses are bars; days carry their shard. Choosing a day explains it and sets `?day=YYYY-MM-DD`, which can be shared.
+- Grid days are Sky days, midnight to midnight in Los Angeles. Clock times follow the chosen zone.
+- The estimated Traveling Spirit window is dashed and labelled as an estimate. Bonuses with equal dates share one bar.
+- Calendar maths is in `src/data/schedule/month.ts`. The four period colours pass colour-blind and contrast checks in
+  both themes; check them again before changing one.
+- Checks on this branch: 515/516 in the parallel run plus `postgresTransactionKernel` 14/14 alone; the one failure needs
+  `pwsh`. Lint, types, catalogue and build pass. Viewed in Chromium at 1280, 768 and 360 px, light and night themes,
+  Vietnamese and English. Not checked: Safari, a real phone, a screen reader, the sunset theme.
+
+Next: the owner decides on pushing the calendar branch.
+
 ## 2026-12-24 — Sky calendar and knowledge archive
 
-Merged into `develop` from `feature/sky-event-archive`, which was cut from `eab410c`. Not on `main` or production.
+Merged into `develop` from `feature/sky-event-archive`, which was cut from `eab410c`, then released with PR 14.
 The 2026-10-09 handoff below still describes everything else.
 
 - Pages: `/events` (live calendar, shards, recurring activities), `/traveling-spirits` (current, next, estimate,
@@ -20,7 +37,7 @@ The 2026-10-09 handoff below still describes everything else.
   archive data needs a new pin in `scripts/import-archive.mjs`. After January 7, 2027 the calendar has no running
   season or event until one of those is updated.
 
-Next: the owner decides when `develop` goes to `main`. The owner also has to create the Discord bot and Meta
+The owner still has to create the Discord bot and Meta
 app described in [INTEL_RUNBOOK](INTEL_RUNBOOK.md).
 
 # Handoff — 2026-10-09
