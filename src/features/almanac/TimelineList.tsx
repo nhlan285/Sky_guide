@@ -4,8 +4,10 @@ import { StatusBadge } from '../../shared/ui/primitives'
 import { choose, entryName, kindCopy, text } from './copy'
 import { Countdown, moment, skyDates } from './time'
 
-export function AuthorityBadge({ entry }: { entry: Pick<TimelineEntry, 'authority' | 'crossCheck'> }) {
+export function AuthorityBadge({ entry }: { entry: Pick<TimelineEntry, 'authority' | 'crossCheck' | 'spiritIds' | 'detail'> }) {
   const { locale } = useLocale()
+  // The posts print the dates of a visit but never its spirit, nor the dye colours.
+  if (entry.authority === 'official' && (entry.spiritIds.length || entry.detail)) return <StatusBadge tone="info">{text(locale, 'Ngày chính thức', 'Official dates')}</StatusBadge>
   if (entry.authority === 'official') return <StatusBadge tone="info">{text(locale, 'Chính thức', 'Official')}</StatusBadge>
   if (entry.crossCheck === 'match') return <StatusBadge>{text(locale, 'Hai nguồn khớp', 'Two sources agree')}</StatusBadge>
   if (entry.crossCheck === 'differs') return <StatusBadge tone="warning">{text(locale, 'Hai nguồn lệch nhau', 'Sources disagree')}</StatusBadge>

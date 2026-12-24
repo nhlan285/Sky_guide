@@ -53,6 +53,9 @@ test('the calendar shows what runs now, what comes next and when a clock time is
 test('the Traveling Spirit page separates a visit, an announced window and an estimate', t => {
   const visiting = render(t, 'TravelingSpirits', { at: DURING_VISIT })
   assert.match(visiting, /Here now/); assert.match(visiting, /Timid Bookworm/)
+  assert.match(visiting, /Official dates/)
+  const now = visiting.slice(visiting.indexOf('id="ts-now"'), visiting.indexOf('id="ts-estimate"'))
+  assert.match(now.slice(now.indexOf('Timid Bookworm')), /^[\s\S]*?status-badge--info">Official dates</, 'the post gives dates, not the spirit')
   const waiting = render(t, 'TravelingSpirits', { at: CHRISTMAS_EVE })
   assert.match(waiting, /Next visit/); assert.match(waiting, /Spirit not announced yet/)
   assert.match(waiting, /Most recent:<\/?[^>]*>? *<strong>Timid Bookworm|Most recent: <strong>Timid Bookworm/)

@@ -36,3 +36,12 @@ no recurring rule/clock/API/quota/validity inferred. Site All Rights Reserved:
 own factual summary/names/dates only; no full article/images/audio/video mirrored.
 Canonical crosswalk/import and live service still OPEN. The monthly article does
 not identify the voted TS; old K03 upcoming identity is not official confirmation.
+
+## Bản tin tháng 11 và 12 — 2026-12-24
+
+Hai bài "This Month in Sky" được đọc và chép tay ngày tháng vào `src/data/events/official-editions.json`. Chứng cứ và hash: [k06-monthly-editions-2026-12-24.json](evidence/k06-monthly-editions-2026-12-24.json).
+
+- Bài chỉ nêu ngày của các đợt Traveling Spirit, **không nêu tên spirit**. Trang hiển thị nhãn “Ngày chính thức” cho các đợt này; tên spirit đến từ K15.
+- Đợt 31/12/2026 – 03/01/2027 chưa có tên trong nguồn đã đọc.
+- Bài tháng 12 nói pháo hoa chạy mỗi giờ đến 4:00 sáng PST ngày 1/1. K15 ghi chú suất cuối này các năm trước không diễn ra.
+- Chưa tìm thấy bài tháng 1/2027 khi kiểm tra ngày 2026-12-24. Khi có, thêm một edition mới vào file JSON và chạy test.

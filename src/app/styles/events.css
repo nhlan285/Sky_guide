@@ -1,6 +1,6 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .app-shell { --ribbon-night: #1d3350; --ribbon-dusk: #a87f8e; --ribbon-day: #9cc7dd; --shard-red: #f08a7c; --shard-black: #a9bccb; --wax: #e9bd6b; }
-.sky-ui--light { --ribbon-night: #34506d; --ribbon-dusk: #d9a79a; --ribbon-day: #b9dcea; --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #a8690f; }
+.sky-ui--light { --ribbon-night: #34506d; --ribbon-dusk: #d9a79a; --ribbon-day: #b9dcea; --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #955b08; }
 .almanac-page { max-width: 60rem; }
 .almanac-page h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .almanac-page details { margin-block: var(--space-3); }

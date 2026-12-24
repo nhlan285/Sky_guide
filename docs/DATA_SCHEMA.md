@@ -85,7 +85,7 @@ Mỗi dataset: `schemaVersion: integer`, `dataVersion: string`, `generatedAt: Da
 | Field | Kiểu | Quy tắc |
 |---|---|---|
 | id | ID | Khóa provenance |
-| sourceId | enum K01…K15 | Trỏ hồ sơ nguồn có thật; K15 là [ThatSkyApplication utility public](../knowledge/15-thatskyapplication.md), được duyệt riêng cho Item Lookup V1 |
+| sourceId | enum K01…K15, K17 | Trỏ hồ sơ nguồn có thật; [K17](../knowledge/17-skygame-data.md) chỉ hợp lệ ở phía ứng dụng, các ràng buộc Supabase hiện chỉ nhận K01–K15 nên cần migration trước khi ghi K17; K15 là [ThatSkyApplication utility public](../knowledge/15-thatskyapplication.md), được duyệt riêng cho Item Lookup V1 |
 | sourceUrl | string? | URL cụ thể đã xác minh; null nếu chưa có, chặn xuất bản dữ liệu thật chưa truy nguồn được |
 | sourceRecordKey | string? | Page/revision/row/SKU/message identifier khi có |
 | sourceRevision | string? | Không bịa revision cho nguồn không có |
@@ -239,6 +239,17 @@ Validator sau này phải kiểm tra FK, policy/capacity/duplicate equip, z-orde
 `Article {id, revision: string, category: official|leak, title, summary, sourceProvenanceIds, officialEvidenceIds: ID[], factualStatus: official|unconfirmed|disputed|corrected, spoiler: boolean, publishedAt: DateTime?, updatedAt, recordStatus, fixture}` là projection public theo metadata/publication contract chung; `sourceProvenanceIds` là tham chiếu provenance của Article.
 
 `EditorialRecord {id, articleId, state: draft|in_review|approved|rejected|withdrawn, reviewerRef: string?, reviewedAt: DateTime?, decisionNote: string?, sourceEvidenceRefs: string[], revision: string}` chỉ vận hành. Transition approved bắt buộc người duyệt + timestamp + revision nội dung; sửa nội dung làm mất approval cũ và quay review. Review leak không biến leak thành official. Chỉ projection có approval khớp revision và không withdrawn xuất public; không bundle EditorialRecord hoặc message raw.
+
+### Bản đã triển khai — 2026-12-24
+
+Phiên bản tĩnh, chưa dùng database. Khi chuyển sang `Article`/`EditorialRecord`, các bản ghi này cần được ánh xạ.
+
+| Dữ liệu | Model | Ghi chú |
+|---|---|---|
+| Kho lịch sử | `src/data/archive/model.ts` | `endsAt` là mốc loại trừ; mỗi bản ghi có `crossCheck` và `crossCheckNote` |
+| Thông báo chính thức | `src/data/events/officialEditions.ts` | Ngày in trong bài và giờ in trong bài là hai trường riêng |
+| Dòng thời gian | `src/data/schedule/timeline.ts` | Gộp hai nguồn trên; `clock: 'day'` khi nguồn chỉ có ngày |
+| Tin đã duyệt | `src/data/intel/model.ts` | `unconfirmed`, `confirmed`, `debunked`, `removed`; tin cộng đồng chỉ `confirmed` khi có liên kết chính thức |
 
 ## Validation và migration
 
