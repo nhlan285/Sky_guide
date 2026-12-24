@@ -15,7 +15,7 @@
   `pwsh`. Lint, types, catalogue and build pass. Viewed in Chromium at 1280, 768 and 360 px, light and night themes,
   Vietnamese and English. Not checked: Safari, a real phone, a screen reader, the sunset theme.
 
-Next: the owner decides on pushing the calendar branch.
+The owner approved releasing it on 2026-12-24: pull request into `develop`, then into `main`, each merged once Vercel builds it.
 
 ## 2026-12-24 — Sky calendar and knowledge archive
 
