@@ -1,4 +1,5 @@
-import { ContentState } from '../../shared/ui/ContentState'
+import { Component, lazy, Suspense } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { useLocale } from '../../shared/i18n/useLocale'
@@ -6,6 +7,15 @@ import { catalogueSummary } from '../../data/itemLookup/summary.ts'
 import { itemCopy } from '../items/copy.ts'
 import { SourceCredits } from '../items/SourceCredits.tsx'
 import { reviewedAnnouncement } from '../../data/events/manualSchedule'
+
+const HubSeason = lazy(() => import('./HubToday').then(module => ({ default: module.HubSeason })))
+const HubSpirit = lazy(() => import('./HubToday').then(module => ({ default: module.HubSpirit })))
+/** The live lines are an extra: if their chunk fails, the links below still work. */
+class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? null : <Suspense fallback={<p>…</p>}>{this.props.children}</Suspense> }
+}
 
 export function Hub() {
   const { t, locale } = useLocale()
@@ -42,14 +52,15 @@ export function Hub() {
         </SectionCard>
         <SectionCard id="season-event" title={t('hub.season')} className="section-card--featured">
           <p className="section-description">{t('hub.season.desc')}</p>
-          <p>{locale === 'vi' ? 'Xem các mốc từ thông báo tháng 10 của TGC đã đối chiếu thủ công. Chưa có đồng bộ trực tiếp.' : 'View manually reviewed entries from TGC’s October announcement. Live sync is not connected.'}</p>
-          <Link className="button" to="/events">{locale === 'vi' ? 'Xem lịch có nguồn' : 'View sourced schedule'}</Link>
+          <Optional><HubSeason /></Optional>
+          <Link className="button" to="/events">{locale === 'vi' ? 'Mở lịch Sky' : 'Open the Sky calendar'}</Link>
+          <Link className="text-link" to="/archive">{locale === 'vi' ? 'Xem kho lịch sử' : 'Browse the archive'}</Link>
         </SectionCard>
 
         <SectionCard id="traveling-spirit" title={t('hub.ts')}>
           <p className="section-description">{t('hub.ts.desc')}</p>
-          <p>{locale === 'vi' ? 'Xem hai lần ghé đã đối chiếu nguồn của Leaping Dancer; lịch hiện tại chưa được xác minh.' : 'Explore two source-reviewed Leaping Dancer visits; the current schedule is unverified.'}</p>
-          <Link to="/traveling-spirits" className="button">{locale === 'vi' ? 'Xem lịch sử mẫu' : 'View history sample'}</Link>
+          <Optional><HubSpirit /></Optional>
+          <Link to="/traveling-spirits" className="button">{locale === 'vi' ? 'Xem lịch và lịch sử ghé' : 'View visits and history'}</Link>
           <Link to="/spirits" className="text-link">{locale === 'vi' ? 'Tính đường mở khóa cây spirit' : 'Estimate a spirit unlock path'}</Link>
           <p className="section-note">{t('hub.ts.note')}</p>
         </SectionCard>
@@ -87,10 +98,10 @@ export function Hub() {
         <details className="community-panel hub-grid__wide">
           <summary>
             <span className="community-panel__title">{t('hub.community')} <span>{t('hub.community.label')}</span></span>
-            <StatusBadge>{t('status.unapproved')}</StatusBadge>
+            <StatusBadge>{locale === 'vi' ? 'Có người duyệt' : 'Reviewed by a person'}</StatusBadge>
           </summary>
           <div className="community-panel__body">
-            <ContentState kind="unavailable" message={t('hub.community.reason')} />
+            <p>{t('hub.community.reason')}</p><Link className="text-link" to="/leaks">{t('nav.leaks')}</Link>
           </div>
         </details>
       </div>

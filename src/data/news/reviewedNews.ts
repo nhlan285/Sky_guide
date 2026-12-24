@@ -1,5 +1,6 @@
 import hotfix from './hotfix-sample.json' with { type: 'json' }
 import { reviewedAnnouncement } from '../events/manualSchedule.ts'
+import { officialEditions } from '../events/officialEditions.ts'
 import { validatePartialTime, validateSourceRecord } from '../core/index.ts'
 import type { PartialTime, SourceRecord } from '../core/index.ts'
 
@@ -28,6 +29,8 @@ if (!source.valid || source.value.sourceUrl !== hotfixUrl || source.value.verifi
 // Source-scoped reviewed metadata, separate from canonical Article imports and
 // live feeds. Retrieval time is never promoted to publication or modification.
 export const reviewedNews: ReviewedNewsEntry[] = [
+  ...officialEditions.map(({ id, title, publishedOn, source: record }): ReviewedNewsEntry => ({ id, kind: 'announcement', title, date: { value: publishedOn, precision: 'date', timezone: null, rawLabel: null }, dateMeaning: 'publication',
+    version: null, platforms: [], summaryOwnWords: null, publicationInstant: null, updatedInstant: null, canonicalArticleId: null, source: record })),
   { id: 'monthly-oct2026', kind: 'announcement', title: reviewedAnnouncement.title, date: monthlyDate.value, dateMeaning: 'publication', version: null, platforms: [], summaryOwnWords: null, publicationInstant: null, updatedInstant: null, canonicalArticleId: null, source: reviewedAnnouncement.source },
   { id: 'hotfix-34-4-reviewed', kind: 'patch-note', title: hotfix.title, date: releaseDate.value, dateMeaning: 'release', version: hotfix.version, platforms: hotfix.platforms, summaryOwnWords: hotfix.summaryOwnWords, publicationInstant: null, updatedInstant: null, canonicalArticleId: null, source: source.value },
 ]

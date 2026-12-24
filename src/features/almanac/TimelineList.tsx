@@ -1,0 +1,28 @@
+import type { TimelineEntry } from '../../data/schedule/timeline'
+import { useLocale } from '../../shared/i18n/useLocale'
+import { StatusBadge } from '../../shared/ui/primitives'
+import { choose, entryName, kindCopy, text } from './copy'
+import { Countdown, moment, skyDates } from './time'
+
+export function AuthorityBadge({ entry }: { entry: Pick<TimelineEntry, 'authority' | 'crossCheck'> }) {
+  const { locale } = useLocale()
+  if (entry.authority === 'official') return <StatusBadge tone="info">{text(locale, 'Chính thức', 'Official')}</StatusBadge>
+  if (entry.crossCheck === 'match') return <StatusBadge>{text(locale, 'Hai nguồn khớp', 'Two sources agree')}</StatusBadge>
+  if (entry.crossCheck === 'differs') return <StatusBadge tone="warning">{text(locale, 'Hai nguồn lệch nhau', 'Sources disagree')}</StatusBadge>
+  return <StatusBadge>{text(locale, 'Một nguồn cộng đồng', 'One community source')}</StatusBadge>
+}
+
+export function TimelineList({ entries, now, zone }: { entries: readonly TimelineEntry[]; now: number; zone: string }) {
+  const { locale } = useLocale()
+  return <ul className="timeline-list">{entries.map(entry => {
+    const running = entry.start <= now
+    // Hourly shows count down to the next one while the period runs.
+    const next = running && entry.everyMinutes ? entry.start + Math.ceil((now - entry.start + 1) / (entry.everyMinutes * 60_000)) * entry.everyMinutes * 60_000 : null
+    return <li key={entry.id}>
+      <div><h3>{entryName(entry, locale)}</h3><p>{choose(locale, kindCopy[entry.kind])}, {entry.clock === 'day' ? skyDates(entry.start, entry.end, locale) : `${moment(entry.start, zone, locale)}${entry.end ? ` – ${moment(entry.end, zone, locale)}` : ''}`}</p></div>
+      <div className="timeline-list__when">{running ? <>{next && next <= entry.end! ? <Countdown key={next} to={next} prefix={text(locale, 'Đợt kế sau', 'Next show in')} /> : null}<Countdown key={entry.end} to={entry.end!} prefix={text(locale, 'Còn', 'Ends in')} /></> : <Countdown key={entry.start} to={entry.start} prefix={text(locale, 'Bắt đầu sau', 'Starts in')} />}
+        <span className="timeline-list__clock">{running ? `${text(locale, 'đến', 'until')} ${moment(entry.end!, zone, locale)}` : moment(entry.start, zone, locale)}</span></div>
+      <a className="timeline-list__source" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={entry} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {entryName(entry, locale)}</span></a>
+    </li>
+  })}</ul>
+}

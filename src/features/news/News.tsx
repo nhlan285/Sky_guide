@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { filterReviewedNews } from '../../data/news/reviewedNews'
+import { filterReviewedNews, reviewedNews } from '../../data/news/reviewedNews'
 import type { NewsKind } from '../../data/news/reviewedNews'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
@@ -11,8 +11,8 @@ export function News() {
   const entries = filterReviewedNews(query, kind)
   return <div className="information-page">
     <Link className="text-link" to="/hub">← {vi ? 'Về Khám phá' : 'Back to Explore'}</Link>
-    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{vi ? 'Tin chính thức' : 'Official news'}</h1><StatusBadge tone="info">{vi ? 'Hai mẫu đã đối chiếu thủ công' : 'Two manually reviewed samples'}</StatusBadge>
-      <p>{vi ? 'Thông báo TGC và ghi chú hotfix lịch sử, với nguồn gốc rõ ràng. Chưa có luồng tin đồng bộ hoặc kiểm chứng phiên bản mới nhất.' : 'A TGC announcement and a historical hotfix note, with original sources. A synced feed and latest-release verification are unavailable.'}</p>
+    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{vi ? 'Tin chính thức' : 'Official news'}</h1><StatusBadge tone="info">{vi ? `${reviewedNews.length} bài đã đối chiếu thủ công` : `${reviewedNews.length} manually reviewed posts`}</StatusBadge>
+      <p>{vi ? 'Thông báo TGC và ghi chú hotfix lịch sử, với nguồn gốc rõ ràng. Chưa có luồng tin đồng bộ hoặc kiểm chứng phiên bản mới nhất.' : 'TGC announcements and a historical hotfix note, with original sources. A synced feed and latest-release verification are unavailable.'}</p>
       <p className="section-note">{vi ? 'Bản đã lưu có thể chưa phản ánh sửa đổi mới. Ngày bài và ngày phát hành được phân biệt; thời điểm đăng hoặc sửa chính xác còn chưa rõ.' : 'Stored reviews may miss newer edits. Article dates and release dates remain distinct; exact publication and modification instants are unknown.'}</p>
     </div>
     <TextInput id={`${id}-query`} type="search" label={vi ? 'Tìm tiêu đề, phiên bản hoặc nền tảng' : 'Search title, version or platform'} value={query} onChange={event => setQuery(event.target.value)} />
