@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
+import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
 import { ConstellationLanding } from '../features/constellation/ConstellationLanding'
 import { SkyAtmosphere } from '../features/constellation/SkyAtmosphere'
 import { SkyControls } from '../features/constellation/SkyControls'
@@ -11,6 +12,14 @@ import { SourceCredits } from '../features/items/SourceCredits.tsx'
 
 const WardrobeEditor = lazy(() => import('../features/wardrobe/WardrobeEditor').then(module => ({ default: module.WardrobeEditor })))
 const Items = lazy(() => import('../features/items/Items').then(module => ({ default: module.Items })))
+const SpiritSamples = lazy(() => import('../features/spirits/SpiritSamples').then(module => ({ default: module.SpiritSamples })))
+const TravelingSpirits = lazy(() => import('../features/spirits/TravelingSpirits').then(module => ({ default: module.TravelingSpirits })))
+const Archive = lazy(() => import('../features/archive/Archive').then(module => ({ default: module.Archive })))
+const Intel = lazy(() => import('../features/intel/Intel').then(module => ({ default: module.Intel })))
+const MusicPlayground = lazy(() => import('../features/music/MusicPlayground').then(module => ({ default: module.MusicPlayground })))
+const MediaSamples = lazy(() => import('../features/media/MediaSamples').then(module => ({ default: module.MediaSamples })))
+const Events = lazy(() => import('../features/events/Events').then(module => ({ default: module.Events })))
+const News = lazy(() => import('../features/news/News').then(module => ({ default: module.News })))
 const MemoizedSkyAtmosphere = memo(SkyAtmosphere)
 
 function focusLookup() {
@@ -52,6 +61,7 @@ function Header() {
         <nav id="main-nav" className={`main-nav${menuOpen ? ' main-nav--open' : ''}`} aria-label={t('a11y.mainNav')}>
           <NavLink to="/" end onClick={closeMenu}>{t('nav.home')}</NavLink>
           <NavLink to="/hub" onClick={closeMenu}>{t('nav.hub')}</NavLink>
+          <NavLink to="/events" onClick={closeMenu}>{t('nav.events')}</NavLink>
           <NavLink to="/items" onClick={closeMenu}>{t('nav.itemLookup')}</NavLink>
           <NavLink to="/wardrobe" onClick={closeMenu}>{t('nav.wardrobe')}</NavLink>
           <NavLink to="/about" onClick={closeMenu}>{t('nav.about')}</NavLink>
@@ -62,7 +72,7 @@ function Header() {
 }
 
 function About() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   return (
     <div className="information-page">
       <div className="page-intro">
@@ -81,6 +91,9 @@ function About() {
       <SectionCard id="about-device" title={t('about.device')}>
         <p>{t('about.device.text')}</p>
         <p>{t('about.device.note')}</p>
+      </SectionCard>
+      <SectionCard id="about-analytics" title={locale === 'vi' ? 'Thống kê truy cập' : 'Visit statistics'}>
+        <p>{locale === 'vi' ? 'Sky Guide dùng Vercel Web Analytics để xem số lượt truy cập các trang công khai. Nội dung outfit, tên outfit đã lưu và dữ liệu trong liên kết chia sẻ không được gửi vào thống kê.' : 'Sky Guide uses Vercel Web Analytics to count visits to public pages. Outfit contents, saved outfit names and share-link data are excluded from analytics.'}</p>
       </SectionCard>
       <Link className="text-link" to="/hub">{t('nav.hub')}</Link>
     </div>
@@ -117,12 +130,12 @@ function Footer() {
 function AppContent() {
   const { pathname, hash } = useLocation()
   const previousLocation = useRef({ pathname, hash })
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { visual } = useTheme()
   const isLanding = pathname === '/'
 
   useEffect(() => {
-    document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname.startsWith('/items') ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
+    document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname.startsWith('/items') ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? (locale === 'vi' ? 'Chuyển động và tiếng gọi' : 'Motion and calls') : pathname === '/music' ? (locale === 'vi' ? 'Chơi nhạc' : 'Music playground') : pathname === '/spirits' ? 'Spirit tree' : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
     const changed = previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash
     previousLocation.current = { pathname, hash }
     if (!hash && !changed) return
@@ -131,7 +144,7 @@ function AppContent() {
     else window.scrollTo({ top: 0 })
     if (hash === '#item-lookup' && pathname === '/hub') focusLookup()
     else target?.focus({ preventScroll: true })
-  }, [pathname, hash, t])
+  }, [pathname, hash, t, locale])
 
   return (
     <div className={`app-shell ${isLanding ? 'app-shell--landing' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
@@ -139,15 +152,23 @@ function AppContent() {
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
       {isLanding ? null : <Header />}
       <main id="main-content" className={isLanding ? 'landing-main' : 'page-width'} tabIndex={-1}>
-        <Routes>
+        <RouteLoadBoundary key={pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
           <Route path="/hub" element={<Hub />} />
           <Route path="/items" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
           <Route path="/items/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
           <Route path="/wardrobe" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><WardrobeEditor /></Suspense>} />
+          <Route path="/spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><SpiritSamples /></Suspense>} />
+          <Route path="/traveling-spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><TravelingSpirits /></Suspense>} />
+          <Route path="/music" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MusicPlayground /></Suspense>} />
+          <Route path="/media" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MediaSamples /></Suspense>} />
+          <Route path="/events" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Events /></Suspense>} />
+          <Route path="/archive" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Archive /></Suspense>} />
+          <Route path="/leaks" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Intel /></Suspense>} />
+          <Route path="/news" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><News /></Suspense>} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
+        </Routes></RouteLoadBoundary>
       </main>
       {isLanding ? null : <Footer />}
     </div>

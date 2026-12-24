@@ -1,15 +1,27 @@
-import { ContentState } from '../../shared/ui/ContentState'
+import { Component, lazy, Suspense } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { catalogueSummary } from '../../data/itemLookup/summary.ts'
 import { itemCopy } from '../items/copy.ts'
 import { SourceCredits } from '../items/SourceCredits.tsx'
+import { officialEditions } from '../../data/events/officialEditions'
+
+const HubSeason = lazy(() => import('./HubToday').then(module => ({ default: module.HubSeason })))
+const HubSpirit = lazy(() => import('./HubToday').then(module => ({ default: module.HubSpirit })))
+/** The live lines are an extra: if their chunk fails, the links below still work. */
+class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? null : <Suspense fallback={<p>…</p>}>{this.props.children}</Suspense> }
+}
 
 export function Hub() {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
   const copy = itemCopy[locale]
+  const latest = officialEditions[0]
   return (
     <div className="hub-page">
       <div className="page-intro hub-hero">
@@ -41,17 +53,27 @@ export function Hub() {
         </SectionCard>
         <SectionCard id="season-event" title={t('hub.season')} className="section-card--featured">
           <p className="section-description">{t('hub.season.desc')}</p>
-          <ContentState kind="unavailable" message={t('hub.season.reason')} />
+          <Optional><HubSeason /></Optional>
+          <Link className="button" to="/events">{locale === 'vi' ? 'Mở lịch Sky' : 'Open the Sky calendar'}</Link>
+          <Link className="text-link" to="/archive">{locale === 'vi' ? 'Xem kho lịch sử' : 'Browse the archive'}</Link>
         </SectionCard>
 
         <SectionCard id="traveling-spirit" title={t('hub.ts')}>
           <p className="section-description">{t('hub.ts.desc')}</p>
-          <ContentState kind="unavailable" message={t('hub.ts.reason')} />
+          <Optional><HubSpirit /></Optional>
+          <Link to="/traveling-spirits" className="button">{locale === 'vi' ? 'Xem lịch và lịch sử ghé' : 'View visits and history'}</Link>
+          <Link to="/spirits" className="text-link">{locale === 'vi' ? 'Tính đường mở khóa cây spirit' : 'Estimate a spirit unlock path'}</Link>
           <p className="section-note">{t('hub.ts.note')}</p>
         </SectionCard>
 
         <SectionCard id="official-news" title={t('hub.news')} className="hub-grid__wide section-card--news">
-          <ContentState kind="unavailable" message={t('hub.news.reason')} />
+          <StatusBadge tone="info">{locale === 'vi' ? 'Nguồn chính thức · đối chiếu thủ công' : 'Official source · manually reviewed'}</StatusBadge>
+          <h3><a className="text-link" href={latest.source.sourceUrl!} target="_blank" rel="noopener noreferrer">{latest.title} ↗</a></h3>
+          <p>{latest.source.attribution} · <time dateTime={latest.publishedOn}>{latest.publishedOn}</time></p>
+          <p>{locale === 'vi' ? 'Một thông báo đã đối chiếu, kèm các mốc trong lịch có nguồn. Chưa có luồng tin đồng bộ tự động.' : 'One reviewed announcement, with entries in the sourced schedule. An automatically synced news feed is unavailable.'}</p>
+          <Link className="text-link" to="/events">{locale === 'vi' ? 'Xem các mốc đã đối chiếu' : 'View reviewed entries'}</Link>
+          <p><Link className="button" to="/news">{locale === 'vi' ? 'Tra cứu tin đã đối chiếu' : 'Browse reviewed news'}</Link></p>
+          <p className="section-note">{locale === 'vi' ? 'Đối chiếu lần cuối' : 'Last reviewed'}: {new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.source.retrievedAt))} · UTC. {locale === 'vi' ? 'Bản đã lưu có thể chưa phản ánh sửa đổi mới của nguồn.' : 'This stored review may miss newer source edits.'}</p>
         </SectionCard>
 
         <SectionCard id="wardrobe" title={t('hub.wardrobe')} className="section-card--wardrobe" badge={<StatusBadge>{t('status.demo')}</StatusBadge>}>
@@ -64,13 +86,23 @@ export function Hub() {
           <p>{t('hub.maps.reason')}</p>
         </SectionCard>
 
+        <SectionCard id="music" title={locale === 'vi' ? 'Chơi nhạc' : 'Music playground'}>
+          <p>{locale === 'vi' ? 'Thử giai điệu trên 15 nốt với âm thanh tự tạo. Chạm hoặc dùng bàn phím.' : 'Try a melody on 15 original tones. Tap or use the keyboard.'}</p>
+          <Link className="button" to="/music">{locale === 'vi' ? 'Mở nhạc cụ' : 'Open instrument'}</Link>
+        </SectionCard>
+
+        <SectionCard id="media" title={locale === 'vi' ? 'Chuyển động và tiếng gọi' : 'Motion and calls'}>
+          <p>{locale === 'vi' ? 'Xem thử mẫu minh họa tự tạo. Chưa cung cấp video hoặc âm thanh Sky thiếu quyền sử dụng.' : 'Preview original illustrative samples. Sky footage and audio remain withheld without reuse rights.'}</p>
+          <Link className="button" to="/media">{locale === 'vi' ? 'Mở bản xem thử' : 'Open previews'}</Link>
+        </SectionCard>
+
         <details className="community-panel hub-grid__wide">
           <summary>
             <span className="community-panel__title">{t('hub.community')} <span>{t('hub.community.label')}</span></span>
-            <StatusBadge>{t('status.unapproved')}</StatusBadge>
+            <StatusBadge>{locale === 'vi' ? 'Có người duyệt' : 'Reviewed by a person'}</StatusBadge>
           </summary>
           <div className="community-panel__body">
-            <ContentState kind="unavailable" message={t('hub.community.reason')} />
+            <p>{t('hub.community.reason')}</p><Link className="text-link" to="/leaks">{t('nav.leaks')}</Link>
           </div>
         </details>
       </div>

@@ -1,27 +1,71 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { LocalizedText } from '../../data/catalog/types'
 import { SLOTS } from '../../data/wardrobe/index'
 import type { Slot } from '../../data/wardrobe/index'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, StatusBadge } from '../../shared/ui/primitives'
-import { demoDefaultSize, demoGeometry, demoPackage, demoPalette } from './demo/demo'
+import { demoDefaultSize, demoPalette } from './demo/demo'
+import { editorGeometry as demoGeometry, editorPackage as demoPackage } from './editorPackage'
+import { equipCatalogPilot } from './catalogPilot'
+import { wardrobeItemIntent, wasWardrobeIntentApplied } from './navigation'
 import { createWardrobeState, wardrobeReducer } from './engine'
 import { deriveRenderModel } from './model'
 import { ItemThumbnail, PaperDoll } from './PaperDoll'
 import { wardrobeCopy } from './copy'
+import { createOutfitStorage } from './persistence'
+import { SavedOutfits } from './SavedOutfits'
+import { OutfitShare } from './OutfitShare'
+import { wardrobeDraft } from './draft'
+import { WardrobeItemIntent } from './WardrobeItemIntent'
 
-const reduce = (state: ReturnType<typeof createWardrobeState>, action: Parameters<typeof wardrobeReducer>[1]) => wardrobeReducer(state, action, demoPackage)
+const reduce = (state: ReturnType<typeof createWardrobeState>, action: Parameters<typeof wardrobeReducer>[1] | { type: 'catalog_item'; itemId: string }) => action.type === 'catalog_item' ? equipCatalogPilot(state, action.itemId, demoPackage) : wardrobeReducer(state, action, demoPackage)
 
 export function WardrobeEditor() {
+  const location = useLocation()
+  const { search } = location
+  const navigate = useNavigate()
   const { locale } = useLocale()
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
   const copy = wardrobeCopy[locale]
-  const [state, dispatch] = useReducer(reduce, null, () => createWardrobeState(demoPackage, demoDefaultSize))
-  const [slot, setSlot] = useState<Slot>('cape')
+  const requestedId = wardrobeItemIntent(search).id
+  const navigationState: unknown = location.state
+  const requestWasApplied = wasWardrobeIntentApplied(navigationState, requestedId)
+  const previousRequest = useRef(requestedId)
+  const [outfitStorage] = useState(() => createOutfitStorage(demoPackage, () => window.localStorage))
+  const [state, dispatch] = useReducer(reduce, null, () => {
+    const initial = createWardrobeState(demoPackage, demoDefaultSize)
+    const draft = wardrobeDraft.read(demoPackage)
+    const library = outfitStorage.read().value
+    const last = library.outfits.find(outfit => outfit.id === library.lastOutfitId)
+    const restored = draft ? wardrobeReducer(initial, { type: 'restore_outfit', snapshot: draft }, demoPackage)
+      : last ? wardrobeReducer(initial, { type: 'restore_outfit', snapshot: last }, demoPackage) : initial
+    return requestedId && !requestWasApplied ? equipCatalogPilot(restored, requestedId, demoPackage) : restored
+  })
+  const [slot, setSlot] = useState<Slot>(() => demoPackage.items.find(item => item.id === requestedId)?.slot ?? 'cape')
+  useEffect(() => {
+    if (previousRequest.current === requestedId) return
+    previousRequest.current = requestedId
+    if (requestedId) {
+      dispatch({ type: 'catalog_item', itemId: requestedId })
+      const item = demoPackage.items.find(item => item.id === requestedId)
+      if (item) setSlot(item.slot)
+    }
+  }, [requestedId])
+  useEffect(() => {
+    if (requestWasApplied || !demoPackage.items.some(item => item.id === requestedId && !item.fixture)) return
+    // Consume this navigation's action, while keeping its contextual return link.
+    // History state survives reload; a fresh lookup Link gets a new empty state.
+    const prior = navigationState !== null && typeof navigationState === 'object' ? navigationState : {}
+    navigate({ pathname: location.pathname, search, hash: location.hash }, {
+      replace: true, state: { ...prior, wardrobeAppliedItem: requestedId },
+    })
+  }, [requestWasApplied, requestedId, navigate, navigationState, location.pathname, search, location.hash])
   const [panel, setPanel] = useState<'picker' | 'outfit'>('picker')
   const { selection } = state
+  useEffect(() => { wardrobeDraft.write(selection, demoPackage) }, [selection])
   const model = useMemo(() => deriveRenderModel(demoPackage, selection, state.effectiveSizeCode), [selection, state.effectiveSizeCode])
   const name = (text: LocalizedText) => text.translations[locale] ?? text.default
   const options = demoPackage.items.filter(item => item.slot === slot)
@@ -29,18 +73,26 @@ export function WardrobeEditor() {
   const current = demoPackage.items.find(item => currentIds.includes(item.id))
   const supportedRegions = current?.dyeRegions.filter(region => region.support === 'demo' && region.maskAssetId && demoGeometry.get(region.maskAssetId)?.paths.length) ?? []
   const equipped = demoPackage.items.filter(item => selection.equippedBySlot[item.slot].includes(item.id))
+  const activeRules = demoPackage.rules.filter(rule => state.appliedRuleIds.includes(rule.id))
+  const ruleReason = (rule: typeof demoPackage.rules[number]) => rule.id === 'demo-rule-tile-small' ? copy.ruleTileSmall : rule.reason
 
   return <div className="wardrobe-editor">
     <div className="wardrobe-intro">
       <div><h1 ref={title} id="page-title" tabIndex={-1}>{copy.title}</h1><p>{copy.subtitle}</p></div>
       <div className="wardrobe-disclosure"><StatusBadge tone="info">{copy.demo}</StatusBadge><p>{copy.disclosure}</p></div>
     </div>
+    <WardrobeItemIntent search={search} selectedIds={Object.values(selection.equippedBySlot).flat()} onEquip={id => dispatch({ type: 'catalog_item', itemId: id })} />
+    <OutfitShare selection={selection} onLoad={snapshot => dispatch({ type: 'restore_outfit', snapshot })} />
     <div className="wardrobe-workspace" data-panel={panel}>
       <section className="wardrobe-preview" aria-labelledby="preview-title">
         <div className="preview-caption"><h2 id="preview-title">{copy.preview}</h2><span>{equipped.length} / {SLOTS.length}</span></div>
         <div className="preview-stage"><PaperDoll model={model} selection={selection} label={copy.previewLabel} /></div>
         <p className="preview-note">{copy.layerHint}</p>
-        <p className="wardrobe-feedback" role="status" aria-live="polite">{state.issue ? copy.error : model.warnings.length ? copy.renderError : equipped.map(item => name(item.name)).join(' · ') || copy.empty}</p>
+        <p className="wardrobe-feedback" role="status" aria-live="polite">{state.issue ? copy.issues[state.issue] : model.warnings.length ? model.warnings.map(warning => copy.warnings[warning]).join(' ') : equipped.map(item => name(item.name)).join(' · ') || copy.empty}</p>
+        {state.issueRuleIds.length > 0 && <ul className="wardrobe-small">{state.issueRuleIds.map(id => {
+          const rule = demoPackage.rules.find(entry => entry.id === id)
+          return <li key={id}>{id}{rule ? ` · ${ruleReason(rule)}` : ''}</li>
+        })}</ul>}
       </section>
       <div className="wardrobe-panel-switch" role="group" aria-label={copy.controls}>
         <Button aria-pressed={panel === 'picker'} aria-controls="wardrobe-picker" onClick={() => setPanel('picker')}>{copy.picker}</Button>
@@ -97,7 +149,11 @@ export function WardrobeEditor() {
           </label>)}
         </fieldset>
         <p className="wardrobe-small">{copy.sizeNote}</p>
-        {state.effectiveSizeCode !== selection.baseSizeCode && <p className="wardrobe-rule-output">{copy.effective}: {copy.sizes[demoPackage.sizes.findIndex(size => size.code === state.effectiveSizeCode)]}<br />{copy.base}: {copy.sizes[demoPackage.sizes.findIndex(size => size.code === selection.baseSizeCode)]}</p>}
+        {activeRules.length > 0 && <div className="wardrobe-rule-output wardrobe-small" role="status" aria-live="polite">
+          <p>{copy.ruleTitle}</p>
+          <p>{copy.effective}: {copy.sizes[demoPackage.sizes.findIndex(size => size.code === state.effectiveSizeCode)]}<br />{copy.base}: {copy.sizes[demoPackage.sizes.findIndex(size => size.code === selection.baseSizeCode)]}</p>
+          {activeRules.map(rule => <p key={rule.id}>{ruleReason(rule)}</p>)}
+        </div>}
         <ul className="wardrobe-equipped">
           {SLOTS.map(key => <li key={key}><span className="wardrobe-equipped__slot">{copy.slots[key]}</span>
             {selection.equippedBySlot[key].length ? selection.equippedBySlot[key].map(id => {
@@ -111,6 +167,7 @@ export function WardrobeEditor() {
           <Button className="button--quiet" onClick={() => dispatch({ type: 'reset_outfit' })}>{copy.resetOutfit}</Button>
         </div>
         <p className="wardrobe-small">{copy.session}</p>
+        <SavedOutfits storage={outfitStorage} selection={selection} onLoad={snapshot => dispatch({ type: 'restore_outfit', snapshot })} />
       </section>
     </div>
   </div>

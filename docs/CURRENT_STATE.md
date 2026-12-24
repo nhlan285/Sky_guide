@@ -1,79 +1,133 @@
-# Current handoff — 2026-10-04
+# Current state
 
-Branch: `codex/roadmap-data-event-media-refresh`, based on freshly fetched
-`origin/main` **c0c0ee0c55bc11d15a24269b2c0b591fb7940287** — merge PR #10
-`codex/item-images-source-research`. Working tree was clean before this task.
-`origin/develop` is 13 commits behind main / 0 ahead; not used as base or merged.
-Master roadmap: [IMPLEMENTATION_PLAN](plan/IMPLEMENTATION_PLAN.md).
-Active phase: **R0 docs reconciliation**, [task plan](plan/ROADMAP_RECONCILIATION.md).
-R0 docs-only work complete; handoff to R1 after this docs commit/review.
+## 2026-12-24 — Sky calendar and knowledge archive
 
-## Completed product state (scope preserved)
+Merged into `develop` from `feature/sky-event-archive`, which was cut from `eab410c`. Not on `main` or production.
+The 2026-10-09 handoff below still describes everything else.
 
-- Living Sky / responsive atlas and Hub shell are production, per maintainer's
-  current acceptance state. This docs task did not run fresh deployment/browser QA.
-- K15 real Item Lookup: ~1,808 catalogue records, `/items`, `/items/:id`, pinned
-  source/provenance + scoped importer/manifest/loader. K01–K12 and full generic
-  source pipeline do not become DONE from this result.
-- Wardrobe interactive demo uses self-created/fixture assets; no full game assets,
-  persistence/share or visible override completion claimed.
-- R2 runtime routing and Item/Wardrobe CSS collision fixes are in main.
-  [R2 evidence/runbook](plan/R2_RUNTIME_DEBUG.md) preserves scoped validation.
-- **PR #10 merged** in main c0c0ee0: item sizing, verified image/price source
-  research, [dossier](../knowledge/16-image-price-sources.md) and small evidence
-  registry. [Completed source phase](plan/ITEM_IMAGES_PRICE_SOURCES.md).
-  Prior validation: lint/build/catalog/typecheck PASS, 169/169 tests PASS, browser
-  sizing/long-title/empty/missing/mobile checks recorded there; not rerun in R0.
+- Pages: `/events` (live calendar, shards, recurring activities), `/traveling-spirits` (current, next, estimate,
+  history), `/archive` (seasons, events, bonuses and visits since 2019), `/leaks` (approved news only).
+- Data: static and pinned. K15 archive cross-checked against K17, two K06 monthly posts transcribed by hand.
+- Intake: `pnpm intel:collect` and `pnpm intel:review`. Tested with synthetic messages only, never against real
+  Discord or Instagram accounts. The published list is empty.
+- Checks: 506/507 in the parallel run plus `postgresTransactionKernel` 14/14 alone. The one failure is
+  `managementApiTransport.test.mjs`, which needs `pwsh`; this machine does not have it. Lint, types, catalogue and build pass.
+- Viewed on 2026-12-24 in the desktop app's browser (Chromium) at 1280 px and 360 px, light and night themes,
+  Vietnamese and English: no horizontal overflow and no console errors. Filters, keyboard, time zone and the covered
+  leak card were exercised, the last with fake records that were removed. Not checked: Safari, a real phone, a screen
+  reader, the sunset theme.
+- Upkeep: nothing refreshes by itself. New monthly posts go into `src/data/events/official-editions.json`; new
+  archive data needs a new pin in `scripts/import-archive.mjs`. After January 7, 2027 the calendar has no running
+  season or event until one of those is updated.
 
-## R0 changes / decisions
+Next: the owner decides when `develop` goes to `main`. The owner also has to create the Discord bot and Meta
+app described in [INTEL_RUNBOOK](INTEL_RUNBOOK.md).
 
-Documentation only: roadmap task/dependency/feature matrices, active phase plan,
-Architecture/Schema/PRD evolution notes, handoff and direct source/asset/status
-contradictions. No source code, dependencies, corpus, environment or cloud changes.
-All historical DONE task IDs stay DONE; R0 adds P9-R01 only as docs completion.
+# Handoff — 2026-10-09
 
-- Q01 historical CLOSED retained, canonical ownership **SUPERSEDED / EVOLVED**
-  by Q20; projection/manifest/private/export/rights contracts remain.
-- Q15 evolved: free-tier relational DB and R2/S3 storage permitted in architecture;
-  scheduler only with task/quota approval; no automatic paid resources.
-- Q20 central PostgreSQL-compatible canonical metadata + provider-neutral API,
-  object-storage binaries; JSON projection/export/cache/snapshot/rollback/fixture.
-- Q21 role-based itemImage/referenceImages reconciliation, dedupe, Warrior of Love
-  Hair regression and one-season pilot before broader catalogue rollout.
-- Q22 shared Emote/Call-Honk poster/video/audio pipeline + Music stable item IDs,
-  V1 playable → V1.1 Sheets → V1.2 local Compose → V2 separately approved scope.
-- Q23 multi-source Event Engine, IANA LA/DST, effective overrides, live API/LKG;
-  Q14 source verification remains OPEN, K05 optional. Q10 market choice is already
-  USD/US + VND/VN separately iOS/Android; price/mixed/ownership mapping still OPEN.
+## Task / authority / branch
+Master run OPEN; bounded visible V1 progressed while R1 stays OPEN.
+Branch codex/master-plan-execution. Checkpoint parent/current implementation HEAD
+13d8c005e3ccf79aa97f2557558bde0311d5ca7d verified on origin; resolve current HEAD
+and compare remote after this handoff commit. Develop previously8e60468288efbb728007ce4bd33b4500e357c9b1;
+normal integration of verified news milestone authorized next. Main must remain
+8b371de6a2b852e3175a55b5f8de2b9cc11d8b54.
+Master docs/plan/IMPLEMENTATION_PLAN.md; active docs/plan/PRODUCT_V1_EXECUTION.md;
+native docs/plan/POSTGRES_PROVIDER_SELECTION.md. Repo AGENTS absent; user rules1–47.
+Direct takeover authorizes non-destructive Free/$0 work, milestone commit/push and
+history-preserving develop integration after verification. No main/production,
+paid/trial resources, new principal/credentials/privileges, rights inference or
+weakened acceptance gates. Don't confuse bounded pilots with whole roadmap DONE.
 
-Central DB/Event/Music/animated pipeline are **APPROVED/DESIGNED**, implementation
-**OPEN**; no central DB provisioned, no verified event adapter or new clips claimed.
+## Completed visible milestones / decisions
+- Analytics2.0.1 root once; public pathname-only SPA pageviews, no query/hash/private
+  paths/custom events/local collection; no-referrer. Existing sky-guide/dyland1
+  Hobby active, trialnull, Analytics already enabled; no paid/account changes.
+  User dashboard login confirmed. Actual Preview53 pageviews/1visitor,13 paths:
+  /hub14,/wardrobe7,/spirits6,/events4,/items4,/music4,/items/tsa-cosmetic-1011 3,
+  /media3,/traveling-spirits3,/news2,/1,/about1,/items/tsa-cosmetic-81 1. No query/
+  hash paths. Raw POST capture unavailable/OPEN; Production not tested/deployed.
+- Wardrobe14933c1: six exact K15 IDs (cape6/1011/1012,mask4,hair5/10), own illustrative
+  SVG, replacement/preserved slots/save/reload/share/unsupported/mobile accepted.
+  Consumed URL intent fix preserves saved outfit. Full art/calibration/coverage OPEN.
+- Spirit73f09b5:10 nodes/9 edges, R4+L4 unique5C/4H/1AC/six prerequisites/C1 unknown;
+  TS#1152024-06-06/#122020-06-25 distinct, date-only/ends/timezone/tree unknown.
+  Source projections fixed actual Preview failure from excluded knowledge imports;
+  raw corpus stays excluded. Filters/clear/360px Preview accepted. Canonical FK OPEN.
+- Music8641a35/634bc84: original15-note3×5, gesture AudioContext/8 bounded voices,
+  mouse/key/touch/volume/mute/stop/blur/unmount cleanup; sourced Harp81/Piano227
+  both original-tone fallback, no game timbre claim. Actual browser voice pipeline
+  accepted; physical speaker recording unavailable. Full R5 samples/storage OPEN.
+- Media9474401: shared original poster-first, explicit generation/playback; real
+  WebM75.2kB480x480/2.953s and WAV88.2kB/2s observed; one active selected sample,
+  no autoplay/gallery fetch, cleanup/abort/rights-withheld/360px accepted. R4 actual
+  game relations/R2 publishing/rights remain OPEN.
+- Route recoveryb2887e0: genuine missing old Spirit and then Media chunks on updated
+  alias; explicit reload restored page. Second case focused page-title. No injected
+  failure/auto loop/storage deletion; use immutable Preview for ordinary QA.
+- Eventsa822000: official TGC October article published2026-10-02; three date ranges
+  and two explicit interview starts. LA17:30 → HCM07:30Oct28/08:30Nov4, UTC00:30/
+  01:30; date-only ranges unchanged, unknown ends retained. Source/filter/empty/
+  keyboard/vi-en Preview accepted. K06 monthly child capability documented;
+  Helpshift-only manual news input unchanged. No live clock/recurrence/countdown/
+  canonical import. Exact360px QA OPEN (browser ignored override; actual541/1265px
+  no overflow). Snapshot124094B/hashd3b2cbf1ac01fc0d4a41a72d7abeb9c67882a7f7f3b12a6419aae197a0b9fa73 on E:.
+- Newscb26b7a/13d8c00: /news two reviewed metadata samples (monthly announcement,
+  historical Hotfix34.4/PlayStation/iOS), type/title/version/platform filters,
+  empty/clear recovery, source links/publisher/manual freshness/own short summary.
+  Heading release date distinct from article date; publication/update instants,
+  upstream revision/canonical IDs null. No latest/current-availability claim,
+  article body/media/new fetch/provider/DB. Exact13d8c00 Preview READY:
+  https://sky-guide-pvv65xkv9-dyland1.vercel.app/news. Actual browser Hub→News→Events→
+  Hub, IOS/type/conflict-empty/clear, keyboard Tab/Enter, vi/en source/date/unknowns
+  PASS; locale restoredvi;541px no overflow; current-host console clean. /news
+  dashboard ingestion2 views confirmed. Whole live/canonical P3-H07 remains OPEN.
 
-## Validation / blockers / boundaries
+## Modified areas / validation / failure retained
+Events/news source projections/evidence/models/UI, App/Hub/styles/translations,
+analytics public route privacy and source/filter tests; phase/master/handoff.
+Nine focused source/time/filter/privacy tests and lint/typecheck/catalog1808/build
+PASS13d8c00. Full486 PASSa822000. New default full489:488PASS/1FAIL in existing
+postgresTransactionKernel.test.mjs:170 abort assertion (30ms deadlines); raw failure
+retained. Isolated same kernel14/14PASS. Full489/0fail/0skip with original assertions
+and --test-concurrency=4 PASS81787.9912ms. No kernel/test/timeout edits. Kernel can
+reject before dispatch/listener attachment; load-sensitive test assumption is
+suspected, not proven specific failing mode. Default harness stability remains OPEN.
+Usual React Router use-client/build-size warnings unchanged; no checks disabled.
+Raw logs/screenshots/corpora NOT Git: E:/SkyGuideAssets/research/event-manual-2026-10-09/
+(news-full-tests.log, kernel-focused.log, news-full-tests-concurrency4.log,
+news-feed-build.log, events-preview.jpg, news-preview.jpg, news-feed-preview.jpg,
+analytics-pages-preview.jpg). Earlier receipts on E: postgres rehearsal/durable roots.
 
-R0: `Check-Scaffold.ps1`, `Get-PlanTasks.ps1`, bounded Markdown table/fence,
-task/decision uniqueness, dependency/reference and local link-anchor checks,
-historical DONE comparison, docs-only diff review and `git diff --check` PASS.
-No browser QA, feature tests/build, external source fetch or bulk asset work needed
-for Markdown-only changes. Prior 169-test evidence is historical, not R0 validation.
+## Native R1 last verified evidence / blockers
+Hosted sky-guide-dev/tpbydviuknovimroeodm/Dyland'sOrg/SupabaseFree:85tables/40functions/
+323triggers/201policies/16migrations, empty except3singletons. CLI role removed;
+32 original roles/26memberships/10settings exact. K15PASS16479.254ms/30000;39callbacks/
+978checks/6negative ROLLBACK PASS; true HTTP A/B/observer172177/172176/172175 and
+blocking9096ms PASS. All fixture/tempSETROLE same outer ROLLBACK; no hosted mutation
+this continuation. Exactly2 approved PG17.11 isolated local containers source/
+restore6ff3fa7; immutable IDs/image/E mounts in environment.json, networknone,
+noports/1CPU/768MiB each/2GiB task budget. Three old socket directories preserved.
+Native16migrations/durable/crash137(notOOM)/dump→restore85/199/body/ACL/history PASS;
+CAS5→6 winner/loser, distinct231/245/238 and actual BLock blocked byA[231],5 corruption
+checks PASS; source203 vs restore199 intentionally pre-CAS backup. Extra archived
+revision7 vs current8 probe rejected intentionally and rolled back exact85/203.
+Corrected current-release/archived-SHA probe prepared but NOT successfully RUN:
+2026-10-09 read-only readiness still LinuxEngine pipe absent. No new restart/repair/
+SQL. Leased wire/ACK-loss/SDK/Auth/hosted backup/schema down gates OPEN; no R1 close.
 
-No R0 blocker. Future gates: schema/contracts review before DB provisioning;
-provider/task/quota approval; event source/logic verification + KB entries;
-DATA/RIGHTS/TGC per asset. Full game/Wardrobe assets remain legal-gated. Android/VND
-per-SKU, full crosswalk/quantity/ownership mappings and ambiguous media need review.
-Rights unknown fail closed; no paid resources, mass crawl/download or deployment
-authorized by a design-only decision. Commit docs, stop; no main merge/push.
-
-## Exact next implementation slice
-
-**R1: P9-D01–P9-D03 + P9-I01**, refine its detailed phase plan, then implement/review
-provider-neutral relational domain/schema mapping, stable IDs/FKs/revisions/
-soft-delete/tombstone/provenance, public API contracts, AssetRegistry/object-storage
-metadata interface and migration/scaling/backup/restore/rollback strategy using
-small synthetic fixtures. Reuse existing K15 and R2 boundaries.
-
-Review contracts/schema first. **P9-I02 provider selection/provisioning comes only
-after that review and task/quota approval**, then sync/foundation validation.
-Do not start item mass crawl, Event Engine, animated assets or Music before their
-foundation/checkpoint dependencies. R0 ends at the docs commit; refine later phase
-details when that phase begins, not from a full repository reread.
+## Exact next / quota checkpoint
+Usage just verified:5-hour96%used (4%remaining), weekly73%used (27%remaining), credits0.
+Checkpoint/push immediately; do not spend reset credit or compact to restore quota.
+Active phase compacted to current scope; native automatic context compaction used
+previously, no pretend manual /compact. Goal tool retains older blocked status and
+cannot be resumed by status tool; do not claim master complete/background progress.
+1. Verify task branch/current HEAD/status and execution/develop/main remote SHA.
+2. After usage permits, resume bounded acceptance gaps: exact360px only if browser
+   capability actually works, raw Analytics POST only if documented capture exists.
+   Don't replay unchanged unavailable APIs or default failure without diagnosis.
+3. If Docker becomes ready, read existing provider plan/E guard/probe, verify both
+   exact approved containers and baseline before the already prepared native probe.
+   Otherwise keep R1 OPEN and audit independent source-ready roadmap work. Sheets/
+   Compose/live feed/push/canonical/media expansion need their dependencies/contracts,
+   not automatic promotion from bounded pilots. No new repair/infrastructure/rights.

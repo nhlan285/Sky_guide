@@ -85,7 +85,7 @@ Mỗi dataset: `schemaVersion: integer`, `dataVersion: string`, `generatedAt: Da
 | Field | Kiểu | Quy tắc |
 |---|---|---|
 | id | ID | Khóa provenance |
-| sourceId | enum K01…K15 | Trỏ hồ sơ nguồn có thật; K15 là [ThatSkyApplication utility public](../knowledge/15-thatskyapplication.md), được duyệt riêng cho Item Lookup V1 |
+| sourceId | enum K01…K15, K17 | Trỏ hồ sơ nguồn có thật; [K17](../knowledge/17-skygame-data.md) chỉ hợp lệ ở phía ứng dụng, các ràng buộc Supabase hiện chỉ nhận K01–K15 nên cần migration trước khi ghi K17; K15 là [ThatSkyApplication utility public](../knowledge/15-thatskyapplication.md), được duyệt riêng cho Item Lookup V1 |
 | sourceUrl | string? | URL cụ thể đã xác minh; null nếu chưa có, chặn xuất bản dữ liệu thật chưa truy nguồn được |
 | sourceRecordKey | string? | Page/revision/row/SKU/message identifier khi có |
 | sourceRevision | string? | Không bịa revision cho nguồn không có |
@@ -208,7 +208,7 @@ Ví dụ **công thức trừu tượng, không phải số liệu game**: một
 
 Full 3D/wardrobe: **pending legal confirmation**. Asset không đủ rights không được lọt public export; có thể dùng `geometric_placeholder` thay thế. Placeholder Wiki vẫn giữ pending và credit, không tự chuyển thành permission_confirmed.
 
-Implementation V1 (2026-10-03): [types/validators](../src/data/wardrobe/index.ts) dùng infrastructure P2-D01/P2-D02; màu trong phiên editor là hex RGB `#rrggbb`, label DyeRegion là LocalizedText. Legal status thiếu chỉ mặc định `pending_legal_confirmation`, không confirmed. [Package demo riêng](../src/features/wardrobe/demo/README.md) được task Wardrobe V1 cho phép deploy như nội dung demo tự tạo: giữ `fixture=true`, không nhập public catalog, không tái dùng fixture SVG Phase 0 và không thay gate export dữ liệu thật. State ghim package/config revision; OutfitSnapshot validator có sẵn nhưng chưa có persistence/share.
+Implementation V1 (2026-10-03): [types/validators](../src/data/wardrobe/index.ts) dùng infrastructure P2-D01/P2-D02; màu trong phiên editor là hex RGB `#rrggbb`, label DyeRegion là LocalizedText. Legal status thiếu chỉ mặc định `pending_legal_confirmation`, không confirmed. [Package demo riêng](../src/features/wardrobe/demo/README.md) được task Wardrobe V1 cho phép deploy như nội dung demo tự tạo: giữ `fixture=true`, không nhập public catalog, không tái dùng fixture SVG Phase 0 và không thay gate export dữ liệu thật. State ghim package/config revision; OutfitSnapshot validator được dùng bởi local library và versioned demo share (P4-W09/P4-W10, 2026-10-04). Public catalog migration vẫn chưa triển khai.
 
 ### Contract Q08 — configurable project / fixture behavior (2026-10-02)
 
@@ -240,6 +240,17 @@ Validator sau này phải kiểm tra FK, policy/capacity/duplicate equip, z-orde
 
 `EditorialRecord {id, articleId, state: draft|in_review|approved|rejected|withdrawn, reviewerRef: string?, reviewedAt: DateTime?, decisionNote: string?, sourceEvidenceRefs: string[], revision: string}` chỉ vận hành. Transition approved bắt buộc người duyệt + timestamp + revision nội dung; sửa nội dung làm mất approval cũ và quay review. Review leak không biến leak thành official. Chỉ projection có approval khớp revision và không withdrawn xuất public; không bundle EditorialRecord hoặc message raw.
 
+### Bản đã triển khai — 2026-12-24
+
+Phiên bản tĩnh, chưa dùng database. Khi chuyển sang `Article`/`EditorialRecord`, các bản ghi này cần được ánh xạ.
+
+| Dữ liệu | Model | Ghi chú |
+|---|---|---|
+| Kho lịch sử | `src/data/archive/model.ts` | `endsAt` là mốc loại trừ; mỗi bản ghi có `crossCheck` và `crossCheckNote` |
+| Thông báo chính thức | `src/data/events/officialEditions.ts` | Ngày in trong bài và giờ in trong bài là hai trường riêng |
+| Dòng thời gian | `src/data/schedule/timeline.ts` | Gộp hai nguồn trên; `clock: 'day'` khi nguồn chỉ có ngày |
+| Tin đã duyệt | `src/data/intel/model.ts` | `unconfirmed`, `confirmed`, `debunked`, `removed`; tin cộng đồng chỉ `confirmed` khi có liên kết chính thức |
+
 ## Validation và migration
 
 - Kiểm tra ID duy nhất, FK tồn tại, không dangling season/spirit/item, tree acyclic và order route duy nhất.
@@ -248,3 +259,5 @@ Validator sau này phải kiểm tra FK, policy/capacity/duplicate equip, z-orde
 - Chặn full asset pending, draft leak, fixture và private evidence trong production manifest.
 - Migration có `fromVersion`, `toVersion`, alias mapping và báo cáo field mất; luôn giữ bản export cũ để rollback.
 - Dataset public có thể thiếu module; app hiển thị unavailable thay vì lỗi toàn trang. Kiểm thử hành vi cụ thể nằm trong [Plan](plan/IMPLEMENTATION_PLAN.md).
+
+Demo share implementation: xem [OUTFIT_SHARE](plan/OUTFIT_SHARE.md). Transport "#outfit=v1.<base64url-gzip>", payload allowlist selection + catalogVersion; tối đa 2048 ký tự fragment, 16 KiB UTF-8 sau giải nén, URL tổng tối đa 4096 ký tự. Không chứa local ID/name/savedAt, QR/profile hoặc asset URL. Mở link cần chọn áp dụng, không tự ghi thư viện. Khác revision báo không hỗ trợ; P4-W11 migration vẫn OPEN.

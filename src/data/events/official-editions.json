@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "editions": [
+    {
+      "id": "tmis-2026-12",
+      "title": "This Month in Sky: December 2026 Edition",
+      "publishedOn": "2026-12-04",
+      "sourceHash": "72caa451e21fb39ea6f00fed24375dd029f9a06c05d5e0af4d4858c3d66b56f1",
+      "source": {
+        "id": "k06-tmis-2026-12", "sourceId": "K06",
+        "sourceUrl": "https://www.thatskygame.com/news/this-month-in-sky-december-2026-edition/",
+        "sourceRecordKey": "this-month-in-sky-december-2026-edition", "sourceRevision": null,
+        "retrievedAt": "2026-12-24T07:06:32Z", "observedAt": null,
+        "attribution": "thatgamecompany", "licenseNote": "Dates and names only; page text and media are not copied.",
+        "transformNote": "Transcribed by hand. The page states all dates and times in Pacific time.", "verificationStatus": "verified"
+      },
+      "entries": [
+        { "id": "pearl-end", "kind": "season", "name": "Season of Pearl", "startsOn": null, "endsOn": "2026-12-31", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-season-30" },
+        { "id": "feast", "kind": "event", "name": "Days of Feast", "startsOn": "2026-12-18", "endsOn": "2027-01-07", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-event-98" },
+        { "id": "fireworks", "kind": "event", "name": "New Year fireworks", "startsOn": null, "endsOn": null, "startsAt": "2026-12-31T02:00:00-08:00", "endsAt": "2027-01-01T04:00:00-08:00", "everyMinutes": 60, "archiveId": null },
+        { "id": "giving", "kind": "event", "name": "Days of Giving", "startsOn": "2026-12-04", "endsOn": "2026-12-17", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-event-97" },
+        { "id": "radiance", "kind": "bonus", "name": "Radiance Event", "startsOn": "2026-12-04", "endsOn": "2026-12-17", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-radiance-8" },
+        { "id": "ts-1", "kind": "traveling-spirit", "name": null, "startsOn": "2026-12-03", "endsOn": "2026-12-06", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-traveling-181" },
+        { "id": "ts-2", "kind": "traveling-spirit", "name": null, "startsOn": "2026-12-17", "endsOn": "2026-12-20", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-traveling-182" },
+        { "id": "ts-3", "kind": "traveling-spirit", "name": null, "startsOn": "2026-12-31", "endsOn": "2027-01-03", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": null },
+        { "id": "eden-run", "kind": "community", "name": "Community Eden Run", "startsOn": null, "endsOn": null, "startsAt": "2026-12-18T17:00:00-08:00", "endsAt": null, "everyMinutes": null, "archiveId": null },
+        { "id": "interview-resumes", "kind": "community", "name": "Aviary Interview Stage", "startsOn": null, "endsOn": null, "startsAt": "2027-01-05T17:30:00-08:00", "endsAt": null, "everyMinutes": null, "archiveId": null }
+      ]
+    },
+    {
+      "id": "tmis-2026-11",
+      "title": "This Month in Sky: November 2026 Edition",
+      "publishedOn": "2026-11-10",
+      "sourceHash": "12a4117e361c2e87b86517b48630869f5764bff7750679e52200277065ba6b7f",
+      "source": {
+        "id": "k06-tmis-2026-11", "sourceId": "K06",
+        "sourceUrl": "https://www.thatskygame.com/news/this-month-in-sky-november-2026-edition/",
+        "sourceRecordKey": "this-month-in-sky-november-2026-edition", "sourceRevision": null,
+        "retrievedAt": "2026-12-24T07:06:32Z", "observedAt": null,
+        "attribution": "thatgamecompany", "licenseNote": "Dates and names only; page text and media are not copied.",
+        "transformNote": "Transcribed by hand. The page states all dates and times in Pacific time.", "verificationStatus": "verified"
+      },
+      "entries": [
+        { "id": "update", "kind": "update", "name": "Update 35.5", "startsOn": "2026-11-24", "endsOn": null, "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": null },
+        { "id": "mischief-end", "kind": "event", "name": "Days of Mischief", "startsOn": null, "endsOn": "2026-11-12", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-event-95" },
+        { "id": "style", "kind": "event", "name": "Days of Style", "startsOn": "2026-11-27", "endsOn": "2026-12-10", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-event-96" },
+        { "id": "ts-1", "kind": "traveling-spirit", "name": null, "startsOn": "2026-11-05", "endsOn": "2026-11-08", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-traveling-179" },
+        { "id": "ts-2", "kind": "traveling-spirit", "name": null, "startsOn": "2026-11-19", "endsOn": "2026-11-22", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-traveling-180" },
+        { "id": "returning", "kind": "returning-spirits", "name": null, "startsOn": "2026-11-13", "endsOn": "2026-11-26", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-returning-15" },
+        { "id": "double-hearts", "kind": "bonus", "name": "Double Hearts", "startsOn": "2026-11-13", "endsOn": "2026-11-26", "startsAt": null, "endsAt": null, "everyMinutes": null, "archiveId": "tsa-double-hearts-17" },
+        { "id": "eden-run", "kind": "community", "name": "Community Eden Run", "startsOn": null, "endsOn": null, "startsAt": "2026-11-20T17:00:00-08:00", "endsAt": null, "everyMinutes": null, "archiveId": null }
+      ]
+    }
+  ]
+}

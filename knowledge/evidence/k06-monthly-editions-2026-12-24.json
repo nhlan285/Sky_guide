@@ -1,0 +1,19 @@
+{
+  "evidenceId": "k06-monthly-editions-2026-12-24",
+  "sourceId": "K06",
+  "observedAt": "2026-12-24T07:06:32Z",
+  "publisher": "thatgamecompany",
+  "method": "Two public pages fetched once, read by a person, facts transcribed by hand",
+  "pages": [
+    { "url": "https://www.thatskygame.com/news/this-month-in-sky-december-2026-edition/", "publishedOn": "2026-12-04", "sha256": "72caa451e21fb39ea6f00fed24375dd029f9a06c05d5e0af4d4858c3d66b56f1", "datedStatements": 10 },
+    { "url": "https://www.thatskygame.com/news/this-month-in-sky-november-2026-edition/", "publishedOn": "2026-11-10", "sha256": "12a4117e361c2e87b86517b48630869f5764bff7750679e52200277065ba6b7f", "datedStatements": 8 }
+  ],
+  "transcribedTo": "src/data/events/official-editions.json",
+  "limits": [
+    "Traveling Spirit entries give dates only. Neither page names a spirit.",
+    "The page states dates and times in Pacific time. Dates without a clock time are stored as dates.",
+    "The December page says the fireworks run hourly until 4:00am PST on January 1. K15 notes that this last show did not run in earlier years, so it may not appear.",
+    "Page text, images and video are not copied."
+  ],
+  "rights": "Site is All Rights Reserved. Only names, dates and links are kept."
+}
