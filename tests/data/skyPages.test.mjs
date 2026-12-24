@@ -14,7 +14,7 @@ before(async () => {
     LocaleProvider: await load('/src/shared/i18n/useLocale.tsx', 'LocaleProvider'), Events: await load('/src/features/events/Events.tsx', 'Events'),
     TravelingSpirits: await load('/src/features/spirits/TravelingSpirits.tsx', 'TravelingSpirits'), Archive: await load('/src/features/archive/Archive.tsx', 'Archive'),
     Intel: await load('/src/features/intel/Intel.tsx', 'Intel'), IntelCard: await load('/src/features/intel/IntelCard.tsx', 'IntelCard'),
-    HubSeason: await load('/src/features/hub/HubToday.tsx', 'HubSeason'), HubSpirit: await load('/src/features/hub/HubToday.tsx', 'HubSpirit'),
+    Hub: await load('/src/features/hub/Hub.tsx', 'Hub'), HubSeason: await load('/src/features/hub/HubToday.tsx', 'HubSeason'), HubSpirit: await load('/src/features/hub/HubToday.tsx', 'HubSpirit'),
   }
 })
 after(() => server?.close())
@@ -48,6 +48,17 @@ test('the calendar shows what runs now, what comes next and when a clock time is
   assert.match(html, /counted from the daily reset/)
   assert.match(html, /not a TGC timetable/)
   assert.match(render(t, 'Events', { at: LONG_AFTER }), /No season or event is running in the reviewed data/)
+})
+
+test('the ribbon looks ahead across the daily reset', t => {
+  // Ten minutes before the reset, on a day without shards: tomorrow's must already show.
+  const label = render(t, 'Events', { at: '2026-12-24T07:50:00Z' }).match(/role="img" aria-label="([^"]+)"/)[1]
+  assert.match(label, /The next 24 hours\. Shards: \d\d:\d\d–\d\d:\d\d/)
+  assert.match(label, /Polluted Geyser: every 2 hours, next at \d\d:05/)
+})
+
+test('the hub lines follow the newest official post', t => {
+  assert.match(render(t, 'Hub', { at: CHRISTMAS_EVE }), /This Month in Sky: December 2026 Edition/)
 })
 
 test('the Traveling Spirit page separates a visit, an announced window and an estimate', t => {

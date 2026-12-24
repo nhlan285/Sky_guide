@@ -6,7 +6,7 @@ import { useLocale } from '../../shared/i18n/useLocale'
 import { catalogueSummary } from '../../data/itemLookup/summary.ts'
 import { itemCopy } from '../items/copy.ts'
 import { SourceCredits } from '../items/SourceCredits.tsx'
-import { reviewedAnnouncement } from '../../data/events/manualSchedule'
+import { officialEditions } from '../../data/events/officialEditions'
 
 const HubSeason = lazy(() => import('./HubToday').then(module => ({ default: module.HubSeason })))
 const HubSpirit = lazy(() => import('./HubToday').then(module => ({ default: module.HubSpirit })))
@@ -21,6 +21,7 @@ export function Hub() {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
   const copy = itemCopy[locale]
+  const latest = officialEditions[0]
   return (
     <div className="hub-page">
       <div className="page-intro hub-hero">
@@ -67,12 +68,12 @@ export function Hub() {
 
         <SectionCard id="official-news" title={t('hub.news')} className="hub-grid__wide section-card--news">
           <StatusBadge tone="info">{locale === 'vi' ? 'Nguồn chính thức · đối chiếu thủ công' : 'Official source · manually reviewed'}</StatusBadge>
-          <h3><a className="text-link" href={reviewedAnnouncement.source.sourceUrl!} target="_blank" rel="noopener noreferrer">{reviewedAnnouncement.title} ↗</a></h3>
-          <p>{reviewedAnnouncement.source.attribution} · <time dateTime={reviewedAnnouncement.publicationDate}>{reviewedAnnouncement.publicationDate}</time></p>
+          <h3><a className="text-link" href={latest.source.sourceUrl!} target="_blank" rel="noopener noreferrer">{latest.title} ↗</a></h3>
+          <p>{latest.source.attribution} · <time dateTime={latest.publishedOn}>{latest.publishedOn}</time></p>
           <p>{locale === 'vi' ? 'Một thông báo đã đối chiếu, kèm các mốc trong lịch có nguồn. Chưa có luồng tin đồng bộ tự động.' : 'One reviewed announcement, with entries in the sourced schedule. An automatically synced news feed is unavailable.'}</p>
           <Link className="text-link" to="/events">{locale === 'vi' ? 'Xem các mốc đã đối chiếu' : 'View reviewed entries'}</Link>
           <p><Link className="button" to="/news">{locale === 'vi' ? 'Tra cứu tin đã đối chiếu' : 'Browse reviewed news'}</Link></p>
-          <p className="section-note">{locale === 'vi' ? 'Đối chiếu lần cuối' : 'Last reviewed'}: {new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reviewedAnnouncement.source.retrievedAt))} · UTC. {locale === 'vi' ? 'Bản đã lưu có thể chưa phản ánh sửa đổi mới của nguồn.' : 'This stored review may miss newer source edits.'}</p>
+          <p className="section-note">{locale === 'vi' ? 'Đối chiếu lần cuối' : 'Last reviewed'}: {new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.source.retrievedAt))} · UTC. {locale === 'vi' ? 'Bản đã lưu có thể chưa phản ánh sửa đổi mới của nguồn.' : 'This stored review may miss newer source edits.'}</p>
         </SectionCard>
 
         <SectionCard id="wardrobe" title={t('hub.wardrobe')} className="section-card--wardrobe" badge={<StatusBadge>{t('status.demo')}</StatusBadge>}>

@@ -10,14 +10,17 @@ The 2026-10-09 handoff below still describes everything else.
 - Data: static and pinned. K15 archive cross-checked against K17, two K06 monthly posts transcribed by hand.
 - Intake: `pnpm intel:collect` and `pnpm intel:review`. Tested with synthetic messages only, never against real
   Discord or Instagram accounts. The published list is empty.
-- Checks: 504/505 in the parallel run plus `postgresTransactionKernel` 14/14 alone. The one failure is
+- Checks: 506/507 in the parallel run plus `postgresTransactionKernel` 14/14 alone. The one failure is
   `managementApiTransport.test.mjs`, which needs `pwsh`; this machine does not have it. Lint, types, catalogue and build pass.
-- Not checked: layout, colour and interaction in a real browser. Contrast was computed from the tokens only.
+- Viewed on 2026-12-24 in the desktop app's browser (Chromium) at 1280 px and 360 px, light and night themes,
+  Vietnamese and English: no horizontal overflow and no console errors. Filters, keyboard, time zone and the covered
+  leak card were exercised, the last with fake records that were removed. Not checked: Safari, a real phone, a screen
+  reader, the sunset theme.
 - Upkeep: nothing refreshes by itself. New monthly posts go into `src/data/events/official-editions.json`; new
   archive data needs a new pin in `scripts/import-archive.mjs`. After January 7, 2027 the calendar has no running
   season or event until one of those is updated.
 
-Next: real-browser review, then the owner decides on pushing. The owner also has to create the Discord bot and Meta
+Next: the owner decides on pushing. The owner also has to create the Discord bot and Meta
 app described in [INTEL_RUNBOOK](INTEL_RUNBOOK.md).
 
 # Handoff — 2026-10-09

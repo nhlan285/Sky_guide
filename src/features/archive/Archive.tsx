@@ -8,7 +8,7 @@ import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, TextInput } from '../../shared/ui/primitives'
 import { AuthorityBadge } from '../almanac/TimelineList'
 import { choose, entryName, kindCopy, text } from '../almanac/copy'
-import { moment, skyDates, useNow } from '../almanac/time'
+import { clock, skyDates, useNow } from '../almanac/time'
 
 const SKY = 'America/Los_Angeles'
 const yearOf = ({ start }: TimelineEntry) => skyDayOf(start).slice(0, 4)
@@ -34,11 +34,12 @@ export function Archive() {
         <div className="input-field"><label htmlFor={`${id}-kind`}>{text(locale, 'Loại', 'Type')}</label><select id={`${id}-kind`} value={kind} onChange={event => setKind(event.target.value as Kind)}><option value="all">{text(locale, 'Tất cả', 'All')}</option><option value="season">{choose(locale, kindCopy.season)}</option><option value="event">{choose(locale, kindCopy.event)}</option><option value="bonus">{choose(locale, kindCopy.bonus)}</option><option value="spirits">{text(locale, 'Spirit ghé', 'Spirit visits')}</option></select></div>
       </div>
       <p role="status">{text(locale, `${rows.length} mục`, `${rows.length} entries`)}</p>
-      {!rows.length ? <Button className="button--quiet" onClick={() => { setQuery(''); setKind('all') }}>{text(locale, 'Xóa bộ lọc', 'Clear filters')}</Button> : <div className="table-scroll" tabIndex={0} role="group" aria-label={text(locale, 'Bảng lịch sử', 'Archive table')}><table className="almanac-table">
-        <thead><tr><th scope="col">{text(locale, 'Thời gian', 'Dates')}</th><th scope="col">{text(locale, 'Tên', 'Name')}</th><th scope="col">{text(locale, 'Nguồn', 'Source')}</th></tr></thead>
-        <tbody>{rows.map(entry => <tr key={entry.id}><td>{entry.clock === 'day' ? skyDates(entry.start, entry.end, locale) : moment(entry.start, SKY, locale)}</td><th scope="row">{entryName(entry, locale)}<span className="almanac-table__kind">{choose(locale, kindCopy[entry.kind])}</span></th>
-          <td><a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={entry} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {entryName(entry, locale)}</span></a>{notes.get(entry.id) ? <span className="almanac-table__kind" lang="en">{notes.get(entry.id)}</span> : null}</td></tr>)}</tbody>
-      </table></div>}
+      {!rows.length ? <Button className="button--quiet" onClick={() => { setQuery(''); setKind('all') }}>{text(locale, 'Xóa bộ lọc', 'Clear filters')}</Button> : <ul className="timeline-list timeline-list--archive">{rows.map(entry => <li key={entry.id}>
+        <div><h3>{entryName(entry, locale)}</h3><p>{choose(locale, kindCopy[entry.kind])}</p></div>
+        <span>{skyDates(entry.start, entry.end, locale)}{entry.clock === 'stated' ? `, ${clock(entry.start, SKY, locale)}` : ''}</span>
+        <a className="timeline-list__source" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={entry} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {entryName(entry, locale)}</span></a>
+        {notes.get(entry.id) ? <p className="timeline-list__note" lang="en">{notes.get(entry.id)}</p> : null}
+      </li>)}</ul>}
       <p className="section-note">{text(locale, '“Ngày chính thức” nghĩa là TGC đã công bố ngày, còn tên spirit hoặc màu do cộng đồng ghi lại.', '“Official dates” means TGC published the dates, while the spirit or colours were recorded by the community.')} {text(locale, 'Ngày theo lịch Los Angeles, như trong thông báo của game. K17 là SkyGame-Data, nguồn dùng để đối chiếu.', 'Dates follow the Los Angeles calendar, as the game announces them. K17 is SkyGame-Data, the source used for cross-checking.')}</p>
     </SectionCard>
     <SectionCard id="archive-source" title={text(locale, 'Kho này từ đâu ra', 'Where this comes from')}>
