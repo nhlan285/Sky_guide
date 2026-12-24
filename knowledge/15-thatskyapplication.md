@@ -16,3 +16,14 @@ Approved by the user for Real Hub Feature V1 (2026-10-03). Community source, not
 Reproduce with `pnpm import:tsa`. Raw source cache is outside the checkout. Static TypeScript AST parsing never runs upstream code; parser/validation/checksum errors stop publication and leave the existing release intact. Import report includes accepted/rejected reasons, exclusions and unknown counts. `pnpm build` validates the generated release and its checksums. Update the pin, timestamp, normalization/catalogue version and explicit client release imports together for a new release.
 
 Output: `data/public/tsa-v1-74007cf878ef/` (manifest plus normalized items/lookup/spirits/seasons/provenance envelopes). Only published, non-fixture, internally valid records are exported. Catalogue scope is 1,808 entries; 1,155 excluded nodes; 0 rejected records; 489 unclassified and 815 without imported known cost. No claim that all upstream fields or every source gate is complete.
+
+## Kho lịch sử và quy luật lặp lại — 2026-12-24
+
+Revision thứ hai được ghim: `bd29139e92f96090fdbf2ad2b18c76e214b0b11f`. Danh mục item vẫn ở revision `74007cf878ef`; hai bản tách riêng và không ghi đè nhau.
+
+- **Kho:** `data/public/sky-archive-v1-bd29139e92f9/` có 31 mùa, 99 sự kiện, 60 đợt nhân thưởng, 198 lần ghé (182 Traveling Spirit, 16 nhóm trở lại) và 175 spirit. Đối chiếu với [K17](17-skygame-data.md) và ghi khác biệt trong từng bản ghi.
+- **Quy luật:** `src/data/schedule/rules.ts` và `shards.ts` viết lại nhịp hoạt động và mảnh vỡ. Kết quả mảnh vỡ khớp bảng tính từ code gốc trong 1.538 ngày (`tests/fixtures/shard-eruptions-k15.json`).
+- **Bản chất:** nhịp do cộng đồng quan sát, không phải lịch của TGC. Sự kiện có thể dời hoặc hủy một đợt.
+- **Thời gian:** nguồn chỉ có ngày thì lưu `clock: 'day'`; mốc đếm ngược là lúc đổi ngày ở Los Angeles.
+- **Chạy lại:** `pnpm import:archive`. Code nguồn được đọc bằng AST tĩnh, không chạy.
+- **Spirit mới:** 5 spirit (`tsa-spirit-213` đến `217`) có trong kho nhưng chưa có trong danh mục item, vì danh mục ở revision cũ hơn.

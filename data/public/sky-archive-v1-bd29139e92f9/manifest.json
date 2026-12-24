@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "sky-archive-v1-bd29139e92f9",
+  "generatedAt": "2026-12-24T07:08:37Z",
+  "dataset": {
+    "path": "archive.json",
+    "sha256": "15c74a92f6fab3b1249ba5cf53f09ae035176b8614a76738904fece768e2f2e9"
+  },
+  "source": {
+    "sourceId": "K15",
+    "repository": "thatskyapplication/thatskyapplication",
+    "revision": "bd29139e92f96090fdbf2ad2b18c76e214b0b11f",
+    "license": "MIT",
+    "files": 319,
+    "treeSha256": "b26301e7b5400c9fa05eb28b3361b6581a7c96461878b40eb02dc5d966631002"
+  },
+  "crossCheck": {
+    "sourceId": "K17",
+    "license": "MIT",
+    "package": "skygame-data",
+    "version": "1.5.13",
+    "repository": "Silverfeelin/SkyGame-Data",
+    "revision": "3cb99790b5fcc56b4a620a0d597db35327c3d01f",
+    "url": "https://unpkg.com/skygame-data@1.5.13/assets/everything.json",
+    "sha256": "865a0f78ca3703b4693c70ea8c99b61ab560f96959842cc9c0e208489c7f1cda",
+    "seasons": {
+      "match": 30,
+      "differs": 1
+    },
+    "events": {
+      "absent": 6,
+      "match": 91,
+      "differs": 2
+    },
+    "visits": {
+      "differs": 8,
+      "match": 189,
+      "absent": 1
+    },
+    "onlyInCrossCheck": [
+      {
+        "kind": "returning",
+        "date": "2023-04-13",
+        "spirits": [
+          "Provoking Performer"
+        ]
+      },
+      {
+        "kind": "returning",
+        "date": "2024-12-09",
+        "spirits": [
+          "Saluting Protector"
+        ]
+      },
+      {
+        "kind": "returning",
+        "date": "2026-06-18",
+        "spirits": [
+          "Playfighting Herbalist"
+        ]
+      }
+    ]
+  }
+}

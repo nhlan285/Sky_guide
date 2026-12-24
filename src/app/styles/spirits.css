@@ -7,6 +7,4 @@
 .spirit-node.is-required { background: var(--surface-soft); border-color: var(--control-border); }
 .spirit-node-detail { display: block; color: var(--muted); font-size: var(--font-small); }
 .spirit-subtotal { font-size: var(--font-section); font-weight: 600; }
-.spirit-visit-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-.spirit-visit-list li { border-left: 2px solid var(--control-border); padding-left: var(--space-4); }
 @media (max-width: 40rem) { .spirit-node-list { grid-template-columns: minmax(0, 1fr); } }

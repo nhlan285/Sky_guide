@@ -13,6 +13,9 @@ quotas. No scheduler, resource, bulk crawl or provider integration is created he
 | K08/K09 guides/media | original article/playlist/video links; bounded oEmbed metadata succeeds for sampled video | preserve author/date/version uncertainty; no binary/frame scraping; metadata errors keep link and unavailable state, never create footage-derived route |
 | K10/K11 stores | dated US/VN listing evidence; no per-SKU endpoint verified | manual observation with platform/market/currency/time; missing SKU/contents stays incomplete; app/range never numeric item fallback |
 | K12 pricing research | public manual search/record/IAP-page sample, one old snapshot | terms prohibit systematic scrape/bulk/competing redistribution; reference/link only until appropriate explicit contract; stats badge is not price API |
+| K14 Discord | bot of the repository owner, REST message reads in the owner's own server; official posts arrive through channel following | private inbox outside Git, human approval, no auto-publish; one retry after a short Retry-After, otherwise stop; never run against real accounts yet |
+| K14 Instagram | Meta Business Discovery for a professional account, latest 25 public posts | same inbox and approval; captions only, media never downloaded; missing token means the source is skipped |
+| K15/K17 archive | pinned GitHub blobs and one pinned npm package file, read once by `pnpm import:archive` | blob or SHA-256 mismatch stops the import and keeps the accepted archive; disagreements are recorded per record |
 
 For a manual research request: use an explicit verified URL, a small set of titles
 and bounded response size/time; retain working data only under E: research. The

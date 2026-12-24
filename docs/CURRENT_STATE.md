@@ -1,4 +1,29 @@
-# Current handoff — 2026-10-09
+# Current state
+
+## 2026-12-24 — Sky calendar and knowledge archive
+
+Merged into `develop` from `feature/sky-event-archive`, which was cut from `eab410c`. Not on `main` or production.
+The 2026-10-09 handoff below still describes everything else.
+
+- Pages: `/events` (live calendar, shards, recurring activities), `/traveling-spirits` (current, next, estimate,
+  history), `/archive` (seasons, events, bonuses and visits since 2019), `/leaks` (approved news only).
+- Data: static and pinned. K15 archive cross-checked against K17, two K06 monthly posts transcribed by hand.
+- Intake: `pnpm intel:collect` and `pnpm intel:review`. Tested with synthetic messages only, never against real
+  Discord or Instagram accounts. The published list is empty.
+- Checks: 506/507 in the parallel run plus `postgresTransactionKernel` 14/14 alone. The one failure is
+  `managementApiTransport.test.mjs`, which needs `pwsh`; this machine does not have it. Lint, types, catalogue and build pass.
+- Viewed on 2026-12-24 in the desktop app's browser (Chromium) at 1280 px and 360 px, light and night themes,
+  Vietnamese and English: no horizontal overflow and no console errors. Filters, keyboard, time zone and the covered
+  leak card were exercised, the last with fake records that were removed. Not checked: Safari, a real phone, a screen
+  reader, the sunset theme.
+- Upkeep: nothing refreshes by itself. New monthly posts go into `src/data/events/official-editions.json`; new
+  archive data needs a new pin in `scripts/import-archive.mjs`. After January 7, 2027 the calendar has no running
+  season or event until one of those is updated.
+
+Next: the owner decides when `develop` goes to `main`. The owner also has to create the Discord bot and Meta
+app described in [INTEL_RUNBOOK](INTEL_RUNBOOK.md).
+
+# Handoff — 2026-10-09
 
 ## Task / authority / branch
 Master run OPEN; bounded visible V1 progressed while R1 stays OPEN.
