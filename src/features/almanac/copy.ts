@@ -1,6 +1,7 @@
 import type { Locale } from '../../shared/i18n/translations'
 import type { OfficialKind } from '../../data/events/officialEditions'
 import type { TimelineEntry } from '../../data/schedule/timeline'
+import type { ShardDay } from '../../data/schedule/shards'
 import { spiritById } from '../../data/archive/archive'
 
 export const text = (locale: Locale, vi: string, en: string) => locale === 'vi' ? vi : en
@@ -30,6 +31,9 @@ export const kindCopy: Record<OfficialKind, Pair> = {
 const bonusCopy: Record<string, Pair> = {
   radiance: ['Radiance Event', 'Radiance Event'], 'double-hearts': ['Nhân đôi tim', 'Double hearts'], 'double-season-light': ['Nhân đôi nến mùa', 'Double season candles'],
 }
+
+export const shardColour = ({ strong }: ShardDay, locale: Locale) => strong ? text(locale, 'Mảnh đỏ', 'Red shard') : text(locale, 'Mảnh đen', 'Black shard')
+export const shardReward = ({ strong, reward }: ShardDay, locale: Locale) => `${reward.toLocaleString(locale)} ${strong ? text(locale, 'nến thăng thiên', 'ascended candles') : text(locale, 'mảnh ánh sáng', 'pieces of light')}`
 
 export const spiritNames = (ids: readonly string[]) => ids.map(id => spiritById.get(id)?.name ?? id).join(', ')
 export function entryName(entry: TimelineEntry, locale: Locale): string {

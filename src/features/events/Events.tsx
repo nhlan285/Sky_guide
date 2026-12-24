@@ -1,49 +1,53 @@
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { archiveManifest } from '../../data/archive/archive'
 import { officialEditions } from '../../data/events/officialEditions'
+import { readDay } from '../../data/schedule/month'
 import { recurringRules, resolveRule } from '../../data/schedule/rules'
-import { SHARD_SOURCE_URL, nextShard, shardOn } from '../../data/schedule/shards'
-import type { ShardDay } from '../../data/schedule/shards'
+import { nextShard } from '../../data/schedule/shards'
 import { timelineAt } from '../../data/schedule/timeline'
-import { addDays, skyDayOf } from '../../data/schedule/zone'
+import { skyDayOf } from '../../data/schedule/zone'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { SectionCard } from '../../shared/ui/primitives'
-import { DayRibbon } from '../almanac/DayRibbon'
+import { ShardGem } from '../almanac/ShardGem'
 import { TimelineList } from '../almanac/TimelineList'
-import { activityCopy, choose, text } from '../almanac/copy'
-import { Countdown, ZoneSelect, clock, moment, useNow, useZone } from '../almanac/time'
+import { activityCopy, choose, shardColour, shardReward, text } from '../almanac/copy'
+import { Countdown, ZoneSelect, moment, useNow, useZone } from '../almanac/time'
+import { DayRibbon } from '../almanac/DayRibbon'
+import { MonthCalendar } from './MonthCalendar'
 
 export function Events() {
   const { locale } = useLocale(), now = useNow(10_000), [zone, setZone] = useZone()
-  const { current, upcoming } = timelineAt(now), today = skyDayOf(now)
-  const { shard, eruption, active } = nextShard(now)
-  const week = Array.from({ length: 7 }, (_, index) => addDays(today, index)).map(day => ({ day, shard: shardOn(day) }))
-  const reward = ({ strong, reward: amount }: ShardDay) => strong
-    ? `${amount.toLocaleString(locale)} ${text(locale, 'nến thăng thiên', 'ascended candles')}` : `${amount.toLocaleString(locale)} ${text(locale, 'mảnh ánh sáng', 'pieces of light')}`
-  const colour = ({ strong }: ShardDay) => strong ? text(locale, 'Mảnh đỏ', 'Red shard') : text(locale, 'Mảnh đen', 'Black shard')
-  const activities = recurringRules.map(rule => ({ rule, ...resolveRule(rule, now) })).filter(({ next }) => next)
-    .sort((a, b) => Number(Boolean(b.current)) - Number(Boolean(a.current)) || a.next!.start - b.next!.start)
+  const today = skyDayOf(now)
+  // Choosing a day re-renders the page; none of this depends on that choice.
+  const { current, upcoming, shard, eruption, active, activities, wax } = useMemo(() => {
+    const rules = recurringRules.map(rule => ({ rule, ...resolveRule(rule, now) }))
+    return { ...timelineAt(now), ...nextShard(now), wax: rules.filter(({ rule }) => rule.category === 'wax'),
+      activities: rules.filter(({ next }) => next).sort((a, b) => Number(Boolean(b.current)) - Number(Boolean(a.current)) || a.next!.start - b.next!.start) }
+  }, [now])
+  // The address only mirrors the choice, so a day can be shared. The router updates
+  // it at low priority, which would drop quick key presses if the grid waited for it.
+  const [search, setSearch] = useSearchParams(), [picked, setPicked] = useState(() => search.get('day')), day = readDay(picked, today)
+  const selectDay = (value: string) => { setPicked(value === today ? null : value); setSearch(value === today ? {} : { day: value }, { replace: true, preventScrollReset: true }) }
   const latest = officialEditions[0]
-  return <div className="information-page almanac-page">
+  return <div className="information-page almanac-page almanac-page--calendar">
     <Link className="text-link" to="/hub">← {text(locale, 'Về Khám phá', 'Back to Explore')}</Link>
-    <div className="page-intro almanac-intro">
-      <div><h1 id="page-title" tabIndex={-1}>{text(locale, 'Lịch Sky', 'Sky calendar')}</h1><p>{text(locale, 'Hôm nay có gì, còn bao lâu và nguồn từ đâu.', 'What is on today, how long it lasts and where each date comes from.')}</p></div>
-      <ZoneSelect zone={zone} onChange={setZone} />
+    <div className="today">
+      <div className="today__intro"><div><h1 id="page-title" tabIndex={-1}>{text(locale, 'Lịch Sky', 'Sky calendar')}</h1><p>{text(locale, '24 giờ tới trên bầu trời của bạn.', 'The next 24 hours in your sky.')}</p></div>
+        <ZoneSelect zone={zone} onChange={setZone} /></div>
       <DayRibbon now={now} zone={zone} />
+      <div className="today__facts">
+        <section id="shard-now" className={`today__shard today__shard--${shard.strong ? 'red' : 'black'}`} aria-labelledby="shard-now-title">
+          <ShardGem strong={shard.strong} />
+          <div><h2 id="shard-now-title">{shard.area}</h2><p>{shard.realm}. {shardColour(shard, locale)}, {text(locale, 'tối đa', 'up to')} {shardReward(shard, locale)}.</p>
+            <p className="today__count">{active ? <Countdown key={eruption.end} to={eruption.end!} prefix={text(locale, 'Đang rơi, còn', 'Down now, ends in')} /> : <Countdown key={eruption.start} to={eruption.start} prefix={text(locale, 'Rơi sau', 'Lands in')} />} <span>{moment(active ? eruption.end! : eruption.start, zone, locale)}</span></p></div>
+        </section>
+        <section className="today__wax" aria-labelledby="wax-title"><h2 id="wax-title">{text(locale, 'Lượt sáp kế tiếp', 'Next wax')}</h2>
+          <ul>{wax.map(({ rule, current: running, next }) => <li key={rule.id} className={running ? 'is-running' : undefined}><strong>{choose(locale, activityCopy[rule.id].name)}</strong> {running ? <Countdown key={running.end} to={running.end!} prefix={text(locale, 'đang mở, còn', 'open, ends in')} /> : <Countdown key={next!.start} to={next!.start} prefix={text(locale, 'sau', 'in')} />}</li>)}</ul></section>
+      </div>
     </div>
 
-    <SectionCard id="shard-now" title={active ? text(locale, 'Mảnh vỡ đang rơi', 'A shard is down now') : text(locale, 'Mảnh vỡ sắp tới', 'Next shard')}>
-      <p className={`shard-now shard-now--${shard.strong ? 'red' : 'black'}`}><strong>{shard.area}</strong> <span>{shard.realm}</span></p>
-      <p>{colour(shard)}, {text(locale, 'tối đa', 'up to')} {reward(shard)}. {active ? <Countdown key={eruption.end} to={eruption.end!} prefix={text(locale, 'Còn', 'Ends in')} /> : <Countdown key={eruption.start} to={eruption.start} prefix={text(locale, 'Rơi sau', 'Lands in')} />} ({moment(active ? eruption.end! : eruption.start, zone, locale)})</p>
-      <details><summary>{text(locale, 'Bảy ngày tới', 'Next seven days')}</summary>
-        <div className="table-scroll" tabIndex={0} role="group" aria-label={text(locale, 'Bảng mảnh vỡ bảy ngày tới', 'Shard table for the next seven days')}><table className="almanac-table">
-          <thead><tr><th scope="col">{text(locale, 'Ngày Sky', 'Sky day')}</th><th scope="col">{text(locale, 'Nơi rơi', 'Where')}</th><th scope="col">{text(locale, 'Giờ rơi', 'Times')}</th></tr></thead>
-          <tbody>{week.map(({ day, shard: value }) => <tr key={day}><th scope="row"><time dateTime={day}>{new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' }).format(new Date(day))}</time></th>
-            {value ? <><td>{colour(value)}<br />{value.area}, {value.realm}</td><td>{value.eruptions.map(({ start, end }) => <span className="time-range" key={start}>{clock(start, zone, locale)}–{clock(end!, zone, locale)}</span>)}</td></> : <td colSpan={2}>{text(locale, 'Không có mảnh vỡ', 'No shard')}</td>}</tr>)}</tbody>
-        </table></div>
-      </details>
-      <p className="section-note">{text(locale, 'Tính theo quy luật cộng đồng đã đối chiếu, không phải lịch của TGC. Một sự kiện có thể dời hoặc hủy mảnh vỡ.', 'Calculated from a community pattern, not a TGC timetable. An event can move or cancel a shard.')} <a href={SHARD_SOURCE_URL} target="_blank" rel="noopener noreferrer">{text(locale, 'Xem quy luật', 'See the pattern')}</a></p>
-    </SectionCard>
+    <MonthCalendar now={now} zone={zone} day={day} onSelect={selectDay} />
 
     <SectionCard id="current-events" title={text(locale, 'Đang diễn ra', 'On now')}>
       {current.length ? <TimelineList entries={current} now={now} zone={zone} /> : <p>{text(locale, 'Không có mùa hoặc sự kiện nào trong dữ liệu đã đối chiếu.', 'No season or event is running in the reviewed data.')}</p>}

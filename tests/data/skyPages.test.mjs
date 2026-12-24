@@ -19,13 +19,13 @@ before(async () => {
 })
 after(() => server?.close())
 
-function render(t, name, { at, locale = 'en', props = {} }) {
+function render(t, name, { at, locale = 'en', props = {}, path = '/' }) {
   t.mock.timers.reset()
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse(at) })
   const previous = globalThis.window
   globalThis.window = { localStorage: { getItem: () => JSON.stringify({ version: 1, value: locale }), setItem() {}, removeItem() {} } }
   try {
-    return renderToStaticMarkup(createElement(pages.LocaleProvider, null, createElement(MemoryRouter, null, createElement(pages[name], props)))).replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
+    return renderToStaticMarkup(createElement(pages.LocaleProvider, null, createElement(MemoryRouter, { initialEntries: [path] }, createElement(pages[name], props)))).replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
   } finally { globalThis.window = previous }
 }
 const CHRISTMAS_EVE = '2026-12-24T12:00:00Z', DURING_VISIT = '2026-12-19T12:00:00Z', NEW_YEAR = '2026-12-31T12:30:00Z', LONG_AFTER = '2027-06-15T12:00:00Z', AUTUMN_CHANGE = '2026-11-01T20:00:00Z'
@@ -52,9 +52,28 @@ test('the calendar shows what runs now, what comes next and when a clock time is
 
 test('the ribbon looks ahead across the daily reset', t => {
   // Ten minutes before the reset, on a day without shards: tomorrow's must already show.
-  const label = render(t, 'Events', { at: '2026-12-24T07:50:00Z' }).match(/role="img" aria-label="([^"]+)"/)[1]
-  assert.match(label, /The next 24 hours\. Shards: \d\d:\d\d–\d\d:\d\d/)
-  assert.match(label, /Polluted Geyser: every 2 hours, next at \d\d:05/)
+  const html = render(t, 'Events', { at: '2026-12-24T07:50:00Z' })
+  assert.match(html.match(/role="img" aria-label="([^"]+)"/)[1], /The next 24 hours\. Shards land at \d\d:\d\d–\d\d:\d\d/)
+  assert.match(html.slice(html.indexOf('id="wax-title"')), /Polluted Geyser<\/strong> <span class="countdown">in 15 minutes/)
+})
+
+test('the month opens on today, or on the day in the address, with that day explained', t => {
+  const selected = html => html.match(/aria-selected="true"[^>]*><button[^>]*aria-label="([^"]+)"/)[1]
+  const details = html => html.slice(html.indexOf('class="day-details"'), html.indexOf('</aside>'))
+  const today = render(t, 'Events', { at: CHRISTMAS_EVE })
+  assert.match(today, />December 2026<\/h2>/); assert.match(selected(today), /^Thursday, December 24, 2026\. Black shard, The Outer Bailey\. Season of Pearl\. Days of Feast$/)
+  assert.equal(today.match(/tabindex="0" aria-current="date"/g)?.length, 1, 'one tab stop, on today')
+  const past = render(t, 'Events', { at: CHRISTMAS_EVE, path: '/events?day=2026-12-05' })
+  for (const name of [/Season of Pearl/, /Days of Giving/, /Doublefive Light Catcher/, /Double hearts/, /Double season candles/, /Radiance Event/]) assert.match(details(past), name)
+  const old = details(render(t, 'Events', { at: CHRISTMAS_EVE, path: '/events?day=2020-06-10' }))
+  assert.match(old, /No shard data before October 2022/); assert.doesNotMatch(old, /shard-gem/)
+})
+
+test('the calendar marks an estimated visit as an estimate, never as an announcement', t => {
+  const html = render(t, 'Events', { at: CHRISTMAS_EVE, path: '/events?day=2027-01-14' }), details = html.slice(html.indexOf('class="day-details"'), html.indexOf('</aside>'))
+  assert.match(html, /month-bar--estimate[^>]*><span>Traveling Spirit, estimate</)
+  assert.match(details, /may visit/); assert.match(details, /not announced/); assert.doesNotMatch(details, /Official/)
+  assert.match(render(t, 'Events', { at: CHRISTMAS_EVE, path: '/events?day=2027-02-10' }), /No season or event has been announced for this day/)
 })
 
 test('the hub lines follow the newest official post', t => {
