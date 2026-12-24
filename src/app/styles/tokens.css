@@ -11,6 +11,7 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+  --stack-gap: 1.5rem;
   --radius-small: .65rem;
   --radius-card: 1.25rem;
   --font-small: .875rem;
@@ -23,6 +24,7 @@
   --surface-soft: #192b3f;
   --text: #ecf3f8;
   --muted: #bac9d6;
+  --faint: #8fa5b7;
   --border: #3a5065;
   --control-border: #809aaf;
   --accent: #d3e9f5;
@@ -36,6 +38,9 @@
   --warning-surface: #473720;
   --danger-text: #ffd4cd;
   --danger-surface: #552d30;
+  --ground-far: #16283c;
+  --item-stage: #202f40;
+  --item-stage-glow: #304357;
   color-scheme: dark;
   color: var(--text);
   background: var(--page);
@@ -46,6 +51,7 @@
   --surface-soft: #e0eaee;
   --text: #163448;
   --muted: #445f70;
+  --faint: #506a7a;
   --border: #b9cbd4;
   --control-border: #6c8798;
   --accent: #244d65;
@@ -59,7 +65,30 @@
   --warning-surface: #f8eacd;
   --danger-text: #8a322b;
   --danger-surface: #f7e4e0;
+  --ground-far: #b9d3d6;
+  --item-stage: #dce5e9;
+  --item-stage-glow: #f0f3f1;
   color-scheme: light;
+}
+.sky-ui--sunset {
+  --page: #1e1828;
+  --surface: #261f30;
+  --surface-soft: #32293d;
+  --text: #f6eff2;
+  --muted: #d2c4ce;
+  --faint: #a896a8;
+  --border: #4d4159;
+  --control-border: #a08ea6;
+  --accent: #f3d9c6;
+  --accent-ink: #3a2430;
+  --focus: #ffe0b0;
+  --scene-label: rgba(30,24,40,.72);
+  --scene-scrim: rgba(24,16,30,.35);
+  --info-text: #d6e2f5;
+  --info-surface: #36405c;
+  --ground-far: #4a3a4f;
+  --item-stage: #443b40;
+  --item-stage-glow: #64514b;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -71,7 +100,7 @@ p { margin: 0 0 var(--space-4); }
 p:last-child { margin-bottom: 0; }
 h1, h2 { margin: 0; line-height: 1.3; font-weight: 550; }
 h1 { font-size: var(--font-title); letter-spacing: -.04em; }
-h2 { font-size: var(--font-section); letter-spacing: -.025em; }
+h2 { font-size: var(--font-section); letter-spacing: -.04em; }
 :where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
 :where(section, h1, main) { scroll-margin-top: 2rem; }
 .app-shell { min-height: 100dvh; position: relative; isolation: isolate; display: flex; flex-direction: column; }

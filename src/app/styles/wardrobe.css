@@ -1,6 +1,5 @@
-.wardrobe-editor { padding-block: 2rem 3rem; }
+.wardrobe-editor { padding-bottom: 3rem; }
 .wardrobe-intro { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 1.75rem; }
-.wardrobe-intro h1 { font-weight: 350; font-size: clamp(2.5rem, 4vw, 3.5rem); }
 .wardrobe-intro > div > p { color: var(--muted); margin-top: .3rem; }
 .wardrobe-disclosure { max-width: 26rem; }
 .wardrobe-intro .wardrobe-disclosure p { color: var(--text); font-size: .8rem; line-height: 1.6; margin-top: .65rem; }
@@ -69,13 +68,16 @@
   .preview-stage { height: clamp(25rem, 58vw, 36rem); }
 }
 @media (max-width: 759px) {
-  .wardrobe-editor { padding-top: 1.25rem; }
   .wardrobe-intro { display: block; margin-bottom: 1.25rem; }
   .wardrobe-disclosure { max-width: none; margin-top: 1rem; }
-  .wardrobe-workspace { display: flex; flex-direction: column; gap: .75rem; }
-  .wardrobe-preview { position: relative; top: auto; width: 100%; padding: 1rem .75rem .5rem; }
-  .preview-stage { height: clamp(19rem, 52svh, 29rem); }
-  .wardrobe-feedback { min-height: 2.6rem; font-size: .75rem; }
+  .wardrobe-workspace { --stage-height: clamp(11rem, 32svh, 18rem); display: flex; flex-direction: column; gap: .75rem; }
+  /* The doll stays in sight while items are chosen; a focused control stops below it. */
+  .wardrobe-preview { top: 0; z-index: 2; width: 100%; padding: .6rem .75rem .5rem; border-radius: var(--radius-card); box-shadow: 0 .75rem 1.25rem -.75rem rgba(4,10,20,.45); }
+  .wardrobe-panel :is(button, input, a, summary) { scroll-margin-top: calc(var(--stage-height) + 7rem); }
+  .preview-stage { height: var(--stage-height); }
+  .preview-note { display: none; }
+  .wardrobe-feedback { min-height: 0; margin-top: .35rem; font-size: .75rem; }
+  .wardrobe-feedback--summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wardrobe-panel-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; width: 100%; }
   .wardrobe-panel-switch button[aria-pressed="false"] { background: var(--surface); color: var(--text); border-color: var(--control-border); }
   .wardrobe-panel { width: 100%; border-radius: 1.25rem; }
@@ -88,6 +90,7 @@
   .wardrobe-palette { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .wardrobe-sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (max-width: 759px) and (max-height: 32rem) { .wardrobe-preview { position: static; } }
 @media (max-width: 420px) {
   .wardrobe-palette { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
   .wardrobe-sizes span { padding-inline: .2rem; line-height: 1.35; }
@@ -96,3 +99,5 @@
 .wardrobe-share h2 { font-size: 1rem; }
 .wardrobe-share__link { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .wardrobe-share__link .input-field { flex: 1 1 16rem; min-width: 0; }
+.wardrobe-incoming--shown { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); padding: var(--space-4); border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); }
+.wardrobe-incoming p { margin: 0; }

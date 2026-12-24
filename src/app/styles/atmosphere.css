@@ -1,5 +1,11 @@
 .sky-atmosphere { position: absolute; inset: 0 0 auto; height: 100%; z-index: 0; overflow: hidden; pointer-events: none; contain: layout paint; }
-.app-shell--hub .sky-atmosphere { height: min(64rem, 100%); mask-image: linear-gradient(#000 0%, #000 22%, rgba(0,0,0,.65) 52%, transparent 100%); }
+/* Inner pages: a band of sky, a hill line, then solid ground, so text never sits on the sky. */
+.app-shell--hub { --header-height: 5rem; --sky-band: 7rem; }
+.app-shell--hub .sky-atmosphere { height: calc(var(--header-height) + var(--sky-band)); }
+.sky-hills { display: none; position: absolute; inset: auto 0 0; width: 100%; height: 3.5rem; }
+.app-shell--hub .sky-hills { display: block; }
+.sky-hills__far { fill: var(--ground-far); }
+.sky-hills__near { fill: var(--page); }
 .sky-layer, .ambient-canvas, .sky-light, .sky-day-haze, .clouds, .sky-horizon { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sky-layer { transition: opacity 1.2s linear; }
 .sky-layer--night { background: radial-gradient(ellipse at 82% 32%, rgba(56,58,109,.25), transparent 44%), linear-gradient(#04091a 0%, #101b38 65%, #1d3049 100%); }
@@ -24,5 +30,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cloud-band { animation: none; }
   .sky-layer, .sky-light, .sky-day-haze, .clouds { transition-duration: 0s; }
+}
+@media (max-width: 1099px) { .app-shell--hub { --header-height: 8.5rem; } }
+@media (max-width: 639px) {
+  .app-shell--hub { --header-height: 5rem; --sky-band: 5rem; }
+  .sky-hills { height: 2.5rem; }
 }
 @media (update: slow) { .cloud-band { animation: none; } }

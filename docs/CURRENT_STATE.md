@@ -1,5 +1,30 @@
 # Current state
 
+## 2026-12-24 — UI upgrade, paused before browser checks
+
+Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. Local only: not pushed, not released. Paused at the owner's request.
+
+Written:
+- One sky band and hill line above solid ground on inner pages; sunset has its own colours, which pass the calendar colour checks.
+- `/hub` opens with today: landscape, next shard, countdowns, news, then a one-row item search.
+- `/events` on phones: a strip keeps the chosen day on screen. `/wardrobe` on phones: sticky preview, share panel below.
+- Menu group for the pages that had no link; visible VI/EN switch. Landing links go to finished pages; Music replaces Maps.
+- `/items`: Vietnamese and unaccented category search, category buttons, six columns on desktop and two on phones, Back returns to
+  the opened card, item names as page titles. `/spirits`: plain names instead of source codes.
+
+Checked: types, lint and 203 related tests pass. In Chromium only `/items` (1280 and 360 px, sunset) and `/spirits` (360 px text).
+
+Still to do, in this order:
+1. View `/`, `/hub`, `/events`, `/wardrobe`, `/news` at 1280 and 360 px in light, night and sunset, in both languages.
+2. Measure text contrast on real pixels (4.5:1), also in the automatic theme around 16:34.
+3. Measure `--header-height` in `atmosphere.css`/`hub.css`: 5rem, and 8.5rem from 640 to 1099 px, are guesses.
+4. Confirm keyboard focus is never hidden behind the sticky wardrobe preview or the calendar strip.
+5. With the clock at 18:50 and 360 px, confirm the moon does not cover a shard time.
+6. Build and compare the entry script with the earlier 376.17 kB (120.93 kB gzip); the archive must stay out of it.
+7. Run the full test suite; remove the unused `.hub-lookup*` rules in `items.css`; align the item detail h1 weight.
+
+Decided against: spirit trails, a news ledger, new fonts, and category drawings in place of missing item images (a test forbids them).
+
 ## 2026-12-24 — Release and month calendar
 
 - Release: `develop` `c252004` was merged into `main` as `7784037` (PR 14) at the owner's request. Production serves it.
@@ -15,7 +40,7 @@
   `pwsh`. Lint, types, catalogue and build pass. Viewed in Chromium at 1280, 768 and 360 px, light and night themes,
   Vietnamese and English. Not checked: Safari, a real phone, a screen reader, the sunset theme.
 
-The owner approved releasing it on 2026-12-24: pull request into `develop`, then into `main`, each merged once Vercel builds it.
+Released on 2026-12-24: PR 15 into `develop` (`b0f89ca`), PR 16 into `main` (`a04348c`). Production serves it.
 
 ## 2026-12-24 — Sky calendar and knowledge archive
 

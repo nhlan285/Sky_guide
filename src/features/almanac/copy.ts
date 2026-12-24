@@ -33,7 +33,7 @@ const bonusCopy: Record<string, Pair> = {
 }
 
 export const shardColour = ({ strong }: ShardDay, locale: Locale) => strong ? text(locale, 'Mảnh đỏ', 'Red shard') : text(locale, 'Mảnh đen', 'Black shard')
-export const shardReward = ({ strong, reward }: ShardDay, locale: Locale) => `${reward.toLocaleString(locale)} ${strong ? text(locale, 'nến thăng thiên', 'ascended candles') : text(locale, 'mảnh ánh sáng', 'pieces of light')}`
+export const shardReward = ({ strong, reward }: ShardDay, locale: Locale) => `${reward.toLocaleString(locale)} ${strong ? text(locale, 'nến thăng hoa', 'ascended candles') : text(locale, 'mảnh ánh sáng', 'pieces of light')}`
 
 export const spiritNames = (ids: readonly string[]) => ids.map(id => spiritById.get(id)?.name ?? id).join(', ')
 export function entryName(entry: TimelineEntry, locale: Locale): string {

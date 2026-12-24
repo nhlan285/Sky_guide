@@ -102,8 +102,9 @@ Failed external images retain their square stage and show a quiet unavailable
 message. Category glyphs do not occupy item image stages. The catalogue sorts
 items with images first, retaining every unmatched item in search and filters.
 
-Cards use lazy/async thumbnails, a square contain stage, 248 px minimum desktop
-width and one column below 640 px. Opaque, subdued stage colors follow all three
+Cards use lazy/async thumbnails and a square contain stage. The grid is dense:
+168 px minimum width on desktop and two columns below 640 px, with item names
+never cut. Category glyphs mark the category buttons only. Opaque, subdued stage colors follow all three
 themes. Detail uses a large image beside identity/context links and separate
 responsive preview/reference grids. Originals are used only at reasonable
 dimensions; larger files retain their API thumbnail. Attribution lives in the

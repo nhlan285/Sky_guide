@@ -68,9 +68,10 @@ export const validateLookupMetadataList = array(validateLookupMetadata)
 export interface LookupFilters { query: string; category: string; slot: string; season: string; spirit: string; acquisition: string }
 export function clearFilters(): LookupFilters { return { query: '', category: '', slot: '', season: '', spirit: '', acquisition: '' } }
 export function normalizeQuery(query: string): string { return query.trim().replace(/\s+/g, ' ').toLowerCase() }
-export function filterEntries(entries: readonly LookupEntry[], filters: LookupFilters): LookupEntry[] {
+// words: extra searchable text for an entry, such as translated category names.
+export function filterEntries(entries: readonly LookupEntry[], filters: LookupFilters, words: (entry: LookupEntry) => string = () => ''): LookupEntry[] {
   const query = normalizeQuery(filters.query)
-  return entries.filter(entry => (!query || normalizeQuery(`${entry.item.name.default} ${entry.identifier} ${entry.upstreamId} ${entry.id} ${entry.wiki?.aliases.join(' ') ?? ''}`).includes(query)) &&
+  return entries.filter(entry => (!query || normalizeQuery(`${entry.item.name.default} ${entry.identifier} ${entry.upstreamId} ${entry.id} ${entry.wiki?.aliases.join(' ') ?? ''} ${words(entry)}`).includes(query)) &&
     (!filters.category || entry.category === filters.category) && (!filters.slot || entry.item.slot === filters.slot) &&
     (!filters.season || entry.item.seasonIds.includes(filters.season)) && (!filters.spirit || entry.item.spiritIds.includes(filters.spirit)) &&
     (!filters.acquisition || entry.offers.some(offer => offer.acquisition === filters.acquisition)))
