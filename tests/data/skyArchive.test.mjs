@@ -26,7 +26,7 @@ test('published archive is the checksummed, attributed release', () => {
 })
 
 test('archive validation fails closed on broken identity, references and ranges', () => {
-  const broken = change => { const copy = structuredClone(archive); change(copy); return validateArchive(copy) }
+  const broken = change => { const copy = globalThis.structuredClone(archive); change(copy); return validateArchive(copy) }
   assert.equal(validateArchive(archive).valid, true)
   for (const change of [
     value => { value.visits[0].spiritIds = ['tsa-spirit-99999'] }, value => { value.visits[0].spiritIds.push(value.visits[1].spiritIds[0]) },
