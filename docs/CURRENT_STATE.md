@@ -1,5 +1,36 @@
 # Current state
 
+## 2026-12-26 — Spirit trees with a candle count
+
+Branch `feature/spirit-trees`, cut from `develop` `70facc4`. Local only: not pushed and not released.
+
+What changed:
+- Data: `data/public/sky-spirit-trees-v1-bd29139e92f9/` holds 218 spirits, 338 trees and 3,714 places on them, from K15 (MIT).
+  `pnpm import:trees` rebuilds it byte for byte. Every item belongs to exactly one spirit.
+- `/spirits` is a directory: search by spirit, season or item name, filter by season, realm and group.
+- `/spirits/:id` shows the tree. Tapping an item adds it and everything below it. Items can be marked as owned. Marks stay on
+  the device under `sky-guide-spirit-marks`. Below the tree: each price, past visits and the source.
+- `/traveling-spirits` shows the tree of the current, announced or latest visitor, with a list of every spirit that returned.
+  Spirit names on that page, `/events`, `/archive`, `/leaks` and `/hub` open the spirit.
+- `/items/:id` names the spirit that has the item, its price, and the price of the whole way up to it.
+
+Rules to keep:
+- Two kinds of tree. `branches` opens item by item, so a pick brings its path. `tiers` (realm spirits, guides, seasons since
+  Migration) opens by friendship; the source does not mark where a tier ends, so only picked items are counted there.
+- `priceCorrections` in `src/data/spiritTrees/trees.ts` holds the one price that two other sources contradict: the Ceasing
+  Commodore cape, 70 candles instead of 20. The item catalogue still says 20; both pages explain the difference.
+- Spirits that never returned have in-season prices only. The two guides of Gratitude and Lightseekers have no tree in K15.
+- `SpiritSamples.tsx` and its `.spirit-node` styles are no longer used. They wait for the owner's approval to be deleted.
+
+Checked on 2026-12-26:
+- Totals against K17: equal, except five Gratitude trees where K17 leaves out in-season hearts, and the corrected cape.
+- 536/537 in the parallel run without `postgresTransactionKernel`; the one failure needs `pwsh`. Lint, types, catalogue and
+  build pass. The trees are a separate 795 kB chunk (43 kB gzip) that the entry script does not load.
+- Chromium: no label covers another on any of the 218 trees at 360, 1000 and 1280 px, in Vietnamese; also in English at 360 px.
+  All three skies, text contrast at least 6:1.
+
+Not checked: Safari, a real phone, a screen reader. The spirit pages also load the 2 MB item image index, as `/items` does.
+
 ## 2026-12-26 — UI upgrade ("One horizon")
 
 Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. The owner approved its release on 2026-12-26:
