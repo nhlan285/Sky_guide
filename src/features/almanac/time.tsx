@@ -44,17 +44,18 @@ export function skyDates(start: number, end: number | null, locale: Locale): str
   return first.getTime() === last.getTime() ? format.format(first) : format.formatRange(first, last)
 }
 
-export function duration(ms: number, locale: Locale): string {
+/** `rough` leaves out the hours when at least two days remain. */
+export function duration(ms: number, locale: Locale, rough = false): string {
   const total = Math.max(0, Math.ceil(ms / 1000)), days = Math.floor(total / 86_400), hours = Math.floor(total / 3600) % 24, minutes = Math.floor(total / 60) % 60, seconds = total % 60
   const unit = (value: number, vi: string, en: string) => `${value} ${text(locale, vi, value === 1 ? en : `${en}s`)}`
-  if (days) return `${unit(days, 'ngày', 'day')}${hours ? ` ${unit(hours, 'giờ', 'hour')}` : ''}`
+  if (days) return `${unit(days, 'ngày', 'day')}${hours && !(rough && days > 1) ? ` ${unit(hours, 'giờ', 'hour')}` : ''}`
   if (hours) return `${unit(hours, 'giờ', 'hour')}${minutes ? ` ${unit(minutes, 'phút', 'minute')}` : ''}`
   return `${minutes ? `${unit(minutes, 'phút', 'minute')} ` : ''}${unit(seconds, 'giây', 'second')}`
 }
 /** Seconds only matter in the last hour; longer waits update every ten seconds. */
-export function Countdown({ to, prefix }: { to: number; prefix: string }) {
+export function Countdown({ to, prefix, rough }: { to: number; prefix: string; rough?: boolean }) {
   const { locale } = useLocale(), [step, setStep] = useState(() => to - Date.now() < 3_600_000 ? 1000 : 10_000), now = useNow(step)
   const wanted = to - now < 3_600_000 ? 1000 : 10_000
   if (wanted !== step) setStep(wanted)
-  return <span className="countdown">{prefix} {duration(to - now, locale)}</span>
+  return <span className="countdown">{prefix} {duration(to - now, locale, rough)}</span>
 }

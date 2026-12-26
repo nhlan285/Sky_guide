@@ -8,7 +8,7 @@ import { archive, archiveManifest, spiritById } from '../../src/data/archive/arc
 import { validateArchive } from '../../src/data/archive/model.ts'
 import { officialEditions } from '../../src/data/events/officialEditions.ts'
 import { timeline, timelineAt } from '../../src/data/schedule/timeline.ts'
-import { estimateNextWindow, spiritRecords, travelingSpiritAt } from '../../src/data/schedule/travelingSpirits.ts'
+import { estimateNextWindow, spiritRecords, travelingSpiritAt, visitPath } from '../../src/data/schedule/travelingSpirits.ts'
 import { skyDayOf } from '../../src/data/schedule/zone.ts'
 import { crossCheckArchive, skyDateLiteral } from '../../scripts/archive/normalize.mjs'
 
@@ -73,6 +73,17 @@ test('window estimate extends the cadence beyond published dates and reports how
   assert.deepEqual([estimate.startsOn, estimate.endsOn], ['2027-01-14', '2027-01-17'])
   assert.ok(estimate.regularGaps <= estimate.observedGaps && estimate.observedGaps === 26)
   assert.equal(estimateNextWindow(Date.parse('2027-01-14T00:00:00-08:00')).startsOn, '2027-01-28')
+})
+
+test('visit path runs from past visits to one estimate, in order, and names no estimated spirit', () => {
+  const states = now => visitPath(now).map(({ state }) => state)
+  assert.deepEqual(states(NOW), ['past', 'past', 'past', 'past', 'next', 'estimate'])
+  assert.deepEqual(states(Date.parse('2026-12-18T12:00:00-08:00')), ['past', 'past', 'past', 'past', 'here', 'next', 'estimate'])
+  assert.deepEqual(states(Date.parse('2027-06-01T12:00:00-07:00')), ['past', 'past', 'past', 'past', 'estimate'])
+  const stops = visitPath(NOW)
+  assert.ok(stops.every((stop, index) => !index || stops[index - 1].end <= stop.start))
+  assert.equal(stops.at(-1).entry, null)
+  assert.deepEqual([skyDayOf(stops.at(-1).start), lastDay(stops.at(-1).end)], ['2027-01-14', '2027-01-17'])
 })
 
 test('absence ranking uses real visits, ignores the running season and unreturned guides', () => {

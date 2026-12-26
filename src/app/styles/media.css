@@ -1,3 +1,8 @@
 .media-selector { max-width: 28rem; }
-.media-poster { display: block; width: 100%; max-width: 24rem; height: auto; margin-bottom: var(--space-3); }
+.media-poster { display: block; width: 100%; max-width: 24rem; height: auto; }
 .media-player { display: block; width: 100%; max-width: 30rem; margin-top: var(--space-3); }
+@media (min-width: 48.01rem) {
+  .media-page .section-card { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--space-6); justify-items: start; align-items: start; }
+  .media-page .media-poster { grid-column: 1; grid-row: 1 / span 8; }
+  .media-page .section-card > :not(.media-poster) { grid-column: 2; }
+}

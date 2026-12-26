@@ -1,5 +1,36 @@
 # Current state
 
+## 2026-12-26 — UI upgrade ("One horizon")
+
+Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. The owner approved its release on 2026-12-26:
+into `develop`, then `main`, each once the Vercel build passes.
+
+What changed:
+- Inner pages: one sky band and hill line on top, solid ground below. Reading pages use a rule between parts, not stacked
+  panels; `/events` keeps its panels. Sunset has its own surfaces, which pass the calendar colour checks.
+- `/hub` opens with today: 24-hour landscape, shard, season, Traveling Spirit, then news, item search with category links,
+  and three doors (wardrobe, music, media). Heights are reserved, so nothing below moves while today's part loads.
+- `/traveling-spirits` opens with a countdown and a path of visits: past, here, announced, and one dashed estimate.
+  The data comes from `visitPath` in `src/data/schedule/travelingSpirits.ts`; below 768 px the path is vertical.
+- `/items`: Vietnamese and unaccented category search, category buttons, six columns on desktop and two on phones. Back
+  returns to the opened card. The detail page shows price and wardrobe action beside the image.
+- `/music`: notes first, settings after. `/leaks`: no empty "approved" card. `/spirits`: plain names, no search for one sample.
+- `/events` on phones: a strip keeps the chosen day on screen. `/wardrobe` on phones: sticky preview, share panel below.
+- Menu group for pages that had no link; visible VI/EN switch. On the landing page, Music replaces Maps, which has no page.
+
+Decided against: spirit trails on item rows, a news ledger, new fonts, and category drawings in place of missing item images
+(a test forbids them).
+
+Checked on 2026-12-26:
+- 517/518 in the parallel run plus `postgresTransactionKernel` 14/14 alone; the one failure needs `pwsh`. Lint, types,
+  catalogue (1808) and build pass. Entry script 377.05 kB (121.5 kB gzip), against 376.17 kB before the upgrade.
+- Chromium at 360, 768 and 1280 px: 13 routes, both languages, no sideways scroll and no uncaught errors. All three skies on
+  the main pages. Text contrast is at least 4.5:1 in 104 measured pairs; keyboard focus stays clear of the sticky parts.
+- Hub load, with today's part delayed by 1.2 s: no movement from 320 to 1280 px on normal days. On 31 December three events
+  run at once and English text still moves the page by about 26 px on phones and near 900 px.
+
+Not checked: Safari, a real phone, a screen reader.
+
 ## 2026-12-24 — Release and month calendar
 
 - Release: `develop` `c252004` was merged into `main` as `7784037` (PR 14) at the owner's request. Production serves it.
@@ -15,7 +46,7 @@
   `pwsh`. Lint, types, catalogue and build pass. Viewed in Chromium at 1280, 768 and 360 px, light and night themes,
   Vietnamese and English. Not checked: Safari, a real phone, a screen reader, the sunset theme.
 
-The owner approved releasing it on 2026-12-24: pull request into `develop`, then into `main`, each merged once Vercel builds it.
+Released on 2026-12-24: PR 15 into `develop` (`b0f89ca`), PR 16 into `main` (`a04348c`). Production serves it.
 
 ## 2026-12-24 — Sky calendar and knowledge archive
 

@@ -32,6 +32,20 @@ export function estimateNextWindow(now: number): WindowEstimate {
   return { startsOn, endsOn: addDays(startsOn, 3), regularGaps: gaps.filter(gap => gap === CADENCE_DAYS).length, observedGaps: gaps.length }
 }
 
+export interface VisitStop { start: number; end: number; entry: TimelineEntry | null; state: 'past' | 'here' | 'next' | 'estimate' }
+
+/** The latest visits, every announced one, then the estimated window, in order. */
+export function visitPath(now: number, past = 4): VisitStop[] {
+  const stop = (state: VisitStop['state']) => (entry: TimelineEntry): VisitStop => ({ start: entry.start, end: entry.end!, entry, state })
+  const { startsOn, endsOn } = estimateNextWindow(now)
+  return [
+    ...windows.filter(({ end }) => end! <= now).slice(-past).map(stop('past')),
+    ...windows.filter(({ start, end }) => start <= now && end! > now).map(stop('here')),
+    ...windows.filter(({ start }) => start > now).map(stop('next')),
+    { start: startOfSkyDay(startsOn), end: startOfSkyDay(addDays(endsOn, 1)), entry: null, state: 'estimate' },
+  ]
+}
+
 export interface SpiritRecord {
   spirit: ArchiveSpirit
   visits: TimelineEntry[]

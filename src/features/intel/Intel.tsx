@@ -21,11 +21,11 @@ export function Intel() {
     <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{text(locale, 'Tin nhanh và tin rò rỉ', 'Quick news and leaks')}</h1>
       <p>{text(locale, 'Tin từ Discord và Instagram, có người đọc và duyệt trước khi đăng. Tin rò rỉ luôn mang nhãn chưa xác nhận và được che lại cho đến khi bạn mở.', 'News from Discord and Instagram, read and approved by a person before it appears. Leaks always say unconfirmed and stay covered until you open them.')}</p></div>
     {publishedIntel.length ? <div className="filter-row" role="group" aria-label={text(locale, 'Lọc theo trạng thái', 'Filter by status')}>{filters.map(([value, label]) => <Button key={value} className="button--quiet" aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</Button>)}</div> : null}
-    <SectionCard id="intel-list" title={text(locale, 'Đã duyệt', 'Approved')}>
-      {records.length ? records.map(record => <IntelCard key={record.id} record={record} />)
-        : <p>{publishedIntel.length ? text(locale, 'Không có tin nào ở trạng thái này.', 'No news has this status.') : text(locale, 'Chưa có tin nào được duyệt. Trong lúc chờ, các kênh chính thức bên dưới là nơi có tin sớm nhất.', 'Nothing has been approved yet. Until then, the official channels below are the earliest source.')}</p>}
-    </SectionCard>
+    {publishedIntel.length ? <SectionCard id="intel-list" title={text(locale, 'Đã duyệt', 'Approved')}>
+      {records.length ? records.map(record => <IntelCard key={record.id} record={record} />) : <p>{text(locale, 'Không có tin nào ở trạng thái này.', 'No news has this status.')}</p>}
+    </SectionCard> : null}
     <SectionCard id="intel-channels" title={text(locale, 'Kênh để theo dõi', 'Channels to follow')}>
+      {publishedIntel.length ? null : <p>{text(locale, 'Chưa có tin nào được duyệt. Trong lúc chờ, đây là những nơi có tin sớm nhất.', 'Nothing has been approved yet. Until then, these are the earliest sources.')}</p>}
       <ul className="channel-list">{channels.map(([name, url]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul>
       <p>{text(locale, 'Theo Sky Wiki, gợi ý về Traveling Spirit thường xuất hiện ở kênh #news trên Discord đầu tháng, và tên spirit được công bố khoảng 36 giờ trước khi tới.', 'According to the Sky Wiki, Traveling Spirit hints usually appear in the Discord #news channel early in the month, and the spirit is named about 36 hours before it arrives.')}</p>
     </SectionCard>

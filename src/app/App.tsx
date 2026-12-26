@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
@@ -26,45 +26,62 @@ function focusLookup() {
   document.getElementById('item-query')?.focus()
 }
 
+const moreLinks = [
+  ['/traveling-spirits', 'hub.ts'], ['/news', 'hub.news'], ['/archive', 'nav.archive'], ['/spirits', 'nav.spirits'],
+  ['/music', 'nav.music'], ['/media', 'nav.media'], ['/leaks', 'nav.leaks'], ['/about', 'nav.about'],
+] as const
+
+function LanguageSwitch() {
+  const { locale, setLocale, t } = useLocale()
+  return <div className="language-switch" role="group" aria-label={t('sky.language')}>
+    {(['vi', 'en'] as const).map(next => <button key={next} type="button" lang={next} aria-pressed={locale === next} aria-label={`${next.toUpperCase()}, ${t(`lang.${next}`)}`} onClick={() => setLocale(next)}>{next.toUpperCase()}</button>)}
+  </div>
+}
+
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false), [moreOpen, setMoreOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null), moreButton = useRef<HTMLButtonElement>(null), more = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const { t } = useLocale()
+  useEffect(() => {
+    if (!moreOpen) return
+    const close = (event: PointerEvent) => { if (!more.current?.contains(event.target as Node)) setMoreOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [moreOpen])
 
   function closeMenu() {
     setMenuOpen(false)
+    setMoreOpen(false)
     if (menuOpen) menuButton.current?.focus()
-  }
-
-  function jumpToLookup() {
-    closeMenu()
-    if (pathname === '/hub') focusLookup()
+    if (moreOpen) moreButton.current?.focus()
   }
 
   return (
     <header className="site-header" onKeyDown={event => {
-      if (event.key === 'Escape' && menuOpen) {
-        closeMenu()
-      }
+      if (event.key === 'Escape') closeMenu()
     }}>
       <div className="site-header__inner page-width">
         <Link to="/" className="wordmark" onClick={closeMenu} aria-label={t('landing.title')}>Sky <span>Guide</span></Link>
         <div className="header-controls">
           <SkyControls />
-          <Link to="/items" className="button button--quiet header-search" onClick={jumpToLookup}>{t('nav.itemLookup')}</Link>
+          <LanguageSwitch />
           <button ref={menuButton} type="button" className="button button--quiet menu-toggle" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => {
             setMenuOpen(!menuOpen)
             if (menuOpen) menuButton.current?.focus()
           }}>{t(menuOpen ? 'nav.close' : 'nav.menu')}</button>
         </div>
         <nav id="main-nav" className={`main-nav${menuOpen ? ' main-nav--open' : ''}`} aria-label={t('a11y.mainNav')}>
+          <LanguageSwitch />
           <NavLink to="/" end onClick={closeMenu}>{t('nav.home')}</NavLink>
           <NavLink to="/hub" onClick={closeMenu}>{t('nav.hub')}</NavLink>
           <NavLink to="/events" onClick={closeMenu}>{t('nav.events')}</NavLink>
           <NavLink to="/items" onClick={closeMenu}>{t('nav.itemLookup')}</NavLink>
           <NavLink to="/wardrobe" onClick={closeMenu}>{t('nav.wardrobe')}</NavLink>
-          <NavLink to="/about" onClick={closeMenu}>{t('nav.about')}</NavLink>
+          <div ref={more} className={`nav-more${moreOpen ? ' nav-more--open' : ''}`} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMoreOpen(false) }}>
+            <button ref={moreButton} type="button" className={`nav-more__toggle${moreLinks.some(([to]) => to === pathname) ? ' is-current' : ''}`} aria-expanded={moreOpen} aria-controls="more-nav" onClick={() => setMoreOpen(!moreOpen)}>{t('nav.more')} <span aria-hidden="true">⌄</span></button>
+            <div id="more-nav" className="nav-more__links">{moreLinks.map(([to, key]) => <NavLink key={to} to={to} onClick={closeMenu}>{t(key)}</NavLink>)}</div>
+          </div>
         </nav>
       </div>
     </header>
@@ -84,17 +101,19 @@ function About() {
         <Link className="button" to="/items">{t('nav.itemLookup')}</Link>
         <SourceCredits />
       </SectionCard>
-      <SectionCard id="about-rights" title={t('about.rights')}>
-        <p>{t('about.rights.text')}</p>
-        <p>{t('about.rights.pending')}</p>
-      </SectionCard>
-      <SectionCard id="about-device" title={t('about.device')}>
-        <p>{t('about.device.text')}</p>
-        <p>{t('about.device.note')}</p>
-      </SectionCard>
-      <SectionCard id="about-analytics" title={locale === 'vi' ? 'Thống kê truy cập' : 'Visit statistics'}>
-        <p>{locale === 'vi' ? 'Sky Guide dùng Vercel Web Analytics để xem số lượt truy cập các trang công khai. Nội dung outfit, tên outfit đã lưu và dữ liệu trong liên kết chia sẻ không được gửi vào thống kê.' : 'Sky Guide uses Vercel Web Analytics to count visits to public pages. Outfit contents, saved outfit names and share-link data are excluded from analytics.'}</p>
-      </SectionCard>
+      <div className="card-columns">
+        <SectionCard id="about-rights" title={t('about.rights')}>
+          <p>{t('about.rights.text')}</p>
+          <p>{t('about.rights.pending')}</p>
+        </SectionCard>
+        <SectionCard id="about-device" title={t('about.device')}>
+          <p>{t('about.device.text')}</p>
+          <p>{t('about.device.note')}</p>
+        </SectionCard>
+        <SectionCard id="about-analytics" title={locale === 'vi' ? 'Thống kê truy cập' : 'Visit statistics'}>
+          <p>{locale === 'vi' ? 'Sky Guide dùng Vercel Web Analytics để xem số lượt truy cập các trang công khai. Nội dung outfit, tên outfit đã lưu và dữ liệu trong liên kết chia sẻ không được gửi vào thống kê.' : 'Sky Guide uses Vercel Web Analytics to count visits to public pages. Outfit contents, saved outfit names and share-link data are excluded from analytics.'}</p>
+        </SectionCard>
+      </div>
       <Link className="text-link" to="/hub">{t('nav.hub')}</Link>
     </div>
   )
@@ -129,22 +148,26 @@ function Footer() {
 
 function AppContent() {
   const { pathname, hash } = useLocation()
-  const previousLocation = useRef({ pathname, hash })
+  const navigationType = useNavigationType()
+  // An empty hash here makes a first load with one count as a move to it.
+  const previousLocation = useRef({ pathname, hash: '' })
   const { t, locale } = useLocale()
   const { visual } = useTheme()
   const isLanding = pathname === '/'
 
   useEffect(() => {
-    document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname.startsWith('/items') ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? (locale === 'vi' ? 'Chuyển động và tiếng gọi' : 'Motion and calls') : pathname === '/music' ? (locale === 'vi' ? 'Chơi nhạc' : 'Music playground') : pathname === '/spirits' ? 'Spirit tree' : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
+    // An item page sets its own title once the item is known.
+    if (!pathname.startsWith('/items/')) document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname === '/items' ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? t('nav.media') : pathname === '/music' ? t('nav.music') : pathname === '/spirits' ? t('nav.spirits') : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
     const changed = previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash
     previousLocation.current = { pathname, hash }
-    if (!hash && !changed) return
+    // Going back to the item list restores its own scroll position and focus.
+    if (!changed || (navigationType === 'POP' && pathname === '/items')) return
     const target = hash ? document.getElementById(hash.slice(1)) : document.getElementById('page-title')
     if (hash) target?.scrollIntoView({ block: 'start' })
     else window.scrollTo({ top: 0 })
     if (hash === '#item-lookup' && pathname === '/hub') focusLookup()
     else target?.focus({ preventScroll: true })
-  }, [pathname, hash, t, locale])
+  }, [pathname, hash, navigationType, t])
 
   return (
     <div className={`app-shell ${isLanding ? 'app-shell--landing' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>

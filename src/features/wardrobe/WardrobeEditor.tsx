@@ -16,7 +16,7 @@ import { ItemThumbnail, PaperDoll } from './PaperDoll'
 import { wardrobeCopy } from './copy'
 import { createOutfitStorage } from './persistence'
 import { SavedOutfits } from './SavedOutfits'
-import { OutfitShare } from './OutfitShare'
+import { IncomingOutfit, OutfitShare } from './OutfitShare'
 import { wardrobeDraft } from './draft'
 import { WardrobeItemIntent } from './WardrobeItemIntent'
 
@@ -82,13 +82,13 @@ export function WardrobeEditor() {
       <div className="wardrobe-disclosure"><StatusBadge tone="info">{copy.demo}</StatusBadge><p>{copy.disclosure}</p></div>
     </div>
     <WardrobeItemIntent search={search} selectedIds={Object.values(selection.equippedBySlot).flat()} onEquip={id => dispatch({ type: 'catalog_item', itemId: id })} />
-    <OutfitShare selection={selection} onLoad={snapshot => dispatch({ type: 'restore_outfit', snapshot })} />
+    <IncomingOutfit onLoad={snapshot => dispatch({ type: 'restore_outfit', snapshot })} />
     <div className="wardrobe-workspace" data-panel={panel}>
       <section className="wardrobe-preview" aria-labelledby="preview-title">
         <div className="preview-caption"><h2 id="preview-title">{copy.preview}</h2><span>{equipped.length} / {SLOTS.length}</span></div>
         <div className="preview-stage"><PaperDoll model={model} selection={selection} label={copy.previewLabel} /></div>
         <p className="preview-note">{copy.layerHint}</p>
-        <p className="wardrobe-feedback" role="status" aria-live="polite">{state.issue ? copy.issues[state.issue] : model.warnings.length ? model.warnings.map(warning => copy.warnings[warning]).join(' ') : equipped.map(item => name(item.name)).join(' · ') || copy.empty}</p>
+        <p className={`wardrobe-feedback${state.issue || model.warnings.length ? '' : ' wardrobe-feedback--summary'}`} role="status" aria-live="polite">{state.issue ? copy.issues[state.issue] : model.warnings.length ? model.warnings.map(warning => copy.warnings[warning]).join(' ') : equipped.map(item => name(item.name)).join(' · ') || copy.empty}</p>
         {state.issueRuleIds.length > 0 && <ul className="wardrobe-small">{state.issueRuleIds.map(id => {
           const rule = demoPackage.rules.find(entry => entry.id === id)
           return <li key={id}>{id}{rule ? ` · ${ruleReason(rule)}` : ''}</li>
@@ -170,5 +170,6 @@ export function WardrobeEditor() {
         <SavedOutfits storage={outfitStorage} selection={selection} onLoad={snapshot => dispatch({ type: 'restore_outfit', snapshot })} />
       </section>
     </div>
+    <OutfitShare selection={selection} />
   </div>
 }

@@ -29,7 +29,13 @@ export function MonthCalendar({ now, zone, day, onSelect }: { now: number; zone:
   const { locale } = useLocale(), today = skyDayOf(now), month = monthOf(day)
   const grid = useRef<HTMLDivElement>(null), follow = useRef(false)
   // The focused day can move to another month, which replaces its button.
-  useEffect(() => { if (follow.current) { follow.current = false; grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus() } }, [day])
+  useEffect(() => {
+    if (!follow.current) return
+    follow.current = false
+    const button = grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')
+    button?.focus({ preventScroll: true })
+    button?.scrollIntoView({ block: 'nearest' })
+  }, [day])
 
   const periods = useMemo(() => {
     const { startsOn, endsOn } = estimateNextWindow(startOfSkyDay(today))
@@ -75,6 +81,7 @@ export function MonthCalendar({ now, zone, day, onSelect }: { now: number; zone:
             {bars.map(({ period, from, to, lane, opens, closes }) => <span key={period.id} aria-hidden="true" className={`month-bar month-bar--${period.group}${period.estimate ? ' month-bar--estimate' : ''}${opens ? ' month-bar--opens' : ''}${closes ? ' month-bar--closes' : ''}`} style={{ gridColumn: `${from + 1} / ${to + 2}`, gridRow: lane + 2 }}><span>{periodName(period, locale)}</span></span>)}
           </div>)}
         </div>
+        <DayStrip day={day} periods={periods} />
         <ul className="month-key">
           {(Object.keys(groupCopy) as PeriodGroup[]).map(group => <li key={group}><span className={`month-swatch month-swatch--${group}`} aria-hidden="true" />{choose(locale, groupCopy[group])}</li>)}
           <li><span className="month-swatch month-swatch--estimate" aria-hidden="true" />{text(locale, 'Dự đoán', 'Estimate')}</li>
@@ -86,13 +93,30 @@ export function MonthCalendar({ now, zone, day, onSelect }: { now: number; zone:
   </SectionCard>
 }
 
+/** Where the details sit below the grid, this keeps the chosen day on screen. */
+function DayStrip({ day, periods }: { day: SkyDay; periods: readonly CalendarPeriod[] }) {
+  const { locale } = useLocale(), shard = shardFor(day)
+  const count = periodsOn(day, periods).reduce((sum, { entries }) => sum + entries.length, 0)
+  const openDetails = () => {
+    const title = document.getElementById('day-title')
+    title?.focus({ preventScroll: true })
+    title?.scrollIntoView({ block: 'start' })
+  }
+  return <div className="day-strip">
+    {shard ? <ShardGem strong={shard.strong} /> : null}
+    <p><strong>{capital(dayFormat(locale, { weekday: 'long', day: 'numeric', month: 'numeric' }).format(new Date(day)))}</strong>
+      <span>{shard ? shardColour(shard, locale) : text(locale, 'Không có mảnh vỡ', 'No shard')}, {text(locale, `${count} mục diễn ra`, `${count} running`)}</span></p>
+    <button type="button" className="button button--quiet" onClick={openDetails}>{text(locale, 'Chi tiết', 'Details')}</button>
+  </div>
+}
+
 function DayDetails({ now, zone, day, periods }: { now: number; zone: string; day: SkyDay; periods: readonly CalendarPeriod[] }) {
   const { locale } = useLocale(), shard = shardFor(day), today = skyDayOf(now)
   const running = periodsOn(day, periods)
   const special = recurringRules.filter(rule => (rule.weekdays || rule.monthDays) && occurrencesOn(rule, day).length)
   const localDay = (epoch: number) => new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: 'short', day: 'numeric', month: 'numeric' }).format(epoch)
   return <aside className="day-details" aria-labelledby="day-title">
-    <h3 id="day-title" className="day-details__title" aria-live="polite">{capital(dayFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(day)))}</h3>
+    <h3 id="day-title" className="day-details__title" tabIndex={-1} aria-live="polite">{capital(dayFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(day)))}</h3>
     <p className="day-details__reset">{day === today ? `${text(locale, 'Hôm nay trong Sky, bắt đầu', 'Today in Sky, started')} ` : `${text(locale, 'Ngày Sky bắt đầu', 'This Sky day starts')} `}{moment(startOfSkyDay(day), zone, locale)}</p>
     {shard ? <div className={`day-shard day-shard--${shard.strong ? 'red' : 'black'}`}>
       <ShardGem strong={shard.strong} />

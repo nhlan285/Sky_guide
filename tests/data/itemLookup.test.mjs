@@ -104,6 +104,13 @@ test('local search supports exact/case/partial names, simple whitespace and stab
   assert.equal(filterEntries(catalog.entries, filter({ query: 'AnxiousAnglerHair' }))[0].id, sample.id)
   assert.equal(filterEntries(catalog.entries, filter({ query: 'no-such-item-zzzz' })).length, 0)
 })
+test('extra words make translated names searchable without changing other queries', () => {
+  const words = entry => entry.category === 'cape' ? 'Áo choàng Ao choang' : ''
+  const capes = catalog.entries.filter(e => e.category === 'cape').map(e => e.id)
+  for (const query of ['áo choàng', 'ÁO  CHOÀNG', 'ao choang']) assert.deepEqual(filterEntries(catalog.entries, filter({ query }), words).map(e => e.id), capes)
+  assert.equal(filterEntries(catalog.entries, filter({ query: 'áo choàng' })).length, 0)
+  assert.deepEqual(filterEntries(catalog.entries, filter({ query: 'anxious' }), words), filterEntries(catalog.entries, filter({ query: 'anxious' })))
+})
 test('category, slot, season, spirit and acquisition filters each produce actual intersections', () => {
   for (const [key, value, matches] of [
     ['category', 'hair', e => e.category === 'hair'], ['slot', 'cape', e => e.item.slot === 'cape'],
