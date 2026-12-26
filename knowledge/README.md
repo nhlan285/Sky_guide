@@ -28,7 +28,7 @@ Cơ sở scaffold: [mục 3 của brief](../docs/PROJECT_BRIEF.md). K01–K14 b�
 | K14 | [Discord có kiểm duyệt](14-discord-editorial.md) | Tin leak | Công cụ thu tin và duyệt đã có từ 2026-12-24; chờ chủ repo tạo token. Chưa có tin nào được đăng |
 | K15 | [ThatSkyApplication](15-thatskyapplication.md) | Danh mục item; lịch sử mùa, sự kiện, spirit ghé; quy luật lặp lại | Đang dùng, hai revision được ghim |
 | K16 | [Khảo sát ảnh và giá](16-image-price-sources.md) | Hồ sơ nghiên cứu | Không phải nguồn dữ liệu |
-| K17 | [SkyGame-Data](17-skygame-data.md) | Đối chiếu lịch sử | Đang dùng để đối chiếu, từ 2026-12-24 |
+| K17 | [SkyGame-Data](17-skygame-data.md) | Đối chiếu lịch sử, nhãn icon item | Đang dùng để đối chiếu từ 2026-12-24, gắn nhãn icon từ 2026-12-26 |
 
 K01–K13 bao phủ từng nguồn riêng trong 9 hàng của bảng mục 3; hàng có nhiều nguồn được tách riêng. K14 đã có trong brief, không là nguồn mới tự thêm. **Evolution 2026-10-04:** [roadmap Q23/P9-D07](../docs/plan/IMPLEMENTATION_PLAN.md) duyệt multi-source Event Service: TGC announcements/patch notes, SkyGame-Data/Planner, ThatSkyApplication, SkyCOTL.tools, Wiki enrichment và shard prediction source/logic là candidates theo scope. K15 catalogue và dossier SkyGame-Data không chứng minh event adapter verified; SkyCOTL.tools/shard source chưa có K-ID/evidence được xác nhận ở đây. P9-D07 verify/document source/contract và cấp ID không collision trước integration, không tự giả verified hoặc gán K05 là feed season. Thiếu evidence giữ DATA-gated; calculated/prediction không hiển thị official.
 

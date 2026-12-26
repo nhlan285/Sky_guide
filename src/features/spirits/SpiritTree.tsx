@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { seasonById } from '../../data/archive/archive'
+import { fileUrl, itemIcon } from '../../data/itemIcons/icons'
 import { layoutTree, paymentOf, toBuy, totalOf } from '../../data/spiritTrees/model'
 import type { TreeSpirit, TreeVariant } from '../../data/spiritTrees/model'
 import { useLocale } from '../../shared/i18n/useLocale'
@@ -9,13 +10,12 @@ import type { Pair } from '../almanac/copy'
 import { nodeName, paymentWords } from './copy'
 import { toggleOwned, toggleWanted, useSpiritMarks } from './marks'
 import { Costs, NodeMark } from './TreeMarks'
-import { useNodeImages } from './useNodeImages'
 
 const variantWords: Record<TreeVariant, Pair> = { return: ['Khi quay lại', 'When it returns'], seasonal: ['Trong mùa', 'In its season'], standard: ['Luôn mở', 'Always open'] }
 
 /** One spirit's tree as it stands in the game: tap what you want and the path below it is counted too. */
 export function SpiritTree({ spirit, now, preselected }: { spirit: TreeSpirit; now: number; preselected?: string }) {
-  const { locale } = useLocale(), images = useNodeImages(), scene = useRef<HTMLFieldSetElement>(null)
+  const { locale } = useLocale(), scene = useRef<HTMLFieldSetElement>(null)
   const { marks, saved, update } = useSpiritMarks(preselected)
   const seasonRuns = spirit.seasonId !== null && Date.parse(seasonById.get(spirit.seasonId)!.endsAt) > now
   const [variant, setVariant] = useState<TreeVariant>(seasonRuns || !spirit.trees.some(value => value.variant === 'return') ? spirit.trees[0].variant : 'return')
@@ -51,11 +51,11 @@ export function SpiritTree({ spirit, now, preselected }: { spirit: TreeSpirit; n
           : links.map(({ from, to }) => <path key={to.entry.id} className={`tree-line${lit.has(to.entry.itemId) || owned.has(to.entry.itemId) ? ' is-lit' : ''}`} d={`M${x(from.column)} ${y(from.row)}L${x(to.column)} ${y(to.row)}`} />)}
       </svg> : null}
       {nodes.map(({ entry, column, row }) => {
-        const has = owned.has(entry.itemId), on = lit.has(entry.itemId), payment = paymentOf(entry, tree, spirit.kind), image = images.url(entry.itemId)
+        const has = owned.has(entry.itemId), on = lit.has(entry.itemId), payment = paymentOf(entry, tree, spirit.kind), icon = itemIcon(entry.itemId)
         return <label key={entry.id} data-item={entry.itemId} className={`tree-node${on ? ' is-lit' : ''}${has ? ' is-owned' : ''}`} style={{ left: `${x(column) / 6 * 100}%`, '--tree-y': y(row) } as React.CSSProperties}>
           <input type="checkbox" className="visually-hidden" checked={mode === 'want' ? on : has} disabled={mode === 'want' && has}
             onChange={() => update(mode === 'want' ? toggleWanted(marks, tree, entry.itemId, on) : toggleOwned(marks, tree, entry.itemId))} />
-          <span className="tree-node__light">{image ? <img src={image} alt="" width="96" height="96" loading="lazy" decoding="async" /> : <NodeMark type={entry.type} />}
+          <span className="tree-node__light">{icon ? <img src={fileUrl(icon)} alt="" width="96" height="96" loading="lazy" decoding="async" /> : <NodeMark type={entry.type} />}
             {on || has ? <svg className="tree-node__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12.500l4 4 8-9" /></svg> : null}</span>
           <span className="tree-node__label"><span className="tree-node__name">{nodeName(entry, locale)}</span>{' '}
             <span className="tree-node__price">{has ? text(locale, 'Đã có', 'Owned') : payment === 'price' ? <><Costs costs={entry.costs} />{entry.seasonPass ? <> {text(locale, 'vé mùa', 'pass')}</> : null}</> : choose(locale, paymentWords[payment])}</span></span>

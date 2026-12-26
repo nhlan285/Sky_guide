@@ -56,6 +56,19 @@ Chi tiết source hierarchy, pilot Warrior of Love Hair, budgets và V1/V1.1/V1.
 An item appears once per tree and in the trees of one spirit only. An empty `costs` never means free: `paymentOf` says why.
 A published release is not edited. A wrong price is corrected in `priceCorrections` with a source URL and a date.
 
+## Item icon labels — 2026-12-26
+
+`data/public/sky-item-icons-v1-<K17 revision>/icons.json`, validated by `src/data/itemIcons/model.ts`:
+
+| Field | Meaning |
+|---|---|
+| `files[]` | Wiki files: `mediaId`, `role` (`icon` or `picture`), file name, uploader and the content hash in the image store |
+| `items{}` | one entry per catalogue item: `icon`, `picture` (or `null`) and `by`; the entry is `null` when no source ties an icon to the item |
+| `items{}.by` | evidence: `file` (its own file is a K17 icon), `picture` (its picture is a K17 preview), `spirit` (the same spirit sells the same thing), `name` (the Wiki file name says icon), `reviewed` (checked by hand) |
+| `misplaced{}` | pictures of another item that the image manifests list by mistake; they are not shown |
+
+The outer image is always `icon`; validation refuses a `picture` there. Levels of one expression and music sheets may share an icon.
+
 ## Public catalog contract — Q01
 
 Kho snapshot phát hành là `data/public/<catalogVersion>/`, chỉ public projection; Q20 không dùng nó làm canonical long-term DB. Raw/draft/reviewed/quarantine/evidence ngoài repo public; API/runtime/build không expose các vùng này. Fixture kỹ thuật riêng `tests/fixtures/`, không vào real-data manifest. Contract lịch sử không tạo catalog trong P0-D01; K15 scoped manifest/import đã có từ 2026-10-03.

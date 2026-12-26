@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { inCatalogue } from '../../data/itemIcons/icons'
 import { paymentOf } from '../../data/spiritTrees/model'
 import type { TreeNode, TreeSpirit } from '../../data/spiritTrees/model'
 import { priceCorrections, treeSourceUrl, treeSpiritById, treesManifest } from '../../data/spiritTrees/trees'
@@ -12,15 +13,14 @@ import { Countdown, skyDates, useNow } from '../almanac/time'
 import { costText, kindWords, nodeName, originName, paymentWords } from './copy'
 import { SpiritTree } from './SpiritTree'
 import { Costs } from './TreeMarks'
-import { useNodeImages } from './useNodeImages'
 
 function ItemTable({ spirit }: { spirit: TreeSpirit }) {
-  const { locale } = useLocale(), images = useNodeImages(), trees = [...spirit.trees].reverse()
+  const { locale } = useLocale(), trees = [...spirit.trees].reverse()
   const rows = new Map<string, TreeNode>()
   for (const tree of trees) for (const entry of tree.nodes) if (!rows.has(entry.itemId)) rows.set(entry.itemId, entry)
   const heading = { return: text(locale, 'Khi quay lại', 'When it returns'), seasonal: text(locale, 'Trong mùa', 'In its season'), standard: text(locale, 'Giá', 'Price') }
   return <table className="spirit-items"><thead><tr><th scope="col">{text(locale, 'Món', 'Item')}</th>{trees.map(({ variant }) => <th scope="col" key={variant}>{heading[variant]}</th>)}</tr></thead>
-    <tbody>{[...rows.values()].map(row => <tr key={row.itemId}><th scope="row">{images.hasPage(row.itemId) ? <Link to={`/items/${row.itemId}`}>{nodeName(row, locale)}</Link> : nodeName(row, locale)}</th>
+    <tbody>{[...rows.values()].map(row => <tr key={row.itemId}><th scope="row">{inCatalogue(row.itemId) ? <Link to={`/items/${row.itemId}`}>{nodeName(row, locale)}</Link> : nodeName(row, locale)}</th>
       {trees.map(tree => { const entry = tree.nodes.find(value => value.itemId === row.itemId), payment = entry && paymentOf(entry, tree, spirit.kind)
         return <td key={tree.variant}>{!entry ? '—' : payment === 'price' ? <><Costs costs={entry.costs} />{entry.seasonPass ? ` ${text(locale, 'vé mùa', 'pass')}` : ''}</> : choose(locale, paymentWords[payment as keyof typeof paymentWords])}</td> })}</tr>)}</tbody></table>
 }

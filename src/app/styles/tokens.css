@@ -40,6 +40,8 @@
   --danger-surface: #552d30;
   --ground-far: #16283c;
   --item-stage: #202f40;
+  --icon-ground: #3b5578;
+  --icon-ground-lit: #4f6c93;
   --item-stage-glow: #304357;
   color-scheme: dark;
   color: var(--text);

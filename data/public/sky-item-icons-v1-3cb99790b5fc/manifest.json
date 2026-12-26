@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "sky-item-icons-v1-3cb99790b5fc",
+  "generatedAt": "2026-12-26T11:30:00Z",
+  "dataset": {
+    "path": "icons.json",
+    "sha256": "384b79798b06b30857aa9fe1b0fde905eccce986c93373d89b73148397e5929c"
+  },
+  "source": {
+    "sourceId": "K01",
+    "imageManifest": "0211d69fe833d2dc",
+    "files": 11260,
+    "rights": "unknown"
+  },
+  "labels": {
+    "sourceId": "K17",
+    "license": "MIT",
+    "package": "skygame-data",
+    "version": "1.5.13",
+    "repository": "Silverfeelin/SkyGame-Data",
+    "revision": "3cb99790b5fcc56b4a620a0d597db35327c3d01f",
+    "url": "https://unpkg.com/skygame-data@1.5.13/assets/everything.json",
+    "sha256": "865a0f78ca3703b4693c70ea8c99b61ab560f96959842cc9c0e208489c7f1cda"
+  },
+  "counts": {
+    "items": 1808,
+    "withIcon": 1695,
+    "withPicture": 1105,
+    "icons": 1274,
+    "by": {
+      "spirit": 556,
+      "file": 966,
+      "picture": 23,
+      "reviewed": 149,
+      "name": 1
+    }
+  }
+}

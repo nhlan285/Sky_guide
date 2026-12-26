@@ -17,6 +17,7 @@ quotas. No scheduler, resource, bulk crawl or provider integration is created he
 | K14 Instagram | Meta Business Discovery for a professional account, latest 25 public posts | same inbox and approval; captions only, media never downloaded; missing token means the source is skipped |
 | K15/K17 archive | pinned GitHub blobs and one pinned npm package file, read once by `pnpm import:archive` | blob or SHA-256 mismatch stops the import and keeps the accepted archive; disagreements are recorded per record |
 | K15 spirit trees | 254 pinned GitHub blobs, read once by `pnpm import:trees` | same rule as the archive; a published release is never edited, a contradicted price goes into `priceCorrections` with its source |
+| K01/K17 item icons | labels only: K17's pinned file and the local Wiki store, joined by `pnpm import:icons` | downloads and uploads no image; two icons on one item, or an icon its spirit does not sell, stops the import |
 
 For a manual research request: use an explicit verified URL, a small set of titles
 and bounded response size/time; retain working data only under E: research. The
