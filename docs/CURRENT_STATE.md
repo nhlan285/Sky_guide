@@ -21,7 +21,8 @@ Rules to keep:
 - `priceCorrections` in `src/data/spiritTrees/trees.ts` holds the one price that two other sources contradict: the Ceasing
   Commodore cape, 70 candles instead of 20. The item catalogue still says 20; both pages explain the difference.
 - Spirits that never returned have in-season prices only. The two guides of Gratitude and Lightseekers have no tree in K15.
-- `SpiritSamples.tsx` and its `.spirit-node` styles are no longer used. They wait for the owner's approval to be deleted.
+- The old ten-item sample page is deleted. Its data stays (`sourceSamples.ts`, `reviewed-samples.json`): tests compare the
+  new Pointing Candlemaker tree with it.
 
 Checked on 2026-12-26:
 - Totals against K17: equal, except five Gratitude trees where K17 leaves out in-season hearts, and the corrected cape.
