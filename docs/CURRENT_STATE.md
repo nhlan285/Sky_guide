@@ -1,5 +1,23 @@
 # Current state
 
+## 2026-12-26 — Faster item icons
+
+Branch `feature/spirit-trees`, local commit, not pushed or deployed.
+
+Cause, measured on production: 20 icons took 1.4 to 2.1 s, while 20 cached static files took 0.2 to 0.45 s.
+- Each icon first asked a function in `iad1` (US) for a signed address: about 0.3 s.
+- The browser then opened new connections to R2, which only speaks HTTP/1.1, so about six pictures at a time: about 0.4 s each.
+- The signed address changed every time, so nothing could be kept for the next visitor.
+
+What changed:
+- `api/asset/[...path].ts` answers with the picture and lets Vercel keep it for 30 days and a browser for one day.
+- `vercel.json` runs functions in `hkg1`. A stored picture answered in 116 ms from Vietnam, too fast for a bucket in the US.
+- `@aws-sdk/s3-request-presigner` is no longer needed and is removed.
+- How to withdraw a cached picture: [delivery on the website](ITEM_ASSETS.md#delivery-on-the-website).
+
+To check after deployment: `x-vercel-cache` turns from `MISS` to `HIT`, `x-vercel-id` names `hkg1`, the time for 20 icons, and
+that a second visit takes icons from the browser's own cache. The built-in test browser has its cache switched off.
+
 ## 2026-12-26 — Icons outside, pictures inside
 
 Branch `feature/spirit-trees`. The owner asked for one kind of outer image, the in-game icon, and approved the release on
