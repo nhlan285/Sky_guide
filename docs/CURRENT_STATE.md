@@ -2,7 +2,8 @@
 
 ## 2026-12-26 — UI upgrade ("One horizon")
 
-Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. Local only: not pushed, not released. The owner decides on both.
+Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. The owner approved its release on 2026-12-26:
+into `develop`, then `main`, each once the Vercel build passes.
 
 What changed:
 - Inner pages: one sky band and hill line on top, solid ground below. Reading pages use a rule between parts, not stacked
@@ -22,7 +23,7 @@ Decided against: spirit trails on item rows, a news ledger, new fonts, and categ
 
 Checked on 2026-12-26:
 - 517/518 in the parallel run plus `postgresTransactionKernel` 14/14 alone; the one failure needs `pwsh`. Lint, types,
-  catalogue (1808) and build pass. Entry script 376.97 kB (121.5 kB gzip), against 376.17 kB before the upgrade.
+  catalogue (1808) and build pass. Entry script 377.05 kB (121.5 kB gzip), against 376.17 kB before the upgrade.
 - Chromium at 360, 768 and 1280 px: 13 routes, both languages, no sideways scroll and no uncaught errors. All three skies on
   the main pages. Text contrast is at least 4.5:1 in 104 measured pairs; keyboard focus stays clear of the sticky parts.
 - Hub load, with today's part delayed by 1.2 s: no movement from 320 to 1280 px on normal days. On 31 December three events
