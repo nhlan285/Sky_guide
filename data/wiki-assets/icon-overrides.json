@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-26",
+  "note": "K15 item ID to K17 item name, for items the automatic rules cannot settle. Only clear pairs: same words, or the same event, year and kind in both sources. Unclear items stay without an icon.",
+  "spiritAliases": {
+    "Elder of the Isle": "Isle Elder", "Elder of the Prairie": "Prairie Elder", "Elder of the Forest": "Forest Elder", "Elder of the Valley": "Valley Elders",
+    "Elder of the Wasteland": "Wasteland Elder", "Elder of the Vault": "Vault Elder", "Lightseeker Guide": "Lightseekers Guide", "Ancient Darkness (Plant)": "Ancient Darkness (Plants)", "AURORA": "AURORA Guide"
+  },
+  "misplaced": {
+    "tsa-cosmetic-342": ["Nesting-Solarium-Dining-Table-Prop.png", "Nesting-Solarium-Dining-Table-Prop-on-back.png"],
+    "tsa-cosmetic-909": ["Bloom-Sunflower-Cape-back.png", "Bloom-Sunflower-Cape-exterior.png", "Bloom-Sunflower-Cape-front.png", "Bloom-Sunflower-Cape-interior.png"]
+  },
+  "items": {
+    "tsa-cosmetic-342": "Meditating Monastic Table Prop", "tsa-cosmetic-350": "Gratitude Ultimate Pendant", "tsa-cosmetic-397": "Beta Cape", "tsa-cosmetic-398": "Founder's Cape",
+    "tsa-cosmetic-399": "Lightseekers Ultimate Pendant", "tsa-cosmetic-400": "Lightseekers Ultimate Umbrella", "tsa-cosmetic-452": "Belonging Ultimate Fireplace", "tsa-cosmetic-477": "Hairtousle Teen Earmuffs",
+    "tsa-cosmetic-593": "Enchantment Ultimate Hair", "tsa-cosmetic-664": "Days of Healing Poppy", "tsa-cosmetic-714": "Hiking Grouch Bowtie", "tsa-cosmetic-736": "1 Year Sky Anniversary Hat",
+    "tsa-cosmetic-762": "Prophecy Ultimate Drum", "tsa-cosmetic-834": "Dreams Ultimate Pendant", "tsa-cosmetic-874": "Bearhug Hermit Horns", "tsa-cosmetic-895": "Fortune Bull Mask",
+    "tsa-cosmetic-896": "Fortune Lion Headdress", "tsa-cosmetic-909": "Pink Bloom Cape", "tsa-cosmetic-960": "Marching Adventurer Tiki Torch", "tsa-cosmetic-997": "Assembly Brazier",
+    "tsa-cosmetic-1005": "Assembly Tent", "tsa-cosmetic-1011": "Nintendo Blue Switch Cape", "tsa-cosmetic-1012": "Nintendo Red Switch Cape", "tsa-cosmetic-1014": "Nintendo Elf Hair", "tsa-cosmetic-1015": "Little Prince Scarf Cape",
+    "tsa-cosmetic-1022": "Little Prince Ultimate Rose", "tsa-cosmetic-1074": "Star Collector Neckpiece", "tsa-cosmetic-1083": "2 Year Sky Anniversary Hat", "tsa-cosmetic-1084": "Sky Anniversary Pennants",
+    "tsa-cosmetic-1098": "Days of Summer Shell Hairpin", "tsa-cosmetic-1099": "Chill Sunbather Prop", "tsa-cosmetic-1106": "Little Prince Asteroid Jacket", "tsa-cosmetic-1110": "Moonlight Bunny Accessory",
+    "tsa-cosmetic-1111": "Grateful Shell Collector Prop", "tsa-cosmetic-1176": "Playfighting Herbalist Prop", "tsa-cosmetic-1291": "Frantic Stagehand Hair", "tsa-cosmetic-1338": "Nature Turtle Buddy", "tsa-cosmetic-1371": "Double Rainbow Flower",
+    "tsa-cosmetic-1376": "Shattering Ultimate Krill Cape", "tsa-cosmetic-1409": "3 Year Sky Anniversary Hat", "tsa-cosmetic-1433": "AURORA Runaway Hair", "tsa-cosmetic-1439": "AURORA Ultimate Hair",
+    "tsa-cosmetic-1499": "Cat Mask", "tsa-cosmetic-1500": "Cat Cape", "tsa-cosmetic-1516": "Journey Cape", "tsa-cosmetic-1517": "Journey Hair", "tsa-cosmetic-1518": "Journey Mask", "tsa-cosmetic-1529": "Cozy Hermit Cape",
+    "tsa-cosmetic-1597": "Days of Love Serendipitous Scepter", "tsa-cosmetic-1602": "Remembrance Crab Plush", "tsa-cosmetic-1603": "Remembrance Manta Plush", "tsa-cosmetic-1683": "Hacky Sack Prop",
+    "tsa-cosmetic-1692": "Moments Ultimate Camera", "tsa-cosmetic-1739": "4 Year Sky Anniversary Hat", "tsa-cosmetic-1752": "Cure for Me", "tsa-cosmetic-1753": "Cure for Me", "tsa-cosmetic-1766": "Style Runway Makeup Mask",
+    "tsa-cosmetic-1829": "Festival Scepter", "tsa-cosmetic-1830": "Moth Cape", "tsa-cosmetic-1831": "Moth Antennae", "tsa-cosmetic-1832": "Sparrow Cape", "tsa-cosmetic-1833": "Sparrow Mask",
+    "tsa-cosmetic-1843": "Cozy Hermit Boots", "tsa-cosmetic-1847": "Radiance of the Nine-Colored Deer Cape", "tsa-cosmetic-1927": "Stone Stool", "tsa-cosmetic-1976": "Monotone Pillow",
+    "tsa-cosmetic-1979": "Cozy Teacup Headband", "tsa-cosmetic-1980": "Cozy Cafe Table", "tsa-cosmetic-1981": "Cinnamoroll Swirled Hair", "tsa-cosmetic-1982": "Cinnamoroll Ears", "tsa-cosmetic-1991": "Two Colors Pillow",
+    "tsa-cosmetic-2004": "Small Half Circle Rug", "tsa-cosmetic-2016": "Stone Kitchen Drawers", "tsa-cosmetic-2032": "Color Glam Cut", "tsa-cosmetic-2034": "Color Bubble Machine", "tsa-cosmetic-2043": "Stone Large Bathtub",
+    "tsa-cosmetic-2104": "Duet Bow", "tsa-cosmetic-2106": "Duet Bow", "tsa-cosmetic-2143": "Moomin Ultimate Plush", "tsa-cosmetic-2194": "Mask Hanger", "tsa-cosmetic-2199": "Music Marching Uniform",
+    "tsa-cosmetic-2213": "Wonderland Primrose Pinafore Bow", "tsa-cosmetic-2274": "Fortune Snake Outfit", "tsa-cosmetic-2298": "Treasure Seeker's Bounty Mask", "tsa-cosmetic-2299": "Treasure Seeker's Bounty Outfit",
+    "tsa-cosmetic-2309": "Transcendent Journey Cape", "tsa-cosmetic-2310": "Transcendent Journey Hair", "tsa-cosmetic-2311": "Transcendent Journey Mask", "tsa-cosmetic-2400": "Small C Rug",
+    "tsa-cosmetic-2403": "Blue Bird Call", "tsa-cosmetic-2405": "6th Anniversary Hat", "tsa-cosmetic-2408": "Anniversary Cinema 3D Glasses", "tsa-cosmetic-2409": "Anniversary Popcorn", "tsa-cosmetic-2461": "Anniversary Blue Carpet",
+    "tsa-cosmetic-2463": "Balloon Arch", "tsa-cosmetic-2468": "Spirited Manatee Ears", "tsa-cosmetic-2469": "Vestige of Dark Dragon Tail", "tsa-cosmetic-2470": "Vestige of Dark Dragon Horns", "tsa-cosmetic-2476": "Anniversary Slippers",
+    "tsa-cosmetic-2487": "Sunlight Shawl Cape", "tsa-cosmetic-2489": "Sunlight Sun Dress", "tsa-cosmetic-2490": "Sunlight Bonnet", "tsa-cosmetic-2500": "Moonlight Tufted Tail",
+    "tsa-cosmetic-2574": "Mischief Feline Ears", "tsa-cosmetic-2575": "Mischief Feline Tail", "tsa-cosmetic-2604": "Fluffy Winter Pillbox Hat", "tsa-cosmetic-2605": "Fluffy Winter Leg Warmer",
+    "tsa-cosmetic-2694": "Tournament Ice Board", "tsa-cosmetic-2695": "Tournament Wind Hairstyle", "tsa-cosmetic-2711": "Fortune Horse Mask", "tsa-cosmetic-2712": "Fortune Horse Cape", "tsa-cosmetic-2713": "Fortune Carousel Music Box",
+    "tsa-cosmetic-2733": "Bloom Green Tunic", "tsa-cosmetic-2734": "Sunflower Bandana Hair", "tsa-cosmetic-2735": "Bloom Sunflower Cape", "tsa-cosmetic-2747": "Nature Underwater Hair", "tsa-cosmetic-2817": "Spring Clover Sprout",
+    "tsa-cosmetic-2819": "Adventurer's Garb", "tsa-cosmetic-2820": "Treasure Seeker's Bandana", "tsa-cosmetic-2829": "Challenge Bounce Pad Level 2", "tsa-cosmetic-2830": "Challenge Bounce Pad Level 3",
+    "tsa-cosmetic-2834": "Duet Bow", "tsa-cosmetic-2835": "Duet Bow", "tsa-cosmetic-2838": "Rainbow Tufted Hair", "tsa-cosmetic-2839": "Rainbow Paintbrush Cape", "tsa-cosmetic-2852": "Play Fight", "tsa-cosmetic-2853": "Play Fight",
+    "tsa-cosmetic-2861": "Swag Cap", "tsa-cosmetic-2862": "Company Issued Laptop", "tsa-cosmetic-2869": "Starry Night's Mantle Neckpiece", "tsa-cosmetic-2937": "Sunlight Surfer Hair", "tsa-cosmetic-2938": "Sunlight Snorkel",
+    "tsa-cosmetic-2940": "Sunlight Diver Wetsuit", "tsa-cosmetic-2941": "Sunlight Diver Flippers", "tsa-cosmetic-2956": "Moonlight Ears", "tsa-cosmetic-2957": "Moonlight Lotus Cushion", "tsa-cosmetic-2958": "Moonlight Trousers",
+    "tsa-cosmetic-1191": "Ode to Joy", "tsa-cosmetic-1353": "Etude No.1", "tsa-cosmetic-1354": "Etude No.2", "tsa-cosmetic-1355": "Etude No.3", "tsa-cosmetic-1356": "Etude No.4", "tsa-cosmetic-1397": "Earnest Looks",
+    "tsa-cosmetic-1410": "Happy Birthday", "tsa-cosmetic-1515": "Through the Eyes of a Child", "tsa-cosmetic-1522": "Queendom", "tsa-cosmetic-1685": "Music's Embrace", "tsa-cosmetic-1912": "Days of Love", "tsa-cosmetic-2271": "Dragon Dance"
+  }
+}

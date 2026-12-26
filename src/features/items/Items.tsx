@@ -8,6 +8,8 @@ import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, TextInput } from '../../shared/ui/primitives'
 import { CategoryGlyph } from './CategoryGlyph.tsx'
 import { ItemThumbnail } from './ItemThumbnail.tsx'
+import { ItemIcon } from './ItemIcon.tsx'
+import { fileUrl, illustrate, itemIcon } from '../../data/itemIcons/icons.ts'
 import { SourceCredits } from './SourceCredits.tsx'
 import { itemCopy } from './copy.ts'
 import { useWikiCatalogue, useWikiDetail } from './useWikiMedia.ts'
@@ -65,7 +67,7 @@ function ItemCard({ entry, search }: { entry: LookupEntry; search: string }) {
   const name = entry.item.name.default
   const origin = entry.item.spiritIds.map(id => spiritNames.get(id)).filter(Boolean).join(' · ') || entry.item.seasonIds.map(id => seasonNames.get(id)).filter(Boolean).join(' · ')
   return <li><Link id={`item-${entry.id}`} className="item-card" to={`/items/${entry.id}${search}`} aria-label={`${name} — ${copy.open}`}>
-    <ItemThumbnail entry={entry} />
+    <ItemIcon itemId={entry.id} category={entry.category} />
     <div className="item-card__body">
     <h2>{name}</h2>
     <span className="item-card__category">{copy.categories[entry.category]}</span>
@@ -83,18 +85,24 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
   const musicInstrument = musicInstrumentForItem(entry.id)
   const wiki = useWikiDetail(entry.id)
   const assets = useItemAssets(entry.id)
-  const primary = assets.value?.primary ?? entry.asset
-  const gallery = assets.value?.gallery ?? []
+  const images = assets.value ? [...(assets.value.primary ? [assets.value.primary] : []), ...assets.value.gallery] : []
+  const { main, extra, others } = illustrate(entry.id, images)
+  const icon = itemIcon(entry.id), loading = !assets.value && !assets.failed
+  const credited = [icon, extra].filter(file => file !== null && !images.some(({ mediaId }) => mediaId === file.mediaId)) as NonNullable<typeof icon>[]
   const wikiImages = [wiki.detail?.primaryId, ...(wiki.detail?.galleryIds ?? [])].flatMap(id => id && wiki.media?.[id] ? [wiki.media[id]] : [])
-  const previews = gallery.filter(image => ['worn-preview', 'alternate'].includes(image.kind))
-  const otherImages = gallery.filter(image => !previews.includes(image))
+  const previews = others.filter(image => ['worn-preview', 'alternate'].includes(image.kind))
+  const otherImages = others.filter(image => !previews.includes(image))
   const mediaSources = imageSources(entry.images)
   const relation = (ids: string[], names: Map<string, string>, filter: 'season' | 'spirit') => ids.length ? ids.map(id => names.has(id) ? <ContextLink key={id} filter={filter} value={id} search={search}>{names.get(id)!}</ContextLink> : <span key={id}>{copy.unknown}</span>) : copy.unknown
   const sources = catalog?.provenance.filter(source => item.provenanceIds.includes(source.id)) ?? []
   return <>
     <Link to={`/items${search}`} className="text-link">← {copy.back}</Link>
-    <div className="item-detail__hero"><div><ItemThumbnail key={entry.id} entry={entry} detail asset={primary} />
-    </div><div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1><div className="item-detail__context">{item.seasonIds.length ? relation(item.seasonIds, seasonNames, 'season') : null}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div>
+    <div className="item-detail__hero"><div>
+      {loading ? <div className="item-thumbnail item-thumbnail--detail" /> : main ? <ItemThumbnail key={main.mediaId} entry={entry} detail asset={main} />
+        : extra ? <div className="item-thumbnail item-thumbnail--detail"><img src={fileUrl(extra, 'detail')} alt={item.name.default} decoding="async" /></div>
+        : <ItemIcon key={entry.id} itemId={entry.id} category={entry.category} eager />}
+    </div><div><div className="item-detail__title">{loading || main || extra ? <ItemIcon key={entry.id} itemId={entry.id} category={entry.category} eager /> : null}
+      <div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1></div></div><div className="item-detail__context">{item.seasonIds.length ? relation(item.seasonIds, seasonNames, 'season') : null}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div>
       <p className="item-detail__cost">{offer ? <Cost option={offer} /> : copy.unknownCost}</p>
       <div className="item-detail__actions"><Link className={supportsPreview ? 'button' : 'button button--quiet'} to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link>{musicInstrument ? <Link className="button button--quiet" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link> : null}</div>
       <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
@@ -125,7 +133,7 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
     </div>
     <SectionCard id="item-sources" title={copy.sources}>
       <WikiMediaCredits detail={wiki.detail} media={wikiImages} />
-      <ItemAssetCredits assets={[...(primary ? [primary] : []), ...gallery]} />
+      <ItemAssetCredits assets={images} files={credited} />
       {mediaSources.length ? <details className="item-media-sources"><summary>{copy.imageCredit} ({mediaSources.length})</summary><ul>{mediaSources.map((media, index) => <li key={`${media.sourceUrl}-${index}`}><a href={media.sourceUrl}>{media.sourceLabel} ↗</a><p>{media.reuseStatus === 'reference-only' ? copy.referenceOnly : `${media.credit} · ${media.license}`}</p></li>)}</ul></details> : null}
       <SourceCredits />
       <details className="item-technical"><summary>{copy.technicalMetadata}</summary><dl className="item-facts"><dt>{copy.upstreamId}</dt><dd>{entry.upstreamId}</dd><dt>{copy.identifier}</dt><dd><code>{entry.identifier}</code></dd>{entry.categoryEvidence ? <><dt>{copy.categoryBasis}</dt><dd><code>{entry.categoryEvidence}</code></dd></> : null}</dl>
@@ -146,7 +154,7 @@ export function Items() {
   const copy = itemCopy[locale]
   const wiki = useWikiCatalogue()
   const { query, category, slot, season, spirit, acquisition } = filtersFromParams(params)
-  const results = useMemo(() => filterEntries(wiki.entries, { query, category, slot, season, spirit, acquisition }, searchWords).sort((a, b) => Number(Boolean(b.asset)) - Number(Boolean(a.asset)) || a.item.name.default.localeCompare(b.item.name.default, 'en') || a.id.localeCompare(b.id, 'en')), [wiki.entries, query, category, slot, season, spirit, acquisition])
+  const results = useMemo(() => filterEntries(wiki.entries, { query, category, slot, season, spirit, acquisition }, searchWords).sort((a, b) => Number(Boolean(itemIcon(b.id))) - Number(Boolean(itemIcon(a.id))) || a.item.name.default.localeCompare(b.item.name.default, 'en') || a.id.localeCompare(b.id, 'en')), [wiki.entries, query, category, slot, season, spirit, acquisition])
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize))
   const parsedPage = Number(params.get('page') ?? 1)
   const page = Number.isSafeInteger(parsedPage) ? Math.min(pageCount, Math.max(1, parsedPage)) : 1

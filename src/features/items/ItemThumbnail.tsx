@@ -9,9 +9,8 @@ export function ItemThumbnail({ entry, detail = false, asset, description }: { e
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const { locale } = useLocale()
   const copy = itemCopy[locale]
-  const selected = asset === undefined ? entry.asset : asset
-  const url = selectItemAsset(selected, detail, failedUrl)
-  const variant = detail ? selected?.variants.detail : selected?.variants.cards
+  const url = selectItemAsset(asset, detail, failedUrl)
+  const variant = detail ? asset?.variants.detail : asset?.variants.cards
   return <div className={`item-thumbnail${detail ? ' item-thumbnail--detail' : ''}`}>
     {url ? <img src={url} alt={description ?? (detail ? entry.item.name.default : '')} width={variant?.width} height={variant?.height} loading={detail ? 'eager' : 'lazy'} decoding="async" onError={() => setFailedUrl(url)} /> :
       <div className="item-thumbnail__placeholder"><span>{copy.imageUnavailable}</span><small>{copy.categories[entry.category]}</small></div>}

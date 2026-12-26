@@ -1,12 +1,3 @@
-.spirit-node-list { border: 0; margin: 0 0 var(--space-4); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.spirit-node-list legend { margin-bottom: var(--space-3); }
-.spirit-node { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-small); padding: var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
-.spirit-node input { flex: 0 0 auto; margin-top: .35rem; accent-color: var(--accent); }
-.spirit-node.is-required { background: var(--surface-soft); border-color: var(--control-border); }
-.spirit-node-detail { display: block; color: var(--muted); font-size: var(--font-small); }
-.spirit-subtotal { font-size: var(--font-section); font-weight: 600; }
-@media (max-width: 40rem) { .spirit-node-list { grid-template-columns: minmax(0, 1fr); } }
-
 .spirit-link { color: inherit; }
 .currency-mark { flex: 0 0 auto; align-self: center; width: 1.15em; height: 1.15em; fill: currentColor; color: var(--wax); }
 .currency-mark--hearts, .currency-mark--seasonalHearts { color: var(--heart); }
@@ -78,7 +69,7 @@
 .spirit-directory a { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: min-content; gap: .1rem var(--space-3); padding: .8rem 0; color: var(--text); text-decoration: none; }
 .spirit-directory a:hover strong { text-decoration: underline; text-underline-offset: .25em; }
 .spirit-directory__pictures { grid-column: 2; grid-row: 1 / span 3; display: flex; align-items: center; }
-.spirit-directory__pictures img { width: 2.75rem; height: 2.75rem; margin-left: -.6rem; border: 2px solid var(--page); border-radius: 50%; background: var(--item-stage); object-fit: contain; }
+.spirit-directory__pictures img { width: 2.75rem; height: 2.75rem; margin-left: -.6rem; border: 2px solid var(--page); border-radius: 50%; background: var(--icon-ground); object-fit: contain; }
 .spirit-directory__total, .spirit-directory__visits { grid-column: 1; color: var(--muted); font-size: var(--font-small); }
 
 @media (max-width: 60rem) {

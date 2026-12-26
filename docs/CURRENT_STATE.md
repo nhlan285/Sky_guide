@@ -1,5 +1,36 @@
 # Current state
 
+## 2026-12-26 — Icons outside, pictures inside
+
+Branch `feature/spirit-trees`. The owner asked for one kind of outer image, the in-game icon, and approved the release on
+2026-12-26: into `develop`, then `main`, each once the Vercel build passes.
+
+What changed:
+- `data/public/sky-item-icons-v1-3cb99790b5fc/` labels the Wiki files already in the image store: which one is an item's icon and
+  which one shows the item. 1,695 of 1,808 items have an icon. `pnpm import:icons` rebuilds it byte for byte.
+- Cards on `/items`, every spirit tree and `/spirits` show the icon. `/items/:id` opens with the picture of the item, shows the
+  icon next to the name, and lists worn pictures and other views below. Icons no longer appear among the pictures.
+- The 113 items without an icon show a plain category mark. None of them has a picture either.
+- `/items` and the spirit pages no longer load the 2 MB image index; the labels take its place.
+
+Rules to keep:
+- Labels come from K17's `icon` and `previewUrl` fields, never from image size, transparency or order.
+- `data/wiki-assets/icon-overrides.json` holds the pairs checked by hand and six pictures filed under the wrong item. Only clear
+  pairs belong there; an unclear item stays without an icon.
+- No image was downloaded or uploaded. 302 icons and 158 pictures that were already on the image server appear for the first
+  time. Their rights stay `unknown`, like every other item image. The owner's decision of 2026-12-24 covered the images on
+  show then; the approval of 2026-12-26 names these new ones as well.
+
+Before this change 786 of the labelled items showed a picture outside, 207 their icon, and 702 an empty frame.
+
+Checked on 2026-12-26:
+- 559/560 tests; the one failure needs `pwsh`. Lint, types, catalogue and build pass. The labels are a separate 397 kB chunk
+  (94 kB gzip) that the entry script does not load.
+- Every pair matched by hand, by picture or by file name was looked at. Every newly used file answers on the image server.
+- Chromium: `/items`, item pages, a spirit tree and `/traveling-spirits` at 1280 px; two item pages at 375 px.
+
+Not checked: Safari, a real phone, a screen reader.
+
 ## 2026-12-26 — Spirit trees with a candle count
 
 Branch `feature/spirit-trees`, cut from `develop` `70facc4`. The owner approved its release on 2026-12-26:
@@ -21,7 +52,8 @@ Rules to keep:
 - `priceCorrections` in `src/data/spiritTrees/trees.ts` holds the one price that two other sources contradict: the Ceasing
   Commodore cape, 70 candles instead of 20. The item catalogue still says 20; both pages explain the difference.
 - Spirits that never returned have in-season prices only. The two guides of Gratitude and Lightseekers have no tree in K15.
-- `SpiritSamples.tsx` and its `.spirit-node` styles are no longer used. They wait for the owner's approval to be deleted.
+- The old ten-item sample page is deleted. Its data stays (`sourceSamples.ts`, `reviewed-samples.json`): tests compare the
+  new Pointing Candlemaker tree with it.
 
 Checked on 2026-12-26:
 - Totals against K17: equal, except five Gratitude trees where K17 leaves out in-season hearts, and the corrected cape.
@@ -30,7 +62,7 @@ Checked on 2026-12-26:
 - Chromium: no label covers another on any of the 218 trees at 360, 1000 and 1280 px, in Vietnamese; also in English at 360 px.
   All three skies, text contrast at least 6:1.
 
-Not checked: Safari, a real phone, a screen reader. The spirit pages also load the 2 MB item image index, as `/items` does.
+Not checked: Safari, a real phone, a screen reader.
 
 ## 2026-12-26 — UI upgrade ("One horizon")
 

@@ -205,7 +205,7 @@ test('SSR uses controlled assets, lazy async cards, eager detail and neutral pla
     const { ItemThumbnail } = await server.ssrLoadModule('/src/features/items/ItemThumbnail.tsx')
     const { LocaleProvider } = await server.ssrLoadModule('/src/shared/i18n/useLocale.tsx')
     const sample = catalogResult.value.entries[0]
-    const render = (entry, detail = false) => renderToStaticMarkup(createElement(LocaleProvider, null, createElement(ItemThumbnail, { entry, detail })))
+    const render = (entry, detail = false) => renderToStaticMarkup(createElement(LocaleProvider, null, createElement(ItemThumbnail, { entry, detail, asset: entry.asset })))
     const real = render({ ...sample, asset: runtimeAsset, wiki: { primary: { thumbnailUrl: source.originalUrl } } })
     assert.ok(real.includes(runtimeAsset.variants.cards.webPath)); assert.ok(real.includes('loading="lazy"')); assert.ok(real.includes('decoding="async"')); assert.ok(!real.includes('static.wikia'))
     assert.ok(render({ ...sample, asset: runtimeAsset }, true).includes('loading="eager"'))

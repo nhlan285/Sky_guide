@@ -144,6 +144,13 @@ placeholders and an object-storage recommendation. Raw responses/images, complet
 corpus and bulk manifests are never copied into Git. Only small public manifests,
 summary reports, code/config/tests and eligible bounded binaries are candidates.
 
+## Icons and pictures
+
+`pnpm import:icons` labels files that are already in the store; it downloads nothing. The outer image of an item is the icon from
+[the label release](DATA_SCHEMA.md#item-icon-labels--2026-12-26), not the `primary` of these manifests. `primary` and the galleries
+only feed the pictures on the item page, with every icon file removed. A music sheet shows the sheet icon the game uses; that icon
+is still no evidence for an individual sheet and is not promoted to `primary`.
+
 ## Cleanup and checks
 
 ```powershell
