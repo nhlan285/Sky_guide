@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { archive, seasonById } from '../../data/archive/archive'
+import { fileUrl, itemIcon } from '../../data/itemIcons/icons'
 import { totalOf } from '../../data/spiritTrees/model'
 import type { TreeSpirit } from '../../data/spiritTrees/model'
 import { treeSpirits } from '../../data/spiritTrees/trees'
@@ -13,7 +14,6 @@ import { skyDates, useNow } from '../almanac/time'
 import { nodeName, originName } from './copy'
 import { SpiritLinks, spiritUrl } from './SpiritLinks'
 import { Costs } from './TreeMarks'
-import { useNodeImages } from './useNodeImages'
 
 const PAGE = 36
 const groups = ['returned', 'waiting', 'realm', 'guide'] as const
@@ -28,7 +28,7 @@ const ordered = [...treeSpirits].sort((a, b) => origins.indexOf(originOf(a)) - o
 const showpieces = new Set(['mask', 'hair', 'cape', 'outfit', 'prop', 'head-accessory', 'face-accessory', 'neck-accessory', 'shoes', 'other'])
 
 export function Spirits() {
-  const { locale } = useLocale(), id = useId(), now = useNow(60_000), images = useNodeImages(), [params, setParams] = useSearchParams(), [shown, setShown] = useState(PAGE)
+  const { locale } = useLocale(), id = useId(), now = useNow(60_000), [params, setParams] = useSearchParams(), [shown, setShown] = useState(PAGE)
   const query = params.get('q') ?? '', from = params.get('from') ?? '', group = params.get('group') ?? ''
   const change = (key: string, value: string) => { setShown(PAGE); setParams(current => { const next = new URLSearchParams(current); if (value) next.set(key, value); else next.delete(key); return next }, { replace: true }) }
   const visits = new Map(spiritRecords(now).map(record => [record.spirit.id, record.visits])), { current, next } = travelingSpiritAt(now)
@@ -62,9 +62,9 @@ export function Spirits() {
       return members.length ? <section key={origin} className="spirit-origin" aria-labelledby={`${id}-${origin}`}><h2 id={`${id}-${origin}`}>{originName(members[0])}</h2>
         <ul className="spirit-directory">{members.map(spirit => {
           const tree = spirit.trees.at(-1), returns = visits.get(spirit.id)?.length ?? 0
-          const pictures = tree?.nodes.filter(({ type }) => showpieces.has(type)).map(({ itemId }) => images.url(itemId)).filter(url => url !== null).slice(-4) ?? []
+          const pictures = tree?.nodes.filter(({ type }) => showpieces.has(type)).map(({ itemId }) => itemIcon(itemId)).filter(icon => icon !== null).slice(-4) ?? []
           return <li key={spirit.id}><Link to={spiritUrl(spirit.id)}><strong>{spirit.name}</strong>
-            <span className="spirit-directory__pictures" aria-hidden="true">{pictures.map(url => <img key={url} src={url} alt="" width="56" height="56" loading="lazy" decoding="async" />)}</span>
+            <span className="spirit-directory__pictures" aria-hidden="true">{pictures.map(icon => <img key={icon.mediaId} src={fileUrl(icon)} alt="" width="56" height="56" loading="lazy" decoding="async" />)}</span>
             {tree && totalOf(tree.nodes).length ? <span className="spirit-directory__total">{text(locale, 'Cả cây', 'Whole tree')} <Costs costs={totalOf(tree.nodes)} /></span> : null}
             {spirit.kind === 'seasonal' ? <span className="spirit-directory__visits">{returns ? text(locale, `Đã quay lại ${returns} lần`, `Returned ${returns} ${returns === 1 ? 'time' : 'times'}`) : Date.parse(seasonById.get(spirit.seasonId!)!.endsAt) > now ? text(locale, 'Mùa đang mở', 'Season is open') : text(locale, 'Chưa quay lại', 'Not returned yet')}</span> : null}
           </Link></li> })}</ul></section> : null })}
