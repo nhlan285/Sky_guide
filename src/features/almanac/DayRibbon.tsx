@@ -14,6 +14,8 @@ function wallClock(zone: string): (epoch: number) => number {
 const tone = (hour: number) => hour >= 7 && hour < 17 ? 'var(--scene-day)' : hour >= 5 && hour < 20 ? 'var(--scene-dusk)' : 'var(--scene-night)'
 /** Height of the sun, or of the moon at night: overhead at noon and midnight, on the horizon at six. */
 const altitude = (hour: number) => Math.abs(Math.cos((hour - 12) / 12 * Math.PI))
+/** Distance from the top of the scene in percent. The lowest point still clears a landed shard. */
+const height = (hour: number) => 48 - altitude(hour) * 34
 
 /**
  * The next 24 hours as a landscape, starting an hour back so a shard that is
@@ -29,7 +31,7 @@ export const DayRibbon = memo(function DayRibbon({ now, zone }: { now: number; z
   const inside = ({ start: from, end: to }: Occurrence) => to !== null && to > start && from < end
   const shards = days.filter(value => value >= SHARD_SCHEDULE_START).map(shardOn).flatMap(shard => shard ? shard.eruptions.filter(inside).map(eruption => ({ ...eruption, strong: shard.strong })) : [])
   const hours = Array.from({ length: 24 }, (_, index) => start + index * HOUR)
-  const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE).map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${(60 - altitude(wallHour(epoch)) * 46).toFixed(2)}`).join('')
+  const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE).map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${height(wallHour(epoch)).toFixed(2)}`).join('')
   const hour = wallHour(now), daytime = hour >= 6 && hour < 18
   const range = ({ start: from, end: to }: Occurrence) => `${clock(from, zone, locale)}–${clock(to!, zone, locale)}`
   const summary = shards.length ? `${text(locale, 'Mảnh vỡ rơi lúc', 'Shards land at')} ${shards.map(range).join(', ')}` : text(locale, 'Không có mảnh vỡ', 'No shard')
@@ -41,12 +43,14 @@ export const DayRibbon = memo(function DayRibbon({ now, zone }: { now: number; z
         <path className="panorama__hill" d="M0 88C12 79 21 84 33 86S52 78 64 82 84 91 100 81V100H0Z" />
       </svg>
       {shards.map(value => {
-        const from = share(value.start), width = share(value.end!) - from
-        return <span key={value.start} className={`shard-fall shard-fall--${value.strong ? 'red' : 'black'}`} style={{ left: `${from}%`, width: `${width}%` }} title={range(value)}>
+        const from = share(value.start), width = share(value.end!) - from, middle = from + width / 2
+        const room = Math.min(middle, 100 - middle), side = middle > 50 ? 'end' : 'start'
+        const edge = room < 4 ? ` shard-fall--${side}` : room < 10 ? ` shard-fall--near-${side}` : ''
+        return <span key={value.start} className={`shard-fall shard-fall--${value.strong ? 'red' : 'black'}${edge}`} style={{ left: `${from}%`, width: `${width}%` }} title={range(value)}>
           {width > 9 ? <span className="shard-fall__time">{clock(value.start, zone, locale)}</span> : null}<ShardGem strong={value.strong} />
         </span>
       })}
-      <span className="panorama__now" style={{ left: `${share(now)}%` }}><span className={`panorama__orb panorama__orb--${daytime ? 'sun' : 'moon'}`} style={{ top: `${60 - altitude(hour) * 46}%` }} /></span>
+      <span className="panorama__now" style={{ left: `${share(now)}%` }}><span className={`panorama__orb panorama__orb--${daytime ? 'sun' : 'moon'}`} style={{ top: `${height(hour)}%` }} /></span>
     </div>
     <div className="panorama__hours">{hours.filter((_, index) => index % 3 === 0).map(value => <span key={value} style={{ left: `${share(value)}%` }}>{clock(value, zone, locale)}</span>)}</div>
   </div>

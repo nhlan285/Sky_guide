@@ -2,7 +2,7 @@
 /* Period colours were checked in both themes: every pair stays apart for colour-blind readers. */
 .app-shell { --scene-night: #14284a; --scene-dusk: #9a6f8c; --scene-day: #5f9fc4; --scene-far: #1b3a52; --scene-near: #122031; --scene-ink: #ffffff; --shard-red: #ff9d8c; --shard-black: #c3d3df; --wax: #e9bd6b; --bar-ink: #0b1828; --bar-season: #4a8fca; --bar-event: #d75e7b; --bar-spirit: #995ff6; --bar-bonus: #b79b31; }
 .sky-ui--light { --scene-night: #2b456b; --scene-dusk: #b98495; --scene-day: #6fb0d2; --scene-far: #a9cbd6; --scene-near: #fafcfc; --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #955b08; --bar-ink: #ffffff; --bar-season: #225c92; --bar-event: #a03350; --bar-spirit: #7a35c9; --bar-bonus: #8c701d; }
-.almanac-page { max-width: 60rem; }
+.sky-ui--sunset { --scene-near: #261f30; --scene-far: #4a3a4f; }
 .almanac-page h3 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .almanac-page details { margin-block: var(--space-3); }
 .almanac-page summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
@@ -45,44 +45,59 @@
 .timeline-list + .intel-card { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .almanac-page .intel-card h3 { margin-block: var(--space-2); font-size: 1.1rem; }
 .intel-card__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.hub-today { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.hub-today { display: grid; gap: var(--space-1); }
 .hub-today .countdown { color: var(--muted); }
-.hub-page #season-event .button, .hub-page #traveling-spirit .button { margin-right: var(--space-4); }
-.almanac-page--calendar { max-width: none; }
 .shard-gem { flex: none; overflow: visible; }
 .shard-gem__body { fill: none; stroke: var(--shard-black); stroke-width: 2; stroke-linejoin: round; }
 .shard-gem--red .shard-gem__body { fill: var(--shard-red); stroke: var(--shard-red); }
 .shard-gem__facet { fill: none; stroke: var(--surface); stroke-width: 1; opacity: .7; }
 
-.today { margin-bottom: var(--space-5); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.today { border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
 .today__intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-4); padding: 1.75rem 2rem 1.25rem; }
 .today__intro h1 { margin-bottom: var(--space-1); }
 .today__intro .zone-select { flex: 0 1 15rem; }
-.panorama__scene { position: relative; height: 13rem; overflow: hidden; }
+.panorama__scene { position: relative; isolation: isolate; height: 13rem; overflow: hidden; }
 .panorama__land { position: absolute; inset: 0; width: 100%; height: 100%; }
 .panorama__orbit { fill: none; stroke: var(--scene-ink); stroke-width: 1.5; stroke-dasharray: 2 6; opacity: .55; vector-effect: non-scaling-stroke; }
 .panorama__hill { fill: var(--scene-near); }
 .panorama__hill--far { fill: var(--scene-far); }
-.panorama__now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(transparent, var(--scene-ink) 30%); }
+.panorama__now { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(transparent, var(--scene-ink) 30%); }
 .panorama__orb { position: absolute; left: 1px; width: 2.1rem; height: 2.1rem; border-radius: 50%; transform: translate(-50%, -50%); }
 .panorama__orb--sun { background: radial-gradient(circle, #fffbe6 0 42%, #ffe39a 60%, #ffd36f); box-shadow: 0 0 0 .35rem rgba(255,238,184,.35), 0 0 2.5rem .75rem rgba(255,226,150,.6); }
 .panorama__orb--moon { background: radial-gradient(circle at 70% 35%, #c9d7ee 0 16%, transparent 17%), radial-gradient(circle at 35% 62%, #cdd9ee 0 11%, transparent 12%), #f3f6ff; box-shadow: 0 0 2rem .5rem rgba(214,226,255,.45); }
 /* Only the ground line marks the exact span; the storm above it fades out at the sides. */
 .shard-fall { position: absolute; top: 0; bottom: 15%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .3rem; padding-bottom: .55rem; border-bottom: .3rem solid var(--ground); border-radius: 0 0 .2rem .2rem; --beam: rgba(6,14,28,.82); --ground: var(--shard-black); }
 .shard-fall::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--beam), transparent); }
-.shard-fall > * { position: relative; }
+/* The time and the gem stay in front of the sun or moon when it passes a running shard. */
+.shard-fall > * { position: relative; z-index: 2; }
 .shard-fall--red { --beam: rgba(128,18,30,.9); --ground: var(--shard-red); }
 .shard-fall .shard-gem { width: 1.35rem; height: 1.85rem; }
 .shard-fall .shard-gem__body { stroke: #fff; }
 .shard-fall--red .shard-gem__body { fill: #ffb1a3; stroke: #ffb1a3; }
 .shard-fall .shard-gem__facet { stroke: #7a1c20; }
-.shard-fall__time { color: #fff; font-size: .85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.shard-fall__time { padding-inline: .35rem; border-radius: .3rem; color: #fff; background: rgba(6,14,28,.72); font-size: .85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
   .shard-fall::before { animation: shard-beam .7s ease-out both; }
   .shard-fall .shard-gem { animation: shard-land .7s cubic-bezier(.5,0,.8,.6) both; }
 }
 @keyframes shard-beam { from { opacity: 0; } }
 @keyframes shard-land { from { transform: translateY(-9rem); } }
+.shard-fall--end .shard-fall__time { align-self: end; }
+.shard-fall--start .shard-fall__time { align-self: start; }
+.visit-path__scene { position: relative; height: 9.5rem; overflow: hidden; background: radial-gradient(circle at 12% 30%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 31% 16%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 57% 24%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 74% 12%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 93% 52%, #fff 0 1px, transparent 1.5px), linear-gradient(var(--scene-night), var(--scene-dusk) 160%); }
+.visit-path__scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.visit-path__line { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .6; vector-effect: non-scaling-stroke; }
+.visit-path__line--estimate { stroke-dasharray: 3 6; }
+.visit-light { display: block; width: .75rem; height: .75rem; border-radius: 50%; background: #dfe8f7; }
+.visit-path__scene .visit-light { position: absolute; transform: translate(-50%, -50%); }
+.visit-light--next, .visit-light--here { width: 1.25rem; height: 1.25rem; background: radial-gradient(circle, #fffbe6 0 40%, #ffd36f); box-shadow: 0 0 0 .3rem rgba(255,226,150,.3), 0 0 1.75rem .6rem rgba(255,216,130,.55); }
+.visit-light--estimate { width: 1.1rem; height: 1.1rem; border: 2px dashed #fff; background: transparent; }
+.visit-path__stops { display: grid; margin: 0; padding: 1rem 0 1.5rem; list-style: none; text-align: center; font-size: var(--font-small); }
+.visit-stop { display: grid; align-content: start; justify-items: center; gap: .1rem; min-width: 0; padding-inline: .25rem; color: var(--muted); overflow-wrap: anywhere; }
+.visit-stop > .visit-light { display: none; }
+.visit-stop strong { color: var(--text); line-height: 1.35; }
+.visit-stop--next .visit-stop__state, .visit-stop--here .visit-stop__state { color: var(--wax); font-weight: 650; }
+.spirit-more { margin-top: var(--space-5); }
 .panorama__hours { position: relative; height: 1.75rem; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .panorama__hours span { position: absolute; top: .25rem; padding-left: .4rem; border-left: 1px solid var(--border); }
 .today__facts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-5) var(--space-6); padding: 1.25rem 2rem 1.75rem; }
@@ -118,7 +133,8 @@
 .month-day button:disabled { cursor: default; }
 .month-day__date { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; font-size: .95rem; font-variant-numeric: tabular-nums; }
 .month-day button[aria-current] .month-day__date { color: var(--accent-ink); background: var(--accent); font-weight: 700; }
-.month-day--outside .month-day__date, .month-day--outside .month-day__shard { opacity: .65; }
+.month-day--outside { --shard-red: var(--faint); --shard-black: var(--faint); }
+.month-day--outside .month-day__date, .month-day--outside .month-day__shard { color: var(--faint); }
 .month-day__shard { display: flex; align-items: center; gap: .35rem; min-height: 2.2rem; color: var(--muted); font-size: .72rem; line-height: 1.25; overflow-wrap: break-word; }
 .month-day__shard .shard-gem { width: .8rem; height: 1.1rem; }
 .month-day__area { min-width: 0; }
@@ -140,6 +156,7 @@
 .month-swatch--spirit { border-radius: 1rem; }
 .month-swatch--estimate { border: 2px dashed var(--bar-spirit); border-radius: 1rem; background: none; }
 
+.day-strip { display: none; }
 .day-details { position: sticky; top: var(--space-4); padding-left: var(--space-5); border-left: 1px solid var(--border); font-size: var(--font-small); }
 .almanac-page .day-details__title { font-size: 1.35rem; font-weight: 550; line-height: 1.3; }
 .day-details p { margin: 0; }
@@ -171,15 +188,33 @@
 @media (max-width: 64rem) {
   .month__body { grid-template-columns: minmax(0, 1fr); }
   .day-details { position: static; padding: var(--space-5) 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .day-details__title { scroll-margin-top: var(--space-5); }
+  .day-strip { position: sticky; bottom: max(.5rem, env(safe-area-inset-bottom)); z-index: 3; display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); padding: .5rem .5rem .5rem .85rem; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); font-size: var(--font-small); line-height: 1.4; }
+  .day-strip .shard-gem { width: 1.1rem; height: 1.5rem; }
+  .day-strip p { flex: 1; min-width: 0; margin: 0; }
+  .day-strip p > * { display: block; }
+  .month-day button { scroll-margin-bottom: 6rem; }
+}
+/* Seven names no longer fit side by side, so the path turns vertical. */
+@media (max-width: 47.99rem) {
+  .visit-path__scene, .visit-stop:nth-last-child(n+5) { display: none; }
+  .visit-path__stops { grid-template-columns: minmax(0, 1fr) !important; padding: .25rem 2rem 1.5rem; text-align: left; }
+  .visit-stop { position: relative; justify-items: start; padding: .5rem 0 .5rem 2.25rem; }
+  .visit-stop > .visit-light { display: block; position: absolute; z-index: 1; left: .6rem; top: 1.05rem; transform: translate(-50%, -50%); background-color: var(--muted); }
+  .visit-stop > .visit-light--estimate { border-color: var(--muted); background: var(--surface); }
+  .visit-stop:not(:last-child)::before { content: ''; position: absolute; left: calc(.6rem - 1px); top: 1.05rem; bottom: -1.05rem; border-left: 2px solid var(--border); }
 }
 @media (max-width: 40rem) {
   .almanac-intro, .almanac-filters, .timeline-list > li, .timeline-list--archive > li, .activity-list > li, .spirit-ledger summary { grid-template-columns: minmax(0, 1fr); }
-  .almanac-page .page-intro, .almanac-page .section-card { padding: 1.25rem; }
+  .almanac-page .section-card { padding: 1.25rem; }
   .timeline-list__source { justify-self: start; padding-block: .25rem; }
   .today__intro { padding: 1.25rem 1.25rem 1rem; }
   .today__intro .zone-select { flex-basis: 100%; }
+  .visit-path__stops { padding: .25rem 1.25rem 1.25rem; }
   .panorama__scene { height: 10.5rem; }
   .shard-fall__time { font-size: .75rem; }
+  .shard-fall--near-end .shard-fall__time { align-self: end; }
+  .shard-fall--near-start .shard-fall__time { align-self: start; }
   .panorama__hours span:nth-child(even) { display: none; }
   .today__facts { grid-template-columns: minmax(0, 1fr); padding: 1rem 1.25rem 1.25rem; }
   .today__shard h2, .month h2 { font-size: 1.45rem; }

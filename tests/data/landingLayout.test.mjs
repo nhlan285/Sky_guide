@@ -40,7 +40,7 @@ test('six unique clusters contain bounded local stars, valid edges and original 
 })
 
 test('every responsive composition keeps all six required destinations', () => {
-  assert.deepEqual(new Set(Object.values(destinations)), new Set(['/items', '/hub#season-event', '/hub#traveling-spirit', '/hub#official-news', '/hub#maps-routes', '/wardrobe']))
+  assert.deepEqual(new Set(Object.values(destinations)), new Set(['/items', '/events', '/traveling-spirits', '/news', '/music', '/wardrobe']))
   for (const preset of Object.values(compositions)) assert.deepEqual(Object.keys(preset.clusters).sort(), [...features].sort())
 })
 
@@ -82,6 +82,6 @@ test('Wardrobe navigation reaches the editor directly; SPA fallback covers reloa
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
   assert.match(app, /path="\/wardrobe" element=/)
   assert.match(app, /<WardrobeEditor \/>/)
-  assert.match(hub, /<Link to="\/wardrobe"/)
+  assert.match(hub, /to: '\/wardrobe'/)
   assert.ok(config.routes.some(rule => rule.src === '/(.*)' && rule.dest === '/index.html'))
 })

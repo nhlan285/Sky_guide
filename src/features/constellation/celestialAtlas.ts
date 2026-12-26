@@ -1,8 +1,8 @@
-export const features = ['items', 'seasons', 'ts', 'news', 'maps', 'wardrobe'] as const
+export const features = ['items', 'seasons', 'ts', 'news', 'music', 'wardrobe'] as const
 export type FeatureId = typeof features[number]
 export const destinations: Record<FeatureId, string> = {
-  items: '/items', seasons: '/hub#season-event', ts: '/hub#traveling-spirit',
-  news: '/hub#official-news', maps: '/hub#maps-routes', wardrobe: '/wardrobe',
+  items: '/items', seasons: '/events', ts: '/traveling-spirits',
+  news: '/news', music: '/music', wardrobe: '/wardrobe',
 }
 
 export interface LocalStar { id: string; x: number; y: number; radius: number }
@@ -35,7 +35,7 @@ export const clusters: readonly Cluster[] = [
     { id: 'c', x: 58, y: 57, radius: 2.8 }, { id: 'd', x: 83, y: 26, radius: 1.5 },
     { id: 'e', x: 71, y: 82, radius: 1.2 },
   ], edges: [['a', 'b'], ['b', 'c'], ['c', 'd'], ['c', 'e']], dust: [[22, 25], [44, 79], [85, 59]] },
-  { id: 'maps', stars: [
+  { id: 'music', stars: [
     { id: 'a', x: 15, y: 76, radius: 1.5 }, { id: 'b', x: 29, y: 44, radius: 1.8 },
     { id: 'c', x: 48, y: 57, radius: 1.3 }, { id: 'd', x: 65, y: 23, radius: 2.8 },
     { id: 'e', x: 84, y: 46, radius: 1.7 }, { id: 'f', x: 71, y: 79, radius: 1.2 },
@@ -52,12 +52,12 @@ export type CompositionName = 'wide' | 'desktop' | 'tablet' | 'portrait' | 'land
 interface Preset { title: Point; clusters: Record<FeatureId, Point> }
 // Positions are group centers in normalized scene space, never star endpoints.
 export const compositions: Record<CompositionName, Preset> = {
-  wide: { title: [.5, .49], clusters: { items: [.22, .23], seasons: [.12, .57], ts: [.7, .16], news: [.32, .81], maps: [.87, .48], wardrobe: [.73, .8] } },
-  desktop: { title: [.49, .49], clusters: { items: [.23, .2], seasons: [.13, .55], ts: [.74, .2], news: [.3, .83], maps: [.86, .56], wardrobe: [.7, .81] } },
-  tablet: { title: [.5, .49], clusters: { items: [.27, .16], seasons: [.16, .42], ts: [.76, .23], news: [.23, .78], maps: [.83, .64], wardrobe: [.61, .87] } },
-  portrait: { title: [.5, .5], clusters: { items: [.53, .1], seasons: [.23, .29], ts: [.78, .27], news: [.22, .71], maps: [.77, .73], wardrobe: [.51, .91] } },
-  landscape: { title: [.5, .17], clusters: { items: [.1, .49], seasons: [.26, .72], ts: [.42, .57], news: [.58, .75], maps: [.74, .5], wardrobe: [.9, .72] } },
-  compact: { title: [.5, .14], clusters: { items: [.17, .44], seasons: [.5, .48], ts: [.83, .42], news: [.17, .8], maps: [.5, .84], wardrobe: [.83, .78] } },
+  wide: { title: [.5, .49], clusters: { items: [.22, .23], seasons: [.12, .57], ts: [.7, .16], news: [.32, .81], music: [.87, .48], wardrobe: [.73, .8] } },
+  desktop: { title: [.49, .49], clusters: { items: [.23, .2], seasons: [.13, .55], ts: [.74, .2], news: [.3, .83], music: [.86, .56], wardrobe: [.7, .81] } },
+  tablet: { title: [.5, .49], clusters: { items: [.27, .16], seasons: [.16, .42], ts: [.76, .23], news: [.23, .78], music: [.83, .64], wardrobe: [.61, .87] } },
+  portrait: { title: [.5, .5], clusters: { items: [.53, .1], seasons: [.23, .29], ts: [.78, .27], news: [.22, .71], music: [.77, .73], wardrobe: [.51, .91] } },
+  landscape: { title: [.5, .17], clusters: { items: [.1, .49], seasons: [.26, .72], ts: [.42, .57], news: [.58, .75], music: [.74, .5], wardrobe: [.9, .72] } },
+  compact: { title: [.5, .14], clusters: { items: [.17, .44], seasons: [.5, .48], ts: [.83, .42], news: [.17, .8], music: [.5, .84], wardrobe: [.83, .78] } },
 }
 
 export function compositionForViewport(width: number, height: number) {

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom'
 import type { AcquisitionOption } from '../../data/catalog/index.ts'
 import { catalogResult } from '../../data/itemLookup/catalog.ts'
 import { activeFilterValues, clearFilterParams, contextualLookupUrl, costRepresentation, filterEntries, filtersFromParams, lookupById, updateFilterParams } from '../../data/itemLookup/model.ts'
-import type { FilterKey, LookupEntry } from '../../data/itemLookup/model.ts'
+import type { Category, FilterKey, LookupEntry } from '../../data/itemLookup/model.ts'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, TextInput } from '../../shared/ui/primitives'
+import { CategoryGlyph } from './CategoryGlyph.tsx'
 import { ItemThumbnail } from './ItemThumbnail.tsx'
 import { SourceCredits } from './SourceCredits.tsx'
 import { itemCopy } from './copy.ts'
@@ -31,6 +32,15 @@ const options = {
   acquisitions: [...new Set(catalog?.entries.flatMap(e => e.offers.map(o => o.acquisition)))].sort(),
 }
 const pageSize = 36
+// The item last opened, so Back can return focus to its card.
+let lastOpened: string | null = null
+
+const categoryOrder: Category[] = ['cape', 'hair', 'mask', 'outfit', 'shoes', 'head-accessory', 'face-accessory', 'neck-accessory', 'prop', 'instrument', 'music-sheet', 'expression', 'other', 'unknown']
+const unaccented = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+function searchWords(entry: LookupEntry): string {
+  const category = `${itemCopy.vi.categories[entry.category]} ${itemCopy.en.categories[entry.category]}`
+  return [category, unaccented(category), ...entry.item.seasonIds.map(id => seasonNames.get(id)), ...entry.item.spiritIds.map(id => spiritNames.get(id))].join(' ')
+}
 
 function ContextLink({ filter, value, children, search }: { filter: FilterKey; value: string; children: string; search: string }) {
   return <Link className="context-chip" to={contextualLookupUrl(new URLSearchParams(search), filter, value)}>{children}<span aria-hidden="true">↗</span></Link>
@@ -44,16 +54,20 @@ function Cost({ option }: { option: AcquisitionOption }) {
   if (representation === 'free') return <span>{copy.free}</span>
   return <span>{option.costs.map(cost => `${cost.amount} ${copy.currencies[cost.sourceCurrencyLabel] ?? cost.sourceCurrencyLabel}`).join(' + ')}</span>
 }
+/** The offer to show first: one with a known price, if any. */
+const mainOffer = (entry: LookupEntry) => entry.item.acquisitionOptions.find(o => o.costStatus !== 'unknown') ?? entry.item.acquisitionOptions[0]
 function ItemCard({ entry, search }: { entry: LookupEntry; search: string }) {
   const { locale } = useLocale()
   const copy = itemCopy[locale]
-  const offer = entry.item.acquisitionOptions.find(o => o.costStatus !== 'unknown') ?? entry.item.acquisitionOptions[0]
-  return <li><Link className="item-card" to={`/items/${entry.id}${search}`} aria-label={`${entry.item.name.default} — ${copy.open}`}>
+  const offer = mainOffer(entry)
+  const name = entry.item.name.default
+  const origin = entry.item.spiritIds.map(id => spiritNames.get(id)).filter(Boolean).join(' · ') || entry.item.seasonIds.map(id => seasonNames.get(id)).filter(Boolean).join(' · ')
+  return <li><Link id={`item-${entry.id}`} className="item-card" to={`/items/${entry.id}${search}`} aria-label={`${name} — ${copy.open}`}>
     <ItemThumbnail entry={entry} />
     <div className="item-card__body">
-    <h2>{entry.item.name.default}</h2>
+    <h2>{name}</h2>
     <span className="item-card__category">{copy.categories[entry.category]}</span>
-    <p className="item-card__origin">{entry.item.spiritIds.map(id => spiritNames.get(id)).filter(Boolean).join(' · ') || entry.item.seasonIds.map(id => seasonNames.get(id)).filter(Boolean).join(' · ') || copy.unknown}</p>
+    {origin && !name.startsWith(origin) ? <p className="item-card__origin">{origin}</p> : null}
     <div className="item-card__cost"><p>{offer ? <Cost option={offer} /> : copy.unknownCost}</p></div></div>
   </Link></li>
 }
@@ -62,6 +76,7 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
   const { locale } = useLocale()
   const copy = itemCopy[locale]
   const item = entry.item
+  const offer = mainOffer(entry)
   const supportsPreview = catalogPilotMappings.some(mapping => mapping.id === entry.id)
   const musicInstrument = musicInstrumentForItem(entry.id)
   const wiki = useWikiDetail(entry.id)
@@ -77,10 +92,11 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
   return <>
     <Link to={`/items${search}`} className="text-link">← {copy.back}</Link>
     <div className="item-detail__hero"><div><ItemThumbnail key={entry.id} entry={entry} detail asset={primary} />
-    </div><div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1><div className="item-detail__context">{relation(item.seasonIds, seasonNames, 'season')}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div></div></div>
-    <p><Link className="button" to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link></p>
-    <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
-    {musicInstrument ? <p><Link className="button" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link></p> : null}
+    </div><div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1><div className="item-detail__context">{item.seasonIds.length ? relation(item.seasonIds, seasonNames, 'season') : null}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div>
+      <p className="item-detail__cost">{offer ? <Cost option={offer} /> : copy.unknownCost}</p>
+      <div className="item-detail__actions"><Link className={supportsPreview ? 'button' : 'button button--quiet'} to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link>{musicInstrument ? <Link className="button button--quiet" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link> : null}</div>
+      <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
+    </div></div>
     {wiki.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={wiki.retry}>{copy.retry}</button></p> : null}
     {assets.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={assets.retry}>{copy.retry}</button></p> : null}
     {previews.length ? <section className="item-preview"><h2>{copy.wornPreview}</h2><div className="item-gallery">{previews.map(media => <figure key={media.mediaId}><ItemThumbnail entry={entry} asset={media} description={`${item.name.default} — ${media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}`} /><figcaption>{media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}</figcaption></figure>)}</div></section> : null}
@@ -89,14 +105,14 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
       <div className="item-detail__facts">
         <SectionCard id="item-identity" title={copy.identity}><dl className="item-facts"><dt>{copy.category}</dt><dd>{entry.category !== 'unknown' ? <ContextLink filter="category" value={entry.category} search={search}>{copy.categories[entry.category]}</ContextLink> : copy.categories[entry.category]}</dd><dt>{copy.slot}</dt><dd>{item.slot !== 'unknown' ? <ContextLink filter="slot" value={item.slot} search={search}>{copy.slots[item.slot]}</ContextLink> : copy.unknown}</dd></dl></SectionCard>
         <SectionCard id="item-origin" title={copy.origin}><dl className="item-facts"><dt>{copy.season}</dt><dd>{relation(item.seasonIds, seasonNames, 'season')}</dd><dt>{copy.spirit}</dt><dd>{relation(item.spiritIds, spiritNames, 'spirit')}</dd></dl></SectionCard>
-        <SectionCard id="item-quality" title={copy.dataQuality}><p>{copy.qualityNote}</p><p className="section-note">{entry.categoryEvidence ?? copy.unknown}</p></SectionCard>
+        <SectionCard id="item-quality" title={copy.dataQuality}><p>{copy.qualityNote}</p><p className="section-note">{entry.categoryEvidence ? copy.categoryFromSource : copy.categoryNotInSource}</p></SectionCard>
       </div>
       <SectionCard id="item-acquisition" title={copy.offers}>
         <p className="section-description">{copy.priceNote}</p>
         {item.acquisitionOptions.length ? <ol className="item-offers">{item.acquisitionOptions.map(option => {
           const evidence = entry.offers.find(offer => offer.id === option.id)!
           return <li key={option.id}><h3>{evidence.acquisition !== 'unknown' ? <ContextLink filter="acquisition" value={evidence.acquisition} search={search}>{copy.acquisitions[evidence.acquisition]}</ContextLink> : copy.unknown}</h3><p className="item-offers__cost"><Cost option={option} /></p>
-            {evidence.money !== null ? <p>{evidence.money} · {copy.money}</p> : null}
+            {evidence.money !== null ? <p>{copy.money}: {evidence.money}</p> : null}
             {evidence.seasonPass ? <p className="section-note">{copy.pass}</p> : null}
             {evidence.bundle ? <p className="section-note">{copy.bundle}</p> : null}
             <a className="text-link" href={evidence.sourceUrl}>{copy.sources} ↗</a>
@@ -109,7 +125,7 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
       <ItemAssetCredits assets={[...(primary ? [primary] : []), ...gallery]} />
       {mediaSources.length ? <details className="item-media-sources"><summary>{copy.imageCredit} ({mediaSources.length})</summary><ul>{mediaSources.map((media, index) => <li key={`${media.sourceUrl}-${index}`}><a href={media.sourceUrl}>{media.sourceLabel} ↗</a><p>{media.reuseStatus === 'reference-only' ? copy.referenceOnly : `${media.credit} · ${media.license}`}</p></li>)}</ul></details> : null}
       <SourceCredits />
-      <details className="item-technical"><summary>{copy.technicalMetadata}</summary><dl className="item-facts"><dt>{copy.upstreamId}</dt><dd>{entry.upstreamId}</dd><dt>{copy.identifier}</dt><dd><code>{entry.identifier}</code></dd></dl>
+      <details className="item-technical"><summary>{copy.technicalMetadata}</summary><dl className="item-facts"><dt>{copy.upstreamId}</dt><dd>{entry.upstreamId}</dd><dt>{copy.identifier}</dt><dd><code>{entry.identifier}</code></dd>{entry.categoryEvidence ? <><dt>{copy.categoryBasis}</dt><dd><code>{entry.categoryEvidence}</code></dd></> : null}</dl>
         <ul className="item-source-list">{sources.map(source => <li key={source.id}><a href={source.sourceUrl ?? undefined}>{source.sourceRecordKey}</a></li>)}</ul>
       </details>
     </SectionCard>
@@ -127,14 +143,29 @@ export function Items() {
   const copy = itemCopy[locale]
   const wiki = useWikiCatalogue()
   const { query, category, slot, season, spirit, acquisition } = filtersFromParams(params)
-  const results = useMemo(() => filterEntries(wiki.entries, { query, category, slot, season, spirit, acquisition }).sort((a, b) => Number(Boolean(b.asset)) - Number(Boolean(a.asset)) || a.item.name.default.localeCompare(b.item.name.default, 'en') || a.id.localeCompare(b.id, 'en')), [wiki.entries, query, category, slot, season, spirit, acquisition])
+  const results = useMemo(() => filterEntries(wiki.entries, { query, category, slot, season, spirit, acquisition }, searchWords).sort((a, b) => Number(Boolean(b.asset)) - Number(Boolean(a.asset)) || a.item.name.default.localeCompare(b.item.name.default, 'en') || a.id.localeCompare(b.id, 'en')), [wiki.entries, query, category, slot, season, spirit, acquisition])
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize))
   const parsedPage = Number(params.get('page') ?? 1)
   const page = Number.isSafeInteger(parsedPage) ? Math.min(pageCount, Math.max(1, parsedPage)) : 1
   const search = params.size ? `?${params.toString()}` : ''
   const resultsRef = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLDivElement>(null)
-  useEffect(() => { heading.current?.querySelector<HTMLElement>('#page-title')?.focus({ preventScroll: true }) }, [id])
+  const isBack = useNavigationType() === 'POP'
+  const [returnTo] = useState(() => id || !isBack ? null : lastOpened)
+  const openName = id ? lookupById(wiki.entries, id)?.item.name.default ?? copy.notFound : null
+  useEffect(() => { if (openName) document.title = `${openName} | Sky Guide` }, [openName])
+  useEffect(() => {
+    if (id) lastOpened = id
+    heading.current?.querySelector<HTMLElement>('#page-title')?.focus({ preventScroll: true })
+  }, [id])
+  useEffect(() => {
+    // Only while focus is still where the page load left it.
+    const focused = document.activeElement
+    if (!returnTo || (focused !== document.body && focused?.id !== 'page-title')) return
+    const card = document.getElementById(`item-${returnTo}`)
+    card?.focus({ preventScroll: true })
+    card?.scrollIntoView({ block: 'nearest' })
+  }, [returnTo, results, page])
   const changeFilter = (key: Parameters<typeof updateFilterParams>[1], value: string) => {
     const next = updateFilterParams(params, key, value)
     setPreferences(preferenceStorage.write(lookupPreferencesFromParams(next)))
@@ -142,6 +173,7 @@ export function Items() {
   }
   const clear = () => { setPreferences(preferenceStorage.reset()); setParams(clearFilterParams(params)) }
   const active = activeFilterValues(params)
+  const shownCategories = categoryOrder.filter(value => wiki.entries.some(entry => entry.category === value))
   const filterLabel = (key: FilterKey) => key === 'q' ? copy.search : copy[key]
   const filterValue = (key: FilterKey, value: string) => key === 'season' ? seasonNames.get(value) ?? value : key === 'spirit' ? spiritNames.get(value) ?? value : key === 'category' ? copy.categories[value as keyof typeof copy.categories] ?? value : key === 'slot' ? copy.slots[value] ?? value : key === 'acquisition' ? copy.acquisitions[value as keyof typeof copy.acquisitions] ?? value : value
   const select = (key: Parameters<typeof updateFilterParams>[1], label: string, values: readonly string[], name: (value: string) => string) => values.length ? <div className="input-field" key={key}><label htmlFor={`filter-${key}`}>{label}</label><select id={`filter-${key}`} value={params.get(key) ?? ''} onChange={event => changeFilter(key, event.target.value)}><option value="">{copy.all}</option>{values.map(value => <option value={value} key={value}>{name(value)}</option>)}</select></div> : null
@@ -156,16 +188,16 @@ export function Items() {
     return <div ref={heading} className="items-page">{entry ? <ItemDetail entry={entry} search={search} /> : <><h1 id="page-title" tabIndex={-1}>{copy.notFound}</h1><Link to={`/items${search}`} className="button">{copy.back}</Link></>}</div>
   }
   return <div ref={heading} className="items-page">
-    <div className="page-intro items-intro"><p className="eyebrow">Sky Guide / {copy.title}</p><h1 id="page-title" tabIndex={-1}>{copy.title}</h1><p>{copy.subtitle}</p></div>
+    <div className="page-intro items-intro"><h1 id="page-title" tabIndex={-1}>{copy.title}</h1><p>{copy.subtitle}</p></div>
     {wiki.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={wiki.retry}>{copy.retry}</button></p> : null}
     <div className="items-search"><TextInput id="catalogue-query" label={copy.search} type="search" placeholder={copy.placeholder} value={query} onChange={event => changeFilter('q', event.target.value)} /><Button className="button--quiet" onClick={clear}>{copy.clear}</Button></div>
+    <div className="category-picker" role="group" aria-label={copy.category}>{shownCategories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => changeFilter('category', category === value ? '' : value)}><CategoryGlyph category={value} />{copy.categories[value]}</button>)}</div>
     {active.length ? <section className="active-filters" aria-label={copy.activeFilters}><p>{copy.activeFilters}</p><ul>{active.map(({ key, value }) => <li key={key}><span>{filterLabel(key)}: <strong>{filterValue(key, value)}</strong></span><button type="button" aria-label={`${copy.removeFilter} ${filterLabel(key)}: ${filterValue(key, value)}`} onClick={() => changeFilter(key, '')}>×</button></li>)}</ul></section> : null}
     {preferences.issue ? <p role="status">{preferences.issue === 'future_version' ? copy.preferenceFuture : preferences.issue === 'invalid_value' ? copy.preferenceInvalid : copy.preferenceMemory}</p> : null}
       {preferences.issue && preferences.issue !== 'future_version' && preferences.issue !== 'invalid_value' ? <Button className="button--quiet" onClick={() => setPreferences(preferenceStorage.retry())}>{copy.preferenceRetry}</Button> : null}
-    <details className="catalogue-filters"><summary>{copy.filters} <span>{[category, slot, season, spirit, acquisition].filter(Boolean).length || ''}</span></summary>
+    <details className="catalogue-filters"><summary>{copy.filters} <span>{[slot, season, spirit, acquisition].filter(Boolean).length || ''}</span></summary>
       {!preferences.issue ? <p>{copy.preferenceNote}</p> : null}
       <div className="catalogue-filters__grid">
-      {select('category', copy.category, [...new Set(wiki.entries.map(e => e.category))].sort(), value => copy.categories[value as keyof typeof copy.categories])}
       {select('slot', copy.slot, options.slots, value => copy.slots[value])}
       {select('season', copy.season, options.seasons, value => seasonNames.get(value) ?? value)}
       {select('spirit', copy.spirit, options.spirits, value => spiritNames.get(value) ?? value)}

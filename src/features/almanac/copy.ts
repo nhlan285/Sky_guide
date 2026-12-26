@@ -5,7 +5,7 @@ import type { ShardDay } from '../../data/schedule/shards'
 import { spiritById } from '../../data/archive/archive'
 
 export const text = (locale: Locale, vi: string, en: string) => locale === 'vi' ? vi : en
-type Pair = readonly [vi: string, en: string]
+export type Pair = readonly [vi: string, en: string]
 export const choose = (locale: Locale, pair: Pair) => pair[locale === 'vi' ? 0 : 1]
 
 export const activityCopy: Record<string, { name: Pair; note: Pair }> = {
@@ -33,7 +33,7 @@ const bonusCopy: Record<string, Pair> = {
 }
 
 export const shardColour = ({ strong }: ShardDay, locale: Locale) => strong ? text(locale, 'Mảnh đỏ', 'Red shard') : text(locale, 'Mảnh đen', 'Black shard')
-export const shardReward = ({ strong, reward }: ShardDay, locale: Locale) => `${reward.toLocaleString(locale)} ${strong ? text(locale, 'nến thăng thiên', 'ascended candles') : text(locale, 'mảnh ánh sáng', 'pieces of light')}`
+export const shardReward = ({ strong, reward }: ShardDay, locale: Locale) => `${reward.toLocaleString(locale)} ${strong ? text(locale, 'nến thăng hoa', 'ascended candles') : text(locale, 'mảnh ánh sáng', 'pieces of light')}`
 
 export const spiritNames = (ids: readonly string[]) => ids.map(id => spiritById.get(id)?.name ?? id).join(', ')
 export function entryName(entry: TimelineEntry, locale: Locale): string {
