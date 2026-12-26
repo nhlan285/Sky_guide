@@ -88,7 +88,7 @@ test('the Traveling Spirit page separates a visit, an announced window and an es
   assert.match(now.slice(now.indexOf('Timid Bookworm')), /^[\s\S]*?status-badge--info">Official dates</, 'the post gives dates, not the spirit')
   const waiting = render(t, 'TravelingSpirits', { at: CHRISTMAS_EVE })
   assert.match(waiting, /Next visit/); assert.match(waiting, /Spirit not announced yet/)
-  assert.match(waiting, /Most recent:<\/?[^>]*>? *<strong>Timid Bookworm|Most recent: <strong>Timid Bookworm/)
+  assert.match(waiting, /Most recent: <strong><a class="spirit-link" href="\/spirits\/tsa-spirit-80"[^>]*>Timid Bookworm/)
   const estimate = waiting.slice(waiting.indexOf('id="ts-estimate"'), waiting.indexOf('id="ts-history"'))
   assert.match(estimate, /Estimate/); assert.match(estimate, /not an announcement/); assert.match(estimate, /Jan 14/)
 })

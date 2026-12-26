@@ -4,6 +4,7 @@ import { useLocale } from '../../shared/i18n/useLocale'
 import { choose, entryName, text } from '../almanac/copy'
 import type { Pair } from '../almanac/copy'
 import { skyDates } from '../almanac/time'
+import { SpiritLinks } from './SpiritLinks'
 
 const stateCopy: Record<VisitStop['state'], Pair> = { past: ['Đã ghé', 'Visited'], here: ['Đang ghé', 'Here now'], next: ['Sắp tới', 'Coming'], estimate: ['Ước tính', 'Estimate'] }
 /** Heights of the lights in the scene, in percent from the top. */
@@ -32,7 +33,7 @@ export function VisitPath({ now }: { now: number }) {
       {stops.map(stop => <li key={stop.start} className={`visit-stop visit-stop--${stop.state}`}>
         <span className={`visit-light visit-light--${stop.state}`} aria-hidden="true" />
         <span className="visit-stop__state">{choose(locale, stateCopy[stop.state])}</span>
-        <strong>{stop.entry ? entryName(stop.entry, locale) : text(locale, 'Chưa công bố', 'Not announced')}</strong>
+        <strong>{stop.entry?.spiritIds.length ? <SpiritLinks ids={stop.entry.spiritIds} /> : stop.entry ? entryName(stop.entry, locale) : text(locale, 'Chưa công bố', 'Not announced')}</strong>
         <span>{skyDates(stop.start, stop.end, locale)}</span>
       </li>)}
     </ol>

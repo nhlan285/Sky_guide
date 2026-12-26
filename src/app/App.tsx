@@ -12,7 +12,8 @@ import { SourceCredits } from '../features/items/SourceCredits.tsx'
 
 const WardrobeEditor = lazy(() => import('../features/wardrobe/WardrobeEditor').then(module => ({ default: module.WardrobeEditor })))
 const Items = lazy(() => import('../features/items/Items').then(module => ({ default: module.Items })))
-const SpiritSamples = lazy(() => import('../features/spirits/SpiritSamples').then(module => ({ default: module.SpiritSamples })))
+const Spirits = lazy(() => import('../features/spirits/Spirits').then(module => ({ default: module.Spirits })))
+const SpiritPage = lazy(() => import('../features/spirits/SpiritPage').then(module => ({ default: module.SpiritPage })))
 const TravelingSpirits = lazy(() => import('../features/spirits/TravelingSpirits').then(module => ({ default: module.TravelingSpirits })))
 const Archive = lazy(() => import('../features/archive/Archive').then(module => ({ default: module.Archive })))
 const Intel = lazy(() => import('../features/intel/Intel').then(module => ({ default: module.Intel })))
@@ -157,7 +158,7 @@ function AppContent() {
 
   useEffect(() => {
     // An item page sets its own title once the item is known.
-    if (!pathname.startsWith('/items/')) document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname === '/items' ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? t('nav.media') : pathname === '/music' ? t('nav.music') : pathname === '/spirits' ? t('nav.spirits') : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
+    if (!/^\/(items|spirits)\//.test(pathname)) document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname === '/items' ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? t('nav.media') : pathname === '/music' ? t('nav.music') : pathname === '/spirits' ? t('nav.spirits') : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
     const changed = previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash
     previousLocation.current = { pathname, hash }
     // Going back to the item list restores its own scroll position and focus.
@@ -181,7 +182,8 @@ function AppContent() {
           <Route path="/items" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
           <Route path="/items/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
           <Route path="/wardrobe" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><WardrobeEditor /></Suspense>} />
-          <Route path="/spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><SpiritSamples /></Suspense>} />
+          <Route path="/spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Spirits /></Suspense>} />
+          <Route path="/spirits/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><SpiritPage /></Suspense>} />
           <Route path="/traveling-spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><TravelingSpirits /></Suspense>} />
           <Route path="/music" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MusicPlayground /></Suspense>} />
           <Route path="/media" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MediaSamples /></Suspense>} />

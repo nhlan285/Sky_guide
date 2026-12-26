@@ -26,4 +26,5 @@ Revision thứ hai được ghim: `bd29139e92f96090fdbf2ad2b18c76e214b0b11f`. Da
 - **Bản chất:** nhịp do cộng đồng quan sát, không phải lịch của TGC. Sự kiện có thể dời hoặc hủy một đợt.
 - **Thời gian:** nguồn chỉ có ngày thì lưu `clock: 'day'`; mốc đếm ngược là lúc đổi ngày ở Los Angeles.
 - **Chạy lại:** `pnpm import:archive`. Code nguồn được đọc bằng AST tĩnh, không chạy.
+- **Cây spirit (2026-12-26):** `pnpm import:trees` đọc 254 file của cùng revision và ghi `data/public/sky-spirit-trees-v1-bd29139e92f9/`: 218 spirit, 338 cây, 3.714 vị trí. Nguồn ghi sai giá áo choàng Ceasing Commodore khi quay lại (20 thay vì 70 nến); xem `priceCorrections`.
 - **Spirit mới:** 5 spirit (`tsa-spirit-213` đến `217`) có trong kho nhưng chưa có trong danh mục item, vì danh mục ở revision cũ hơn.

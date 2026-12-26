@@ -4,8 +4,9 @@ const publicPages = new Set(['/', '/hub', '/items', '/wardrobe', '/about', '/spi
 
 export function analyticsRoute(pathname: string): string | null {
   if (publicPages.has(pathname)) return pathname
-  // Only the public K15 catalogue ID shape is permitted; arbitrary private paths
-  // and unknown routes never reach the provider.
+  // Only the public K15 ID shapes are permitted; arbitrary private paths and
+  // unknown routes never reach the provider.
+  if (/^\/spirits\/tsa-spirit-(?:0|[1-9]\d*)$/.test(pathname)) return '/spirits/:id'
   return /^\/items\/tsa-cosmetic-(?:0|[1-9]\d*)$/.test(pathname) ? '/items/:id' : null
 }
 

@@ -15,6 +15,7 @@ import { SectionCard } from '../../shared/ui/primitives'
 import { ShardGem } from '../almanac/ShardGem'
 import { AuthorityBadge } from '../almanac/TimelineList'
 import { activityCopy, choose, entryName, shardColour, shardReward, text } from '../almanac/copy'
+import { SpiritLinks } from '../spirits/SpiritLinks'
 import { clock, moment, skyDates } from '../almanac/time'
 
 const groupCopy: Record<PeriodGroup, readonly [string, string]> = {
@@ -125,7 +126,7 @@ function DayDetails({ now, zone, day, periods }: { now: number; zone: string; da
     </div> : <p>{day < SHARD_SCHEDULE_START ? text(locale, 'Chưa có dữ liệu mảnh vỡ trước tháng 10/2022.', 'No shard data before October 2022.') : text(locale, 'Không có mảnh vỡ.', 'No shard falls.')}</p>}
     {running.length ? <ul className="day-periods">{running.map(period => <li key={period.id}><span className={`month-swatch month-swatch--${period.estimate ? 'estimate' : period.group}`} aria-hidden="true" />
       {period.estimate ? <div><strong>{text(locale, 'Có thể có Traveling Spirit', 'A Traveling Spirit may visit')}</strong><p>{text(locale, 'Dự đoán theo nhịp 14 ngày, không phải thông báo.', 'Estimated from the 14-day rhythm, not announced.')} <Link to="/traveling-spirits">{text(locale, 'Cách tính', 'How it is worked out')}</Link></p></div>
-        : <div>{period.entries.map(entry => <div key={entry.id} className="day-periods__entry"><strong>{entryName(entry, locale)}</strong><p>{entry.clock === 'stated' ? `${moment(entry.start, zone, locale)}${entry.end ? ` – ${moment(entry.end, zone, locale)}` : ''}` : skyDates(entry.start, entry.end, locale)}{period.first === period.last ? '' : period.first === day ? text(locale, ', ngày đầu', ', first day') : period.last === day ? text(locale, ', ngày cuối', ', last day') : ''}</p>
+        : <div>{period.entries.map(entry => <div key={entry.id} className="day-periods__entry"><strong>{entry.spiritIds.length ? <SpiritLinks ids={entry.spiritIds} /> : entryName(entry, locale)}</strong><p>{entry.clock === 'stated' ? `${moment(entry.start, zone, locale)}${entry.end ? ` – ${moment(entry.end, zone, locale)}` : ''}` : skyDates(entry.start, entry.end, locale)}{period.first === period.last ? '' : period.first === day ? text(locale, ', ngày đầu', ', first day') : period.last === day ? text(locale, ', ngày cuối', ', last day') : ''}</p>
           <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={entry} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {entryName(entry, locale)}</span></a></div>)}</div>}</li>)}</ul>
       : <p>{day > today ? text(locale, 'Chưa có mùa hay sự kiện nào được công bố cho ngày này.', 'No season or event has been announced for this day.') : text(locale, 'Không ghi nhận mùa hay sự kiện nào.', 'No season or event on record.')}</p>}
     {special.length ? <ul className="day-specials">{special.map(rule => <li key={rule.id}><strong>{choose(locale, activityCopy[rule.id].name)}</strong> {choose(locale, activityCopy[rule.id].note)}</li>)}</ul> : null}
