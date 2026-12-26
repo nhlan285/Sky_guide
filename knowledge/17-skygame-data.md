@@ -5,7 +5,8 @@ Nguồn cộng đồng dùng để **đối chiếu** kho lịch sử, không ph
 - **Nguồn:** [Silverfeelin/SkyGame-Data](https://github.com/Silverfeelin/SkyGame-Data), package `skygame-data@1.5.13`, revision `3cb99790b5fcc56b4a620a0d597db35327c3d01f`.
 - **File đọc:** `https://unpkg.com/skygame-data@1.5.13/assets/everything.json`, SHA-256 `865a0f78ca3703b4693c70ea8c99b61ab560f96959842cc9c0e208489c7f1cda`. Importer dừng nếu hash khác.
 - **Giấy phép:** MIT, Copyright (c) 2025 Silverfeelin. Nguyên văn đi kèm tại `public/licenses/sky-archive-sources.txt`.
-- **Phạm vi:** tên và ngày của mùa, sự kiện, lần ghé của Traveling Spirit và nhóm spirit trở lại. Không lấy ảnh, icon, giá, IAP hay cây spirit.
+- **Phạm vi:** tên và ngày của mùa, sự kiện, lần ghé của Traveling Spirit và nhóm spirit trở lại. Kho lịch sử không lấy ảnh, icon, giá, IAP hay cây spirit.
+- **Icon item (2026-12-26):** `pnpm import:icons` đọc thêm trường `icon` và `previewUrl` của từng item để gắn nhãn file Wiki đã có trong kho ảnh. Chỉ dùng tên file; không tải ảnh, không dùng URL của nguồn trên trang. Giấy phép MIT của dữ liệu không áp dụng cho ảnh.
 - **Vai trò:** dữ liệu hiển thị lấy từ [K15](15-thatskyapplication.md). K17 chỉ tạo nhãn `match`, `differs` hoặc `absent` và ghi chú khác biệt; không ghi đè K15.
 
 ## Kết quả đối chiếu 2026-12-24
