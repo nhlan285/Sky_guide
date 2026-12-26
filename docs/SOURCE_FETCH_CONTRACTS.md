@@ -16,6 +16,7 @@ quotas. No scheduler, resource, bulk crawl or provider integration is created he
 | K14 Discord | bot of the repository owner, REST message reads in the owner's own server; official posts arrive through channel following | private inbox outside Git, human approval, no auto-publish; one retry after a short Retry-After, otherwise stop; never run against real accounts yet |
 | K14 Instagram | Meta Business Discovery for a professional account, latest 25 public posts | same inbox and approval; captions only, media never downloaded; missing token means the source is skipped |
 | K15/K17 archive | pinned GitHub blobs and one pinned npm package file, read once by `pnpm import:archive` | blob or SHA-256 mismatch stops the import and keeps the accepted archive; disagreements are recorded per record |
+| K15 spirit trees | 254 pinned GitHub blobs, read once by `pnpm import:trees` | same rule as the archive; a published release is never edited, a contradicted price goes into `priceCorrections` with its source |
 
 For a manual research request: use an explicit verified URL, a small set of titles
 and bounded response size/time; retain working data only under E: research. The

@@ -24,6 +24,7 @@
     "preview": "vite preview",
     "import:tsa": "node scripts/import-tsa.mjs",
     "import:archive": "node scripts/import-archive.mjs",
+    "import:trees": "node scripts/import-spirit-trees.mjs",
     "intel:collect": "node --env-file-if-exists=.env.intel.local scripts/intel/collect.mjs",
     "intel:review": "node --env-file-if-exists=.env.intel.local scripts/intel/review.mjs",
     "validate:catalog": "node scripts/validate-catalog.mjs",
