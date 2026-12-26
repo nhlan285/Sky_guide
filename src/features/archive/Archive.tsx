@@ -8,6 +8,7 @@ import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, TextInput } from '../../shared/ui/primitives'
 import { AuthorityBadge } from '../almanac/TimelineList'
 import { choose, entryName, kindCopy, text } from '../almanac/copy'
+import { SpiritLinks } from '../spirits/SpiritLinks'
 import { clock, skyDates, useNow } from '../almanac/time'
 
 const SKY = 'America/Los_Angeles'
@@ -35,7 +36,7 @@ export function Archive() {
       </div>
       <p role="status">{text(locale, `${rows.length} mục`, `${rows.length} entries`)}</p>
       {!rows.length ? <Button className="button--quiet" onClick={() => { setQuery(''); setKind('all') }}>{text(locale, 'Xóa bộ lọc', 'Clear filters')}</Button> : <ul className="timeline-list timeline-list--archive">{rows.map(entry => <li key={entry.id}>
-        <div><h3>{entryName(entry, locale)}</h3><p>{choose(locale, kindCopy[entry.kind])}</p></div>
+        <div><h3>{entry.spiritIds.length ? <SpiritLinks ids={entry.spiritIds} /> : entryName(entry, locale)}</h3><p>{choose(locale, kindCopy[entry.kind])}</p></div>
         <span>{skyDates(entry.start, entry.end, locale)}{entry.clock === 'stated' ? `, ${clock(entry.start, SKY, locale)}` : ''}</span>
         <a className="timeline-list__source" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={entry} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {entryName(entry, locale)}</span></a>
         {notes.get(entry.id) ? <p className="timeline-list__note" lang="en">{notes.get(entry.id)}</p> : null}

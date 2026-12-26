@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom'
 import type { AcquisitionOption } from '../../data/catalog/index.ts'
 import { catalogResult } from '../../data/itemLookup/catalog.ts'
@@ -21,6 +21,8 @@ import { catalogPilotMappings } from '../wardrobe/catalogPilot'
 import { musicInstrumentForItem } from '../music/catalogPilot'
 import { createLookupPreferenceStorage, effectiveLookupParams, initialLookupParams, lookupPreferencesFromParams } from './preferences'
 
+// Trees load after the item itself, and only for items a spirit sells.
+const ItemOwner = lazy(() => import('../spirits/ItemOwner').then(module => ({ default: module.ItemOwner })))
 const catalog = catalogResult.valid ? catalogResult.value : null
 const seasonNames = new Map(catalog?.seasons.map(s => [s.id, s.name.default]))
 const spiritNames = new Map(catalog?.spirits.map(s => [s.id, s.name.default]))
@@ -97,6 +99,7 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
       <div className="item-detail__actions"><Link className={supportsPreview ? 'button' : 'button button--quiet'} to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link>{musicInstrument ? <Link className="button button--quiet" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link> : null}</div>
       <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
     </div></div>
+    {item.spiritIds.length ? <Suspense fallback={null}><ItemOwner itemId={entry.id} /></Suspense> : null}
     {wiki.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={wiki.retry}>{copy.retry}</button></p> : null}
     {assets.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={assets.retry}>{copy.retry}</button></p> : null}
     {previews.length ? <section className="item-preview"><h2>{copy.wornPreview}</h2><div className="item-gallery">{previews.map(media => <figure key={media.mediaId}><ItemThumbnail entry={entry} asset={media} description={`${item.name.default} — ${media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}`} /><figcaption>{media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}</figcaption></figure>)}</div></section> : null}

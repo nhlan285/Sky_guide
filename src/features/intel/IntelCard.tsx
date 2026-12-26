@@ -3,7 +3,8 @@ import { isOfficialOrigin } from '../../data/intel/model'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { StatusBadge } from '../../shared/ui/primitives'
 import type { StatusTone } from '../../shared/ui/primitives'
-import { choose, spiritNames, text } from '../almanac/copy'
+import { choose, text } from '../almanac/copy'
+import { SpiritLinks } from '../spirits/SpiritLinks'
 import { skyDates } from '../almanac/time'
 import { addDays, startOfSkyDay } from '../../data/schedule/zone'
 
@@ -27,7 +28,7 @@ export function IntelCard({ record }: { record: PublishedIntel }) {
   const facts = content ? <>
     <p>{content.summary[locale]}</p>
     {content.expectedFrom ? <p>{text(locale, 'Thời gian được nhắc tới:', 'Dates mentioned:')} {skyDates(startOfSkyDay(content.expectedFrom), startOfSkyDay(addDays(content.expectedTo ?? content.expectedFrom, 1)), locale)}</p> : null}
-    {content.spiritIds.length ? <p>Spirit: {spiritNames(content.spiritIds)}</p> : null}
+    {content.spiritIds.length ? <p>Spirit: <SpiritLinks ids={content.spiritIds} /></p> : null}
   </> : <p>{text(locale, 'Nội dung đã được gỡ. Dấu vết chỉnh sửa được giữ lại.', 'The content was removed. Its edit history is kept.')}</p>
   // Leaks are spoilers, so the title and claim open only when the visitor asks.
   const spoiler = content && record.status === 'unconfirmed'

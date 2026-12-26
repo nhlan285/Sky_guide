@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "sky-spirit-trees-v1-bd29139e92f9",
+  "generatedAt": "2026-12-26T08:30:00Z",
+  "dataset": {
+    "path": "trees.json",
+    "sha256": "132d33d4a6225eabdca8b75715c54e12043be4df1148323d7012bec7e6f50c8a"
+  },
+  "source": {
+    "sourceId": "K15",
+    "repository": "thatskyapplication/thatskyapplication",
+    "revision": "bd29139e92f96090fdbf2ad2b18c76e214b0b11f",
+    "license": "MIT",
+    "files": 254,
+    "treeSha256": "79a7b9f62233471e50d19da2a410c274d9d8adea953a670e8844250dc5ad05b0"
+  },
+  "counts": {
+    "spirits": 218,
+    "trees": 338,
+    "nodes": 3714
+  }
+}

@@ -42,6 +42,20 @@ trên Sky Guide cloud server vẫn giữ frontend API; chưa chọn provider/pro
 Chi tiết source hierarchy, pilot Warrior of Love Hair, budgets và V1/V1.1/V1.2/V2
 ở [Phase 9 roadmap](plan/IMPLEMENTATION_PLAN.md#phase-9--data-event-và-media-refresh-approveddesigned-2026-10-04).
 
+## Spirit tree release — 2026-12-26
+
+`data/public/sky-spirit-trees-v1-<revision>/trees.json`, validated by `src/data/spiritTrees/model.ts`:
+
+| Field | Meaning |
+|---|---|
+| `spirits[]` | `id` (`tsa-spirit-N`), `kind`, and exactly one of `seasonId` or `realm` |
+| `trees[].variant` | `seasonal` (in its season), `return` (latest recorded visit), `standard` (realm spirits, always open) |
+| `trees[].layout` | `branches`: each item has one parent below it. `tiers`: no parents, because the source does not state them |
+| `nodes[]` | `itemId` (`tsa-cosmetic-N`), place (`level`, `side`, `depth`), `costs[]`, `seasonPass`, `realMoney` |
+
+An item appears once per tree and in the trees of one spirit only. An empty `costs` never means free: `paymentOf` says why.
+A published release is not edited. A wrong price is corrected in `priceCorrections` with a source URL and a date.
+
 ## Public catalog contract — Q01
 
 Kho snapshot phát hành là `data/public/<catalogVersion>/`, chỉ public projection; Q20 không dùng nó làm canonical long-term DB. Raw/draft/reviewed/quarantine/evidence ngoài repo public; API/runtime/build không expose các vùng này. Fixture kỹ thuật riêng `tests/fixtures/`, không vào real-data manifest. Contract lịch sử không tạo catalog trong P0-D01; K15 scoped manifest/import đã có từ 2026-10-03.

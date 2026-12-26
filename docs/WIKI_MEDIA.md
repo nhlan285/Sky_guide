@@ -104,7 +104,7 @@ items with images first, retaining every unmatched item in search and filters.
 
 Cards use lazy/async thumbnails and a square contain stage. The grid is dense:
 168 px minimum width on desktop and two columns below 640 px, with item names
-never cut. Category glyphs mark the category buttons only. Opaque, subdued stage colors follow all three
+never cut. Category glyphs mark the category buttons and the places on a spirit tree, which are toggles, not item images. Opaque, subdued stage colors follow all three
 themes. Detail uses a large image beside identity/context links and separate
 responsive preview/reference grids. Originals are used only at reasonable
 dimensions; larger files retain their API thumbnail. Attribution lives in the

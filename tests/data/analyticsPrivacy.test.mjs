@@ -4,12 +4,13 @@ import { analyticsRoute, isLocalAnalyticsHost, sanitizePageview } from '../../sr
 
 const origin = 'https://sky-guide-six.vercel.app'
 test('pageviews retain useful public pages but remove search, credentials and outfit fragments', () => {
-  for (const path of ['/', '/hub', '/items', '/items/tsa-cosmetic-0', '/items/tsa-cosmetic-101', '/wardrobe', '/spirits', '/traveling-spirits', '/events', '/archive', '/leaks', '/news', '/music', '/media']) {
+  for (const path of ['/', '/hub', '/items', '/items/tsa-cosmetic-0', '/items/tsa-cosmetic-101', '/wardrobe', '/spirits', '/spirits/tsa-spirit-80', '/traveling-spirits', '/events', '/archive', '/leaks', '/news', '/music', '/media']) {
     const result = sanitizePageview({ type: 'pageview', url: origin + path + '?token=private&q=name#outfit=v1.secret' }, origin)
     assert.deepEqual(result, { type: 'pageview', url: origin + path })
   }
   assert.equal(analyticsRoute('/items/tsa-cosmetic-101'), '/items/:id')
-  for (const path of ['/account/private-id', '/items/private-token', '/items/tsa-cosmetic-1/secret', '/wardrobe/private', '/news/private-review']) {
+  assert.equal(analyticsRoute('/spirits/tsa-spirit-80'), '/spirits/:id')
+  for (const path of ['/account/private-id', '/items/private-token', '/items/tsa-cosmetic-1/secret', '/wardrobe/private', '/spirits/private-token', '/spirits/tsa-spirit-80/secret', '/news/private-review']) {
     assert.equal(sanitizePageview({ type: 'pageview', url: origin + path }, origin), null)
   }
   assert.equal(sanitizePageview({ type: 'event', url: origin + '/wardrobe' }, origin), null)
