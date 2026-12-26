@@ -22,7 +22,7 @@ export function HubSeason() {
   const running = timelineAt(now).current.filter(({ kind }) => kind !== 'traveling-spirit' && kind !== 'returning-spirits')
   if (!running.length) return <p>{text(locale, 'Không có mùa hoặc sự kiện nào đang mở.', 'No season or event is running.')}</p>
   return <ul className="hub-today">
-    {running.map(entry => <li key={entry.id}><strong>{entryName(entry, locale)}</strong> <Countdown key={entry.end} to={entry.end!} prefix={text(locale, 'còn', 'ends in')} /></li>)}
+    {running.map(entry => <li key={entry.id}><strong>{entryName(entry, locale)}</strong> <Countdown key={entry.end} to={entry.end!} prefix={text(locale, 'còn', 'ends in')} rough /></li>)}
   </ul>
 }
 export function HubSpirit() {

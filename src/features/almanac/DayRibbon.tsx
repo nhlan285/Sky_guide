@@ -43,8 +43,10 @@ export const DayRibbon = memo(function DayRibbon({ now, zone }: { now: number; z
         <path className="panorama__hill" d="M0 88C12 79 21 84 33 86S52 78 64 82 84 91 100 81V100H0Z" />
       </svg>
       {shards.map(value => {
-        const from = share(value.start), width = share(value.end!) - from
-        return <span key={value.start} className={`shard-fall shard-fall--${value.strong ? 'red' : 'black'}`} style={{ left: `${from}%`, width: `${width}%` }} title={range(value)}>
+        const from = share(value.start), width = share(value.end!) - from, middle = from + width / 2
+        const room = Math.min(middle, 100 - middle), side = middle > 50 ? 'end' : 'start'
+        const edge = room < 4 ? ` shard-fall--${side}` : room < 10 ? ` shard-fall--near-${side}` : ''
+        return <span key={value.start} className={`shard-fall shard-fall--${value.strong ? 'red' : 'black'}${edge}`} style={{ left: `${from}%`, width: `${width}%` }} title={range(value)}>
           {width > 9 ? <span className="shard-fall__time">{clock(value.start, zone, locale)}</span> : null}<ShardGem strong={value.strong} />
         </span>
       })}

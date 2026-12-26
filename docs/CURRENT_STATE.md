@@ -1,29 +1,34 @@
 # Current state
 
-## 2026-12-24 — UI upgrade, paused before browser checks
+## 2026-12-26 — UI upgrade ("One horizon")
 
-Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. Local only: not pushed, not released. Paused at the owner's request.
+Branch `feature/ui-horizon`, cut from `develop` `b0f89ca`. Local only: not pushed, not released. The owner decides on both.
 
-Written:
-- One sky band and hill line above solid ground on inner pages; sunset has its own colours, which pass the calendar colour checks.
-- `/hub` opens with today: landscape, next shard, countdowns, news, then a one-row item search.
+What changed:
+- Inner pages: one sky band and hill line on top, solid ground below. Reading pages use a rule between parts, not stacked
+  panels; `/events` keeps its panels. Sunset has its own surfaces, which pass the calendar colour checks.
+- `/hub` opens with today: 24-hour landscape, shard, season, Traveling Spirit, then news, item search with category links,
+  and three doors (wardrobe, music, media). Heights are reserved, so nothing below moves while today's part loads.
+- `/traveling-spirits` opens with a countdown and a path of visits: past, here, announced, and one dashed estimate.
+  The data comes from `visitPath` in `src/data/schedule/travelingSpirits.ts`; below 768 px the path is vertical.
+- `/items`: Vietnamese and unaccented category search, category buttons, six columns on desktop and two on phones. Back
+  returns to the opened card. The detail page shows price and wardrobe action beside the image.
+- `/music`: notes first, settings after. `/leaks`: no empty "approved" card. `/spirits`: plain names, no search for one sample.
 - `/events` on phones: a strip keeps the chosen day on screen. `/wardrobe` on phones: sticky preview, share panel below.
-- Menu group for the pages that had no link; visible VI/EN switch. Landing links go to finished pages; Music replaces Maps.
-- `/items`: Vietnamese and unaccented category search, category buttons, six columns on desktop and two on phones, Back returns to
-  the opened card, item names as page titles. `/spirits`: plain names instead of source codes.
+- Menu group for pages that had no link; visible VI/EN switch. On the landing page, Music replaces Maps, which has no page.
 
-Checked: types, lint and 203 related tests pass. In Chromium only `/items` (1280 and 360 px, sunset) and `/spirits` (360 px text).
+Decided against: spirit trails on item rows, a news ledger, new fonts, and category drawings in place of missing item images
+(a test forbids them).
 
-Still to do, in this order:
-1. View `/`, `/hub`, `/events`, `/wardrobe`, `/news` at 1280 and 360 px in light, night and sunset, in both languages.
-2. Measure text contrast on real pixels (4.5:1), also in the automatic theme around 16:34.
-3. Measure `--header-height` in `atmosphere.css`/`hub.css`: 5rem, and 8.5rem from 640 to 1099 px, are guesses.
-4. Confirm keyboard focus is never hidden behind the sticky wardrobe preview or the calendar strip.
-5. With the clock at 18:50 and 360 px, confirm the moon does not cover a shard time.
-6. Build and compare the entry script with the earlier 376.17 kB (120.93 kB gzip); the archive must stay out of it.
-7. Run the full test suite; remove the unused `.hub-lookup*` rules in `items.css`; align the item detail h1 weight.
+Checked on 2026-12-26:
+- 517/518 in the parallel run plus `postgresTransactionKernel` 14/14 alone; the one failure needs `pwsh`. Lint, types,
+  catalogue (1808) and build pass. Entry script 376.97 kB (121.5 kB gzip), against 376.17 kB before the upgrade.
+- Chromium at 360, 768 and 1280 px: 13 routes, both languages, no sideways scroll and no uncaught errors. All three skies on
+  the main pages. Text contrast is at least 4.5:1 in 104 measured pairs; keyboard focus stays clear of the sticky parts.
+- Hub load, with today's part delayed by 1.2 s: no movement from 320 to 1280 px on normal days. On 31 December three events
+  run at once and English text still moves the page by about 26 px on phones and near 900 px.
 
-Decided against: spirit trails, a news ledger, new fonts, and category drawings in place of missing item images (a test forbids them).
+Not checked: Safari, a real phone, a screen reader.
 
 ## 2026-12-24 — Release and month calendar
 

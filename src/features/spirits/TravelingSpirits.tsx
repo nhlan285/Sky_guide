@@ -7,9 +7,10 @@ import { addDays, skyDayOf, startOfSkyDay } from '../../data/schedule/zone'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { AuthorityBadge, TimelineList } from '../almanac/TimelineList'
-import { choose, kindCopy, spiritNames, text } from '../almanac/copy'
-import { ZoneSelect, moment, skyDates, useNow, useZone } from '../almanac/time'
+import { choose, entryName, kindCopy, spiritNames, text } from '../almanac/copy'
+import { Countdown, ZoneSelect, moment, skyDates, useNow, useZone } from '../almanac/time'
 import { IntelCard } from '../intel/IntelCard'
+import { VisitPath } from './VisitPath'
 
 type Order = 'away' | 'recent' | 'visits' | 'name'
 const PAGE = 24
@@ -28,9 +29,13 @@ export function TravelingSpirits() {
   const last = current ?? previous
   return <div className="information-page almanac-page">
     <Link className="text-link" to="/events">← {text(locale, 'Lịch Sky', 'Sky calendar')}</Link>
-    <div className="page-intro almanac-intro"><div><h1 id="page-title" tabIndex={-1}>Traveling Spirit</h1>
+    <div className="today"><div className="today__intro"><div><h1 id="page-title" tabIndex={-1}>Traveling Spirit</h1>
+      {current ? <p className="today__count"><Countdown key={current.end} to={current.end!} prefix={text(locale, `${entryName(current, locale)} đang ghé, còn`, `${entryName(current, locale)} is here, leaves in`)} /></p>
+        : next ? <p className="today__count"><Countdown key={next.start} to={next.start} prefix={text(locale, 'Đợt kế tiếp tới sau', 'The next visit starts in')} /></p> : null}
       <p>{text(locale, `Ai đang ghé, khi nào tới lượt kế tiếp và ${archive.visits.length} đợt ghé từ năm 2020.`, `Who is here, when the next one arrives, and ${archive.visits.length} visits since 2020.`)}</p></div>
       <ZoneSelect zone={zone} onChange={setZone} /></div>
+      <VisitPath now={now} />
+    </div>
 
     <SectionCard id="ts-now" title={current ? text(locale, 'Đang ghé', 'Here now') : text(locale, 'Đợt kế tiếp', 'Next visit')}>
       {current ? <TimelineList entries={[current]} now={now} zone={zone} /> : null}
@@ -60,7 +65,7 @@ export function TravelingSpirits() {
         {visits.length ? <ul className="visit-list">{[...visits].reverse().map(visit => <li key={visit.id}><span>{skyDates(visit.start, visit.end, locale)}</span> <span>{choose(locale, kindCopy[visit.kind])}</span> <a href={visit.sourceUrl} target="_blank" rel="noopener noreferrer"><AuthorityBadge entry={visit} /><span className="visually-hidden">{text(locale, 'Mở nguồn của', 'Open the source for')} {spirit.name}, {skyDates(visit.start, visit.end, locale)}</span></a></li>)}</ul> : <p>{text(locale, 'Không có lần ghé nào trong dữ liệu đã đối chiếu.', 'No visit appears in the reviewed data.')}</p>}
         <Link to={`/items?spirit=${spirit.id}`}>{text(locale, 'Xem item của spirit này', 'See this spirit’s items')}</Link>
       </details></li>)}</ul>}
-      {shown < matches.length ? <Button className="button--quiet" onClick={() => setShown(shown + PAGE)}>{text(locale, `Xem thêm ${Math.min(PAGE, matches.length - shown)}`, `Show ${Math.min(PAGE, matches.length - shown)} more`)}</Button> : null}
+      {shown < matches.length ? <Button className="button--quiet spirit-more" onClick={() => setShown(shown + PAGE)}>{text(locale, `Xem thêm ${Math.min(PAGE, matches.length - shown)}`, `Show ${Math.min(PAGE, matches.length - shown)} more`)}</Button> : null}
       <p className="section-note">{text(locale, '“Ngày chính thức” nghĩa là TGC đã công bố ngày, còn tên spirit hoặc màu do cộng đồng ghi lại.', '“Official dates” means TGC published the dates, while the spirit or colours were recorded by the community.')} {text(locale, 'Vắng lâu không có nghĩa là sắp trở lại.', 'A long absence does not mean a spirit is due.')} {archiveManifest.crossCheck.visits.match}/{archive.visits.length} {text(locale, 'đợt ghé khớp giữa hai nguồn cộng đồng.', 'visits agree between two community sources.')} <Link to="/spirits">{text(locale, 'Tính đường mở khóa cây spirit', 'Estimate a spirit unlock path')}</Link></p>
     </SectionCard>
   </div>

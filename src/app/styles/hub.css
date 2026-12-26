@@ -21,7 +21,7 @@
 .language-switch button[aria-pressed='true'] { color: var(--accent-ink); background: var(--accent); }
 .language-switch button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
 .menu-toggle { display: none; }
-main.page-width { flex: 1; margin-block: var(--sky-band) 5rem; }
+main.page-width { flex: 1; margin-block: calc(var(--sky-band) + 1rem) 5rem; }
 .page-intro { margin-bottom: 2.5rem; }
 .page-intro h1 { margin-bottom: 1rem; }
 .page-intro > p { max-width: 62ch; color: var(--muted); }
@@ -34,7 +34,10 @@ main.page-width { flex: 1; margin-block: var(--sky-band) 5rem; }
 /* One gap between the parts of a page, whatever they are. */
 :is(.information-page, .hub-page) > * { margin-bottom: 0; }
 :is(.information-page, .hub-page) > * + * { margin-top: var(--stack-gap); }
-.information-page .page-intro { background: var(--surface); padding: 2rem; border-radius: var(--radius-card); }
+.information-page .page-intro h1 { margin-bottom: .6rem; }
+.information-page .status-badge + p { margin-top: var(--space-3); }
+/* Reading pages sit on the ground itself: a rule between parts instead of a stack of panels. */
+.information-page:not(.almanac-page--calendar) :is(.section-card, .card-columns > .section-card) { padding: 1.5rem 0 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
 .information-page p { max-width: 72ch; color: var(--muted); }
 .card-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--stack-gap); align-items: start; }
 .news-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); }
@@ -43,18 +46,24 @@ main.page-width { flex: 1; margin-block: var(--sky-band) 5rem; }
 .hub-ribbon > .panorama { background: var(--surface); }
 .hub-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-6); padding: 1.25rem 2rem .5rem; }
 .hub-facts h2 { margin-bottom: var(--space-2); color: var(--muted); font-size: var(--font-small); font-weight: 600; letter-spacing: 0; }
-.hub-line { min-height: 3rem; }
+.hub-line { min-height: 3.25rem; }
 .hub-line--season { min-height: 5.5rem; }
 .hub-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); padding: .75rem 2rem 1.75rem; }
-.hub-page > .section-card, .hub-grid > .section-card { padding: 1.5rem 0 0; border-radius: 0; border-top: 1px solid var(--border); background: transparent; }
+.hub-page > .section-card { padding: 1.5rem 0 0; border-radius: 0; border-top: 1px solid var(--border); background: transparent; }
 .hub-page .section-card__header { margin-bottom: .75rem; }
 .hub-page .section-card h3 { margin: 0; font-size: 1.1rem; font-weight: 550; }
 .hub-page .section-card p { max-width: 72ch; color: var(--muted); }
 .hub-page .section-card .section-note { margin-block: var(--space-2); }
 .hub-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; max-width: 44rem; }
-.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stack-gap) 2rem; }
-.hub-grid > * { min-width: 0; }
-.community-panel { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.hub-page .category-picker { margin-top: 1.25rem; margin-bottom: 0; }
+.hub-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; margin-bottom: 0; padding: 0; border-block: 1px solid var(--border); list-style: none; }
+.hub-doors a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; height: 100%; padding-block: 1.25rem; color: var(--text); text-decoration: none; }
+.hub-doors h2 { font-size: 1.15rem; }
+.hub-doors a:hover h2 { text-decoration: underline; text-underline-offset: .2em; }
+.hub-doors p { margin: .2rem 0 0; color: var(--muted); font-size: var(--font-small); }
+.hub-doors .category-glyph { width: 3.5rem; height: 3.5rem; padding: .35rem; border-radius: 50%; color: var(--accent); background: var(--surface-soft); }
+.hub-page > .hub-doors + .community-panel { margin-top: 0; }
+.community-panel { border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .community-panel summary { cursor: pointer; padding: 1.2rem 0; }
 .community-panel__title { margin-right: 1rem; font-weight: 550; }
 .community-panel__title > span { color: var(--muted); font-weight: 400; font-size: .875rem; margin-left: .5rem; }
@@ -69,6 +78,12 @@ main.page-width { flex: 1; margin-block: var(--sky-band) 5rem; }
   .main-nav { order: 2; width: 100%; }
   .nav-more--open .nav-more__links { right: auto; left: 0; }
 }
+@media (max-width: 1199px) { .hub-line--season { min-height: 7rem; } }
+@media (max-width: 899px) {
+  .hub-facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .hub-line { min-height: 1.75rem; }
+  .hub-line--season { min-height: 5.4rem; }
+}
 @media (max-width: 639px) {
   .site-header__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
   .wordmark { font-size: 1.3rem; }
@@ -82,14 +97,17 @@ main.page-width { flex: 1; margin-block: var(--sky-band) 5rem; }
   .nav-more__toggle { display: none; }
   .nav-more .nav-more__links { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; width: auto; max-width: none; margin-top: .4rem; padding: .4rem 0 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
   .section-card { padding: 1.5rem; }
-  .information-page .page-intro { padding: 1.5rem; }
-  .news-filters, .hub-facts, .hub-grid { grid-template-columns: minmax(0, 1fr); }
+  .news-filters { grid-template-columns: minmax(0, 1fr); }
   .hub-ribbon { min-height: 12.25rem; }
-  .hub-facts { gap: var(--space-3); padding: 1rem 1.25rem .25rem; }
+  .hub-facts { padding: 1rem 1.25rem .25rem; }
   .hub-facts h2 { margin-bottom: 0; }
-  .hub-line { min-height: 1.5rem; }
-  .hub-line--season { min-height: 4.5rem; }
+  .hub-line { min-height: 3.25rem; }
+  .hub-line--season { min-height: 5.4rem; }
   .hub-links { padding: .5rem 1.25rem 1.25rem; }
   .community-panel summary > .status-badge { display: table; margin-top: .5rem; }
   .site-footer { flex-direction: column; }
+}
+@media (max-width: 359px) {
+  .hub-facts > :first-child .hub-line { min-height: 5rem; }
+  .hub-line--season { min-height: 7rem; }
 }

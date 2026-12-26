@@ -1,8 +1,8 @@
 .sky-atmosphere { position: absolute; inset: 0 0 auto; height: 100%; z-index: 0; overflow: hidden; pointer-events: none; contain: layout paint; }
 /* Inner pages: a band of sky, a hill line, then solid ground, so text never sits on the sky. */
-.app-shell--hub { --header-height: 5rem; --sky-band: 7rem; }
+.app-shell--hub { --header-height: 5rem; --sky-band: 8rem; }
 .app-shell--hub .sky-atmosphere { height: calc(var(--header-height) + var(--sky-band)); }
-.sky-hills { display: none; position: absolute; inset: auto 0 0; width: 100%; height: 3.5rem; }
+.sky-hills { display: none; position: absolute; inset: auto 0 -1px; width: 100%; height: 3.5rem; }
 .app-shell--hub .sky-hills { display: block; }
 .sky-hills__far { fill: var(--ground-far); }
 .sky-hills__near { fill: var(--page); }
@@ -22,6 +22,9 @@
 .cloud-band--0 { top: -7%; height: 40%; opacity: .5; animation: cloud-far 160s ease-in-out infinite alternate; }
 .cloud-band--1 { top: 18%; height: 57%; opacity: .72; animation: cloud-mid 112s ease-in-out infinite alternate; }
 .cloud-band--2 { top: 55%; height: 58%; opacity: .92; animation: cloud-near 90s ease-in-out infinite alternate; }
+/* A thin band has room for one cloud; three flatten into slabs. */
+.app-shell--hub :is(.cloud-band--0, .cloud-band--2) { display: none; }
+.app-shell--hub .cloud-band--1 { top: 10%; height: 95%; }
 .sky-horizon { background: linear-gradient(transparent 75%, rgba(11,27,46,.16)); }
 .sky-paused .cloud-band { animation-play-state: paused; }
 @keyframes cloud-far { from { transform: translateX(-2%); } to { transform: translateX(3%); } }

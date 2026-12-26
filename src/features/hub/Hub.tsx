@@ -4,10 +4,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { catalogueSummary } from '../../data/itemLookup/summary.ts'
+import type { Category } from '../../data/itemLookup/model.ts'
 import { itemCopy } from '../items/copy.ts'
+import { CategoryGlyph } from '../items/CategoryGlyph.tsx'
 import { SourceCredits } from '../items/SourceCredits.tsx'
 import { officialEditions } from '../../data/events/officialEditions'
 
+const quickCategories: Category[] = ['cape', 'hair', 'mask', 'outfit', 'prop', 'instrument']
 const live = () => import('./HubToday')
 const HubRibbon = lazy(() => live().then(module => ({ default: module.HubRibbon })))
 const HubShard = lazy(() => live().then(module => ({ default: module.HubShard })))
@@ -26,6 +29,11 @@ export function Hub() {
   const navigate = useNavigate()
   const copy = itemCopy[locale]
   const latest = officialEditions[0]
+  const doors: { id: string; to: string; glyph: Category; title: string; text: string }[] = [
+    { id: 'wardrobe', to: '/wardrobe', glyph: 'outfit', title: t('hub.wardrobe'), text: t('hub.wardrobe.desc') },
+    { id: 'music', to: '/music', glyph: 'music-sheet', title: t('nav.music'), text: locale === 'vi' ? 'Thử giai điệu trên 15 nốt với âm thanh tự tạo.' : 'Try a melody on 15 original tones.' },
+    { id: 'media', to: '/media', glyph: 'expression', title: t('nav.media'), text: locale === 'vi' ? 'Xem mẫu minh họa tự tạo, không phải cảnh trong game.' : 'Original illustrative samples, not game footage.' },
+  ]
   return (
     <div className="hub-page">
       <div className="today">
@@ -59,25 +67,10 @@ export function Hub() {
           <TextInput id="item-query" name="q" label={t('hub.items.name')} type="search" placeholder={copy.placeholder} />
           <Button type="submit">{t('hub.items.search')}</Button>
         </form> : <p role="alert">{copy.unavailable}</p>}
+        <nav className="category-picker" aria-label={copy.category}>{quickCategories.map(value => <Link key={value} to={`/items?category=${value}`}><CategoryGlyph category={value} />{copy.categories[value]}</Link>)}</nav>
       </SectionCard>
 
-      <div className="hub-grid">
-        <SectionCard id="wardrobe" title={t('hub.wardrobe')} badge={<StatusBadge>{t('status.demo')}</StatusBadge>}>
-          <p>{t('hub.wardrobe.desc')}</p>
-          <Link to="/wardrobe" className="text-link">{t('hub.wardrobe.open')}</Link>
-        </SectionCard>
-        <SectionCard id="music" title={t('nav.music')}>
-          <p>{locale === 'vi' ? 'Thử giai điệu trên 15 nốt với âm thanh tự tạo. Chạm hoặc dùng bàn phím.' : 'Try a melody on 15 original tones. Tap or use the keyboard.'}</p>
-          <Link className="text-link" to="/music">{locale === 'vi' ? 'Mở nhạc cụ' : 'Open instrument'}</Link>
-        </SectionCard>
-        <SectionCard id="media" title={t('nav.media')}>
-          <p>{locale === 'vi' ? 'Xem thử mẫu minh họa tự tạo. Chưa cung cấp video hoặc âm thanh Sky thiếu quyền sử dụng.' : 'Preview original illustrative samples. Sky footage and audio remain withheld without reuse rights.'}</p>
-          <Link className="text-link" to="/media">{locale === 'vi' ? 'Mở bản xem thử' : 'Open previews'}</Link>
-        </SectionCard>
-        <SectionCard id="maps-routes" title={t('hub.maps')} badge={<StatusBadge>{t('status.comingSoon')}</StatusBadge>}>
-          <p>{t('hub.maps.reason')}</p>
-        </SectionCard>
-      </div>
+      <ul className="hub-doors">{doors.map(door => <li key={door.id} id={door.id}><Link to={door.to}><CategoryGlyph category={door.glyph} /><div><h2>{door.title}</h2><p>{door.text}</p></div></Link></li>)}</ul>
 
       <details className="community-panel">
         <summary>
@@ -88,6 +81,7 @@ export function Hub() {
           <p>{t('hub.community.reason')}</p><Link className="text-link" to="/leaks">{t('nav.leaks')}</Link>
         </div>
       </details>
+      <p id="maps-routes" className="section-note" tabIndex={-1}>{t('hub.maps.reason')}</p>
       <SourceCredits />
     </div>
   )

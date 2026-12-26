@@ -82,6 +82,22 @@
 }
 @keyframes shard-beam { from { opacity: 0; } }
 @keyframes shard-land { from { transform: translateY(-9rem); } }
+.shard-fall--end .shard-fall__time { align-self: end; }
+.shard-fall--start .shard-fall__time { align-self: start; }
+.visit-path__scene { position: relative; height: 9.5rem; overflow: hidden; background: radial-gradient(circle at 12% 30%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 31% 16%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 57% 24%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 74% 12%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 93% 52%, #fff 0 1px, transparent 1.5px), linear-gradient(var(--scene-night), var(--scene-dusk) 160%); }
+.visit-path__scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.visit-path__line { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .6; vector-effect: non-scaling-stroke; }
+.visit-path__line--estimate { stroke-dasharray: 3 6; }
+.visit-light { display: block; width: .75rem; height: .75rem; border-radius: 50%; background: #dfe8f7; }
+.visit-path__scene .visit-light { position: absolute; transform: translate(-50%, -50%); }
+.visit-light--next, .visit-light--here { width: 1.25rem; height: 1.25rem; background: radial-gradient(circle, #fffbe6 0 40%, #ffd36f); box-shadow: 0 0 0 .3rem rgba(255,226,150,.3), 0 0 1.75rem .6rem rgba(255,216,130,.55); }
+.visit-light--estimate { width: 1.1rem; height: 1.1rem; border: 2px dashed #fff; background: transparent; }
+.visit-path__stops { display: grid; margin: 0; padding: 1rem 0 1.5rem; list-style: none; text-align: center; font-size: var(--font-small); }
+.visit-stop { display: grid; align-content: start; justify-items: center; gap: .1rem; min-width: 0; padding-inline: .25rem; color: var(--muted); overflow-wrap: anywhere; }
+.visit-stop > .visit-light { display: none; }
+.visit-stop strong { color: var(--text); line-height: 1.35; }
+.visit-stop--next .visit-stop__state, .visit-stop--here .visit-stop__state { color: var(--wax); font-weight: 650; }
+.spirit-more { margin-top: var(--space-5); }
 .panorama__hours { position: relative; height: 1.75rem; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .panorama__hours span { position: absolute; top: .25rem; padding-left: .4rem; border-left: 1px solid var(--border); }
 .today__facts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-5) var(--space-6); padding: 1.25rem 2rem 1.75rem; }
@@ -179,14 +195,26 @@
   .day-strip p > * { display: block; }
   .month-day button { scroll-margin-bottom: 6rem; }
 }
+/* Seven names no longer fit side by side, so the path turns vertical. */
+@media (max-width: 47.99rem) {
+  .visit-path__scene, .visit-stop:nth-last-child(n+5) { display: none; }
+  .visit-path__stops { grid-template-columns: minmax(0, 1fr) !important; padding: .25rem 2rem 1.5rem; text-align: left; }
+  .visit-stop { position: relative; justify-items: start; padding: .5rem 0 .5rem 2.25rem; }
+  .visit-stop > .visit-light { display: block; position: absolute; z-index: 1; left: .6rem; top: 1.05rem; transform: translate(-50%, -50%); background-color: var(--muted); }
+  .visit-stop > .visit-light--estimate { border-color: var(--muted); background: var(--surface); }
+  .visit-stop:not(:last-child)::before { content: ''; position: absolute; left: calc(.6rem - 1px); top: 1.05rem; bottom: -1.05rem; border-left: 2px solid var(--border); }
+}
 @media (max-width: 40rem) {
   .almanac-intro, .almanac-filters, .timeline-list > li, .timeline-list--archive > li, .activity-list > li, .spirit-ledger summary { grid-template-columns: minmax(0, 1fr); }
-  .almanac-page .page-intro, .almanac-page .section-card { padding: 1.25rem; }
+  .almanac-page .section-card { padding: 1.25rem; }
   .timeline-list__source { justify-self: start; padding-block: .25rem; }
   .today__intro { padding: 1.25rem 1.25rem 1rem; }
   .today__intro .zone-select { flex-basis: 100%; }
+  .visit-path__stops { padding: .25rem 1.25rem 1.25rem; }
   .panorama__scene { height: 10.5rem; }
   .shard-fall__time { font-size: .75rem; }
+  .shard-fall--near-end .shard-fall__time { align-self: end; }
+  .shard-fall--near-start .shard-fall__time { align-self: start; }
   .panorama__hours span:nth-child(even) { display: none; }
   .today__facts { grid-template-columns: minmax(0, 1fr); padding: 1rem 1.25rem 1.25rem; }
   .today__shard h2, .month h2 { font-size: 1.45rem; }

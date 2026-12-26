@@ -103,6 +103,7 @@ h1 { font-size: var(--font-title); letter-spacing: -.04em; }
 h2 { font-size: var(--font-section); letter-spacing: -.04em; }
 :where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
 :where(section, h1, main) { scroll-margin-top: 2rem; }
+#item-query { scroll-margin-top: 5rem; }
 .app-shell { min-height: 100dvh; position: relative; isolation: isolate; display: flex; flex-direction: column; }
 .app-shell > main, .site-header, .site-footer, .skip-link { position: relative; z-index: 1; }
 .page-width { width: min(100% - 4rem, 72rem); margin-inline: auto; }

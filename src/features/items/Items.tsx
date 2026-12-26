@@ -54,10 +54,12 @@ function Cost({ option }: { option: AcquisitionOption }) {
   if (representation === 'free') return <span>{copy.free}</span>
   return <span>{option.costs.map(cost => `${cost.amount} ${copy.currencies[cost.sourceCurrencyLabel] ?? cost.sourceCurrencyLabel}`).join(' + ')}</span>
 }
+/** The offer to show first: one with a known price, if any. */
+const mainOffer = (entry: LookupEntry) => entry.item.acquisitionOptions.find(o => o.costStatus !== 'unknown') ?? entry.item.acquisitionOptions[0]
 function ItemCard({ entry, search }: { entry: LookupEntry; search: string }) {
   const { locale } = useLocale()
   const copy = itemCopy[locale]
-  const offer = entry.item.acquisitionOptions.find(o => o.costStatus !== 'unknown') ?? entry.item.acquisitionOptions[0]
+  const offer = mainOffer(entry)
   const name = entry.item.name.default
   const origin = entry.item.spiritIds.map(id => spiritNames.get(id)).filter(Boolean).join(' · ') || entry.item.seasonIds.map(id => seasonNames.get(id)).filter(Boolean).join(' · ')
   return <li><Link id={`item-${entry.id}`} className="item-card" to={`/items/${entry.id}${search}`} aria-label={`${name} — ${copy.open}`}>
@@ -74,6 +76,7 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
   const { locale } = useLocale()
   const copy = itemCopy[locale]
   const item = entry.item
+  const offer = mainOffer(entry)
   const supportsPreview = catalogPilotMappings.some(mapping => mapping.id === entry.id)
   const musicInstrument = musicInstrumentForItem(entry.id)
   const wiki = useWikiDetail(entry.id)
@@ -89,10 +92,11 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
   return <>
     <Link to={`/items${search}`} className="text-link">← {copy.back}</Link>
     <div className="item-detail__hero"><div><ItemThumbnail key={entry.id} entry={entry} detail asset={primary} />
-    </div><div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1><div className="item-detail__context">{item.seasonIds.length ? relation(item.seasonIds, seasonNames, 'season') : null}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div></div></div>
-    <p><Link className="button" to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link></p>
-    <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
-    {musicInstrument ? <p><Link className="button" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link></p> : null}
+    </div><div><p className="eyebrow">{copy.categories[entry.category]}</p><h1 id="page-title" tabIndex={-1}>{item.name.default}</h1><div className="item-detail__context">{item.seasonIds.length ? relation(item.seasonIds, seasonNames, 'season') : null}{item.spiritIds.length ? relation(item.spiritIds, spiritNames, 'spirit') : null}</div>
+      <p className="item-detail__cost">{offer ? <Cost option={offer} /> : copy.unknownCost}</p>
+      <div className="item-detail__actions"><Link className={supportsPreview ? 'button' : 'button button--quiet'} to={wardrobeItemUrl(entry.id, search)}>{supportsPreview ? wardrobeCopy[locale].itemIntent.tryItem : wardrobeCopy[locale].itemIntent.unsupportedAction}</Link>{musicInstrument ? <Link className="button button--quiet" to={`/music?instrument=${entry.id}`}>{locale === 'vi' ? 'Thử nhạc cụ · âm tự tạo' : 'Try instrument · original tones'}</Link> : null}</div>
+      <p className="section-note">{supportsPreview ? wardrobeCopy[locale].itemIntent.pilotNote : wardrobeCopy[locale].itemIntent.note}</p>
+    </div></div>
     {wiki.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={wiki.retry}>{copy.retry}</button></p> : null}
     {assets.failed ? <p role="status">{copy.mediaUnavailable} <button type="button" className="button button--quiet" onClick={assets.retry}>{copy.retry}</button></p> : null}
     {previews.length ? <section className="item-preview"><h2>{copy.wornPreview}</h2><div className="item-gallery">{previews.map(media => <figure key={media.mediaId}><ItemThumbnail entry={entry} asset={media} description={`${item.name.default} — ${media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}`} /><figcaption>{media.kind === 'alternate' ? copy.alternateView : copy.wornPreview}</figcaption></figure>)}</div></section> : null}

@@ -5,7 +5,7 @@ import type { ShardDay } from '../../data/schedule/shards'
 import { spiritById } from '../../data/archive/archive'
 
 export const text = (locale: Locale, vi: string, en: string) => locale === 'vi' ? vi : en
-type Pair = readonly [vi: string, en: string]
+export type Pair = readonly [vi: string, en: string]
 export const choose = (locale: Locale, pair: Pair) => pair[locale === 'vi' ? 0 : 1]
 
 export const activityCopy: Record<string, { name: Pair; note: Pair }> = {

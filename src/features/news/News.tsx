@@ -12,8 +12,8 @@ export function News() {
   return <div className="information-page">
     <Link className="text-link" to="/hub">← {vi ? 'Về Khám phá' : 'Back to Explore'}</Link>
     <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{vi ? 'Tin chính thức' : 'Official news'}</h1><StatusBadge tone="info">{vi ? `${reviewedNews.length} bài đã đối chiếu thủ công` : `${reviewedNews.length} manually reviewed posts`}</StatusBadge>
-      <p>{vi ? 'Thông báo TGC và ghi chú hotfix lịch sử, với nguồn gốc rõ ràng. Chưa có luồng tin đồng bộ hoặc kiểm chứng phiên bản mới nhất.' : 'TGC announcements and a historical hotfix note, with original sources. A synced feed and latest-release verification are unavailable.'}</p>
-      <p className="section-note">{vi ? 'Bản đã lưu có thể chưa phản ánh sửa đổi mới. Ngày bài và ngày phát hành được phân biệt; thời điểm đăng hoặc sửa chính xác còn chưa rõ.' : 'Stored reviews may miss newer edits. Article dates and release dates remain distinct; exact publication and modification instants are unknown.'}</p>
+      <p>{vi ? 'Thông báo của TGC, kèm liên kết tới bài gốc. Tin được chọn bằng tay nên có thể thiếu bài mới nhất.' : 'TGC announcements with links to the original posts. They are picked by hand, so the newest one may be missing.'}</p>
+      <p className="section-note">{vi ? 'Bài gốc có thể đã được sửa sau lần đối chiếu cuối.' : 'The original post may have changed since it was last reviewed.'}</p>
     </div>
     <div className="news-filters">
       <TextInput id={`${id}-query`} type="search" label={vi ? 'Tìm tiêu đề, phiên bản hoặc nền tảng' : 'Search title, version or platform'} value={query} onChange={event => setQuery(event.target.value)} />

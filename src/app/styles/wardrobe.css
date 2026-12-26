@@ -73,7 +73,7 @@
   .wardrobe-workspace { --stage-height: clamp(11rem, 32svh, 18rem); display: flex; flex-direction: column; gap: .75rem; }
   /* The doll stays in sight while items are chosen; a focused control stops below it. */
   .wardrobe-preview { top: 0; z-index: 2; width: 100%; padding: .6rem .75rem .5rem; border-radius: var(--radius-card); box-shadow: 0 .75rem 1.25rem -.75rem rgba(4,10,20,.45); }
-  .wardrobe-panel :is(button, input, a, summary) { scroll-margin-top: calc(var(--stage-height) + 7rem); }
+  :is(.wardrobe-panel, .wardrobe-panel-switch) :is(button, input, a, summary) { scroll-margin-top: calc(var(--stage-height) + 7rem); }
   .preview-stage { height: var(--stage-height); }
   .preview-note { display: none; }
   .wardrobe-feedback { min-height: 0; margin-top: .35rem; font-size: .75rem; }

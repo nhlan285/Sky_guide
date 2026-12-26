@@ -82,6 +82,6 @@ test('Wardrobe navigation reaches the editor directly; SPA fallback covers reloa
   const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
   assert.match(app, /path="\/wardrobe" element=/)
   assert.match(app, /<WardrobeEditor \/>/)
-  assert.match(hub, /<Link to="\/wardrobe"/)
+  assert.match(hub, /to: '\/wardrobe'/)
   assert.ok(config.routes.some(rule => rule.src === '/(.*)' && rule.dest === '/index.html'))
 })

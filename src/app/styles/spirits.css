@@ -1,5 +1,3 @@
-.spirit-sample-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.spirit-samples .input-field { max-width: 32rem; }
 .spirit-node-list { border: 0; margin: 0 0 var(--space-4); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .spirit-node-list legend { margin-bottom: var(--space-3); }
 .spirit-node { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-small); padding: var(--space-3); cursor: pointer; overflow-wrap: anywhere; }
