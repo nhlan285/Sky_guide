@@ -2,7 +2,8 @@
 
 ## 2026-12-26 — Icons outside, pictures inside
 
-Branch `feature/spirit-trees`, local commits, not pushed. The owner asked for one kind of outer image: the in-game icon.
+Branch `feature/spirit-trees`. The owner asked for one kind of outer image, the in-game icon, and approved the release on
+2026-12-26: into `develop`, then `main`, each once the Vercel build passes.
 
 What changed:
 - `data/public/sky-item-icons-v1-3cb99790b5fc/` labels the Wiki files already in the image store: which one is an item's icon and
@@ -18,7 +19,7 @@ Rules to keep:
   pairs belong there; an unclear item stays without an icon.
 - No image was downloaded or uploaded. 302 icons and 158 pictures that were already on the image server appear for the first
   time. Their rights stay `unknown`, like every other item image. The owner's decision of 2026-12-24 covered the images on
-  show then, so releasing these needs the owner's word.
+  show then; the approval of 2026-12-26 names these new ones as well.
 
 Before this change 786 of the labelled items showed a picture outside, 207 their icon, and 702 an empty frame.
 
