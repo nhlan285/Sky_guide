@@ -2,7 +2,8 @@
 
 ## 2026-12-26 — Spirit trees with a candle count
 
-Branch `feature/spirit-trees`, cut from `develop` `70facc4`. Local only: not pushed and not released.
+Branch `feature/spirit-trees`, cut from `develop` `70facc4`. The owner approved its release on 2026-12-26:
+into `develop`, then `main`, each once the Vercel build passes.
 
 What changed:
 - Data: `data/public/sky-spirit-trees-v1-bd29139e92f9/` holds 218 spirits, 338 trees and 3,714 places on them, from K15 (MIT).
