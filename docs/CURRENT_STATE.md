@@ -2,8 +2,8 @@
 
 ## 2026-12-26 — Faster item icons
 
-Branch `feature/spirit-trees`. The owner approved the release on 2026-12-26: measured on the Vercel preview, then into `develop`
-and `main`, each once the Vercel build passes.
+Branch `feature/spirit-trees`. The owner approved the release on 2026-12-26. The Vercel preview needs a login, so on 2026-12-29
+the owner chose to merge into `develop` and `main` without that check and to measure on production instead.
 
 Cause, measured on production: 20 icons took 1.4 to 2.1 s, while 20 cached static files took 0.2 to 0.45 s.
 - Each icon first asked a function in `iad1` (US) for a signed address: about 0.3 s.
