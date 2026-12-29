@@ -465,8 +465,9 @@ the validator cannot establish legal permission from the URL itself.
 `resolveMediaDelivery` checks the current ledger before and after resolution,
 rejects expired/unsafe URLs and fails closed when storage/ledger is unavailable.
 
-This does not retrofit enforcement into the deployed R2 signer. Already-issued
-signed URLs may remain usable until expiry; the production adapter must define
+This does not retrofit enforcement into the deployed R2 image function. It serves
+cached copies (30 days on Vercel, one day in a browser) that can be purged by tag, see
+[item assets](../ITEM_ASSETS.md#delivery-on-the-website); the production adapter must define
 bounded expiry and a tested purge/deny mechanism before rights-sensitive rollout.
 R1 no-store applies to its response contract; actual provider caches and old
 clients require deployment acceptance in P9-I02/P9-V01. Audio identity is retained
