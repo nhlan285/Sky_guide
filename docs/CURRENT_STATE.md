@@ -16,8 +16,16 @@ What changed:
 - `@aws-sdk/s3-request-presigner` is no longer needed and is removed.
 - How to withdraw a cached picture: [delivery on the website](ITEM_ASSETS.md#delivery-on-the-website).
 
-To check after deployment: `x-vercel-cache` turns from `MISS` to `HIT`, `x-vercel-id` names `hkg1`, the time for 20 icons, and
-that a second visit takes icons from the browser's own cache. The built-in test browser has its cache switched off.
+Measured on production on 2026-12-29, release `55085df`, 20 icons at a time from Vietnam:
+
+| Case | Before | After |
+|---|---|---|
+| First request for a picture since the release | 1.7 to 2.1 s | 0.7 to 2.5 s |
+| Vercel already has the picture | the same | 0.12 to 0.17 s |
+| The browser already has the picture | not measured | about 0.05 s, nothing downloaded |
+
+All 1,274 icon files answered 200 and matched the image store byte for byte. Functions answer from `hkg1`.
+Not checked: Safari, a real phone, visitors far from Hong Kong.
 
 ## 2026-12-26 — Icons outside, pictures inside
 
