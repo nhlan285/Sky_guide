@@ -1,5 +1,8 @@
 # R2 runtime debugging — 2026-10-04
 
+> Historical record. Since 2026-12-26 the image function answers with the picture instead of a signed redirect:
+> [delivery on the website](../ITEM_ASSETS.md#delivery-on-the-website).
+
 ## Goal and scope
 
 Restore existing logical manifest/image delivery through Vercel to private R2.

@@ -151,6 +151,22 @@ summary reports, code/config/tests and eligible bounded binaries are candidates.
 only feed the pictures on the item page, with every icon file removed. A music sheet shows the sheet icon the game uses; that icon
 is still no evidence for an individual sheet and is not promoted to `primary`.
 
+## Delivery on the website
+
+`/assets/items/<variant>/<hash>.webp` runs `api/asset/[...path].ts`, which reads the private R2 bucket and answers with the
+picture. It no longer redirects to a signed R2 address.
+
+- Vercel keeps a copy for up to 30 days in each region (`Vercel-CDN-Cache-Control`), a browser for one day (`Cache-Control`).
+  Every deployment starts with an empty cache.
+- Errors are sent with `no-store`, so a missing or failed picture is asked for again.
+- Functions run in `hkg1`, near storage and near visitors in Vietnam. Set in `vercel.json`.
+
+To withdraw a picture: delete its variants from R2, then on Vercel open CDN, Caches, Purge cache, choose **Delete** and enter the
+tag `item-asset-<hash>` (`item-assets` stands for all of them). "Invalidate" is not enough: it serves the old copy once more.
+A browser that already has the picture can show it for up to one more day.
+
+Picture data now passes through Vercel and counts towards its transfer allowance; before, R2 sent it directly.
+
 ## Cleanup and checks
 
 ```powershell

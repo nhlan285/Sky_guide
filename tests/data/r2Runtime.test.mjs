@@ -17,7 +17,8 @@ async function listen(server) {
   return `http://127.0.0.1:${server.address().port}`
 }
 
-test('R2 runtime routes dispatch before SPA and serve parseable manifests plus signed WebP redirects', async t => {
+test('R2 runtime routes dispatch before SPA and serve parseable manifests plus cacheable WebP images', async t => {
+  const vercelConfig = await readFile('vercel.json', 'utf8')
   // Use generated Build Output too when validating a completed Vercel build.
   const config = JSON.parse(await readFile(process.env.SKY_TEST_ROUTE_CONFIG ?? 'vercel.json', 'utf8'))
   const hash = 'a'.repeat(64)
@@ -45,9 +46,11 @@ test('R2 runtime routes dispatch before SPA and serve parseable manifests plus s
     [`/fixture-bucket/items/cards/${hash}.webp`, ['image/webp', webp]],
   ])
   const storageRequests = []
+  let broken = false
   const storage = createServer((req, res) => {
     const url = new URL(req.url, 'http://fixture')
     storageRequests.push({ method: req.method, path: url.pathname, signed: url.searchParams.has('X-Amz-Signature') })
+    if (broken) { res.writeHead(403); res.end('<Error><Code>AccessDenied</Code></Error>'); return }
     const object = objects.get(url.pathname)
     if (!object) { res.writeHead(404); res.end(); return }
     res.writeHead(200, { 'Content-Type': object[0], 'Content-Length': object[1].length })
@@ -126,33 +129,58 @@ test('R2 runtime routes dispatch before SPA and serve parseable manifests plus s
       assert.match(await response.text(), /SPA fallback/)
     }
   })
-  await t.test('two-segment card route signs the right object; following redirect yields real WebP', async () => {
+  await t.test('a card is answered with the picture itself, in one step and without a signed address', async () => {
     for (const path of [cardPath, `/api/asset/cards/${hash}.webp`]) {
       const response = await fetch(appOrigin + path, { redirect: 'manual' })
-      assert.equal(response.status, 302)
-      const location = new URL(response.headers.get('location'))
-      assert.equal(location.origin, storageOrigin)
-      assert.equal(location.pathname, `/fixture-bucket/items/cards/${hash}.webp`)
-      assert.ok(location.searchParams.has('X-Amz-Signature'))
-      assert.equal(location.searchParams.get('X-Amz-Expires'), '3600')
-      const image = await fetch(location)
-      assert.equal(image.status, 200)
-      const decoded = await validateImage(Buffer.from(await image.arrayBuffer()), image.headers.get('content-type'))
-      assert.equal(decoded.format, 'webp')
-      assert.equal(decoded.bytes, webp.length)
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('location'), null)
+      assert.equal(response.headers.get('content-type'), 'image/webp')
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+      const body = Buffer.from(await response.arrayBuffer())
+      assert.deepEqual(body, webp)
+      assert.equal((await validateImage(body, 'image/webp')).format, 'webp')
+      assert.equal(storageRequests.at(-1).path, `/fixture-bucket/items/cards/${hash}.webp`)
     }
   })
-  await t.test('HEAD retains manifest metadata and signs a usable HEAD image request', async () => {
+  await t.test('Vercel may keep a picture near visitors, and one picture can be withdrawn', async () => {
+    const { headers } = await fetch(appOrigin + cardPath)
+    // Vercel stores no response with these directives, a cookie or a Vary header.
+    assert.doesNotMatch(headers.get('cache-control'), /private|no-cache|no-store/)
+    assert.equal(headers.get('set-cookie'), null)
+    assert.equal(headers.get('vary'), null)
+    assert.match(headers.get('vercel-cdn-cache-control'), /max-age=2592000/)
+    // A withdrawn picture leaves every browser within a day.
+    assert.equal(Number(/max-age=(\d+)/.exec(headers.get('cache-control'))[1]), 86400)
+    assert.doesNotMatch(headers.get('cache-control'), /immutable/)
+    assert.deepEqual(headers.get('vercel-cache-tag').split(','), ['item-assets', `item-asset-${hash}`])
+  })
+  await t.test('HEAD retains manifest and image metadata', async () => {
     const manifest = await fetch(`${appOrigin}/assets/items/manifests/index.json`, { method: 'HEAD' })
     assert.equal(manifest.status, 200)
     assert.equal(await manifest.text(), '')
     assert.match(manifest.headers.get('content-type'), /application\/json/)
     const image = await fetch(appOrigin + cardPath, { method: 'HEAD', redirect: 'manual' })
-    assert.equal(image.status, 302)
-    const object = await fetch(image.headers.get('location'), { method: 'HEAD' })
-    assert.equal(object.status, 200)
-    assert.equal(object.headers.get('content-type'), 'image/webp')
-    assert.equal(Number(object.headers.get('content-length')), webp.length)
+    assert.equal(image.status, 200)
+    assert.equal(image.headers.get('content-type'), 'image/webp')
+    assert.equal(Number(image.headers.get('content-length')), webp.length)
+    assert.equal(storageRequests.at(-1).method, 'HEAD')
+  })
+  await t.test('a missing picture and a storage failure are never stored as an answer', async () => {
+    const missing = await fetch(`${appOrigin}/assets/items/cards/${'b'.repeat(64)}.webp`)
+    assert.equal(missing.status, 404)
+    broken = true
+    const failed = await fetch(appOrigin + cardPath)
+    broken = false
+    assert.equal(failed.status, 502)
+    for (const response of [missing, failed]) {
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.equal(response.headers.get('vercel-cdn-cache-control'), null)
+      assert.doesNotMatch(await response.text(), /fixture-(bucket|access|secret)/)
+    }
+    assert.equal((await fetch(appOrigin + cardPath)).status, 200)
+  })
+  await t.test('functions run in one region, close to storage and visitors', () => {
+    assert.deepEqual(JSON.parse(vercelConfig).regions, ['hkg1'])
   })
   await t.test('invalid rewritten parameters, unsupported method and storage errors remain explicit', async () => {
     assert.equal((await manifestFunction.fetch(new Request(`${appOrigin}/api/manifest/[name]?name=../index`))).status, 404)
