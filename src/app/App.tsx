@@ -179,7 +179,7 @@ function Footer() {
 
 /** The season stage fills the window and keeps its own title, place and focus while seasons change. */
 const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
-const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub' || pathname === '/items' || pathname === '/wardrobe'
+const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub' || pathname === '/items' || pathname === '/wardrobe' || pathname === '/spirits' || pathname.startsWith('/spirits/')
 
 function AppContent() {
   const { pathname, hash } = useLocation()
