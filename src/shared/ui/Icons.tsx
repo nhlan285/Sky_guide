@@ -116,3 +116,35 @@ export function FlipIcon({ className = '' }: { className?: string }) {
     </svg>
   )
 }
+
+export function DiceIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 5h14v14H5ZM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" />
+    </svg>
+  )
+}
+
+export function BookmarkIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M7 4h10v16l-5-3.8L7 20Z" />
+    </svg>
+  )
+}
+
+export function ShareIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 15V3.5M8 7l4-3.5L16 7M5 12.5v8h14v-8" />
+    </svg>
+  )
+}
+
+export function DownloadIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 4v11.5M8 12l4 3.5 4-3.5M5 20h14" />
+    </svg>
+  )
+}
