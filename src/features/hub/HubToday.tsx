@@ -1,5 +1,8 @@
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { itemsByOrigin, origins, pictureUrl, spirits } from '../../data/live/catalog'
+import { Sky } from '../../app/scenery/Sky'
+import { castOf, items as liveItems, itemsByOrigin, origins, pictureUrl, spirits } from '../../data/live/catalog'
+import type { Category } from '../../data/itemLookup/model.ts'
 import { spiritById as archiveSpiritById } from '../../data/archive/archive'
 import { recurringRules, resolveRule } from '../../data/schedule/rules'
 import { nextShard } from '../../data/schedule/shards'
@@ -10,8 +13,26 @@ import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { DayRibbon, DayScene } from '../almanac/DayRibbon'
 import { activityCopy, choose, entryName, shardColour, text } from '../almanac/copy'
 import { Countdown, useNow, useZone } from '../almanac/time'
+import { CategoryGlyph } from '../items/CategoryGlyph.tsx'
+import { itemCopy } from '../items/copy.ts'
 import { SpiritLinks } from '../spirits/SpiritLinks'
 import { isWholeSpiritPicture } from '../stage/ItemCard'
+import { skyVars } from '../stage/skies'
+import { groupName, groupOf } from '../stage/words'
+import type { ItemGroup } from '../stage/words'
+
+const quickKinds: [group: ItemGroup, glyph: Category][] = [
+  ['cape', 'cape'], ['hair', 'hair'], ['mask', 'mask'],
+  ['outfit', 'outfit'], ['held', 'prop'], ['emote', 'expression'],
+]
+const kindSamples = quickKinds.map(([group, glyph]) => ({
+  group,
+  glyph,
+  sample: liveItems.find(item => groupOf(item.type) === group && (group === 'emote' ? item.icon : item.picture)),
+}))
+const seasonDoorCast = castOf('season-abyss').filter(spirit => spirit.picture).slice(0, 5)
+const musicDoorItems = liveItems.filter(item => groupOf(item.type) === 'held' && item.picture && /harp|lyre|horn|piano|guitar|violin|flute|drum|bell|cello|ukulele/i.test(item.name)).slice(0, 4)
+const seasonCount = origins.filter(origin => origin.kind === 'season').length
 
 const waxRules = recurringRules.filter(rule => rule.category === 'wax')
 
@@ -169,6 +190,58 @@ export function HubOnNow() {
         </ul>
       </section>
     </div>
+  )
+}
+
+export function HubVisualKinds() {
+  const { locale } = useLocale()
+  const copy = itemCopy[locale]
+  return (
+    <nav className="kinds" aria-label={copy.category}>
+      {kindSamples.map(({ group, glyph, sample }) => {
+        const hash = sample ? (group === 'emote' ? (sample.icon ?? sample.picture) : (sample.picture ?? sample.icon)) : undefined
+        const box = sample && group !== 'emote' && sample.picture ? sample.box : undefined
+        return (
+          <Link key={group} to={`/items?type=${group}`}>
+            {hash ? (
+              <FittedPicture src={pictureUrl(hash, 'cards')} box={box} />
+            ) : (
+              <span className="fitted"><CategoryGlyph category={glyph} /></span>
+            )}
+            <span>{groupName(group, locale)}</span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+export function HubDoors() {
+  const { locale, t } = useLocale()
+  return (
+    <section className="doors" aria-label={locale === 'vi' ? 'Lối vào nhanh' : 'Featured places'}>
+      <Link className="scene door" style={skyVars({ id: 'season-abyss' }) as CSSProperties} to="/seasons">
+        <Sky drift={false} towers={false} mist={false} />
+        <h2 className="section">{locale === 'vi' ? 'Sân khấu mùa' : 'Season stage'}</h2>
+        <p>{locale === 'vi' ? `${seasonCount} mùa. Chọn mùa, nhận ra spirit bằng hình, chạm vào là thấy món đồ.` : `${seasonCount} seasons. Pick a season, recognise spirits by sight, and tap to inspect their items.`}</p>
+        <div className="door__cast">
+          {seasonDoorCast.map(spirit => (
+            <FittedPicture key={spirit.id} src={pictureUrl(spirit.picture!, 'cards')} box={spirit.box} />
+          ))}
+        </div>
+      </Link>
+
+      <Link className="scene door" style={skyVars({ id: 'season-aurora' }) as CSSProperties} to="/music">
+        <Sky drift={false} towers={false} mist={false} />
+        <h2 className="section">{t('nav.music')}</h2>
+        <p>{locale === 'vi' ? '32 nhạc cụ và 12 tiếng gọi, chơi bằng phím máy hoặc ngón tay.' : '32 instruments and 12 calls, playable by keyboard or touch.'}</p>
+        <div className="door__cast door__cast--items">
+          {musicDoorItems.map(item => (
+            <FittedPicture key={item.id} src={pictureUrl(item.picture!, 'cards')} box={item.box} />
+          ))}
+        </div>
+      </Link>
+    </section>
   )
 }
 
