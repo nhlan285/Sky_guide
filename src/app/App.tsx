@@ -179,7 +179,7 @@ function AppContent() {
 
   return (
     <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
-      <MemoizedSkyAtmosphere />
+      <MemoizedSkyAtmosphere landing={isLanding} />
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
       {isLanding ? null : <Header />}
       <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : 'page-width'} tabIndex={-1}>

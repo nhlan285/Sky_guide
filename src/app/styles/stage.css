@@ -1,29 +1,19 @@
 /* The season stage: a sky of its own for each season, emblems on an arc, spirits on the horizon, items in a tray. */
-@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #14183a; }
-@property --sky-middle { syntax: '<color>'; inherits: true; initial-value: #4a3d6e; }
-@property --sky-low { syntax: '<color>'; inherits: true; initial-value: #b9747c; }
-@property --sky-glow { syntax: '<color>'; inherits: true; initial-value: #f2c79c; }
-@property --sky-ground { syntax: '<color>'; inherits: true; initial-value: #7d5468; }
-
 .app-shell { scrollbar-color: var(--control-border) transparent; --card: color-mix(in srgb, var(--surface-soft) 88%, var(--text)); --card-ink: var(--text); --card-note: var(--accent); }
-.sky-ui--light { --card: #45618a; --card-ink: #fff; --card-note: #e3eefb; }
-/* The scene is always an evening sky, so what stands on it keeps the evening colours in every theme. */
-.scene, .app-shell--stage .site-header { --text: #f8f2f4; --muted: #dccfd8; --surface: #261f30; --surface-soft: #32293d; --border: #4d4159; --control-border: #b3a2b8; --accent: #f3d9c6; --accent-ink: #3a2430; --focus: #ffe0b0; --scene-label: rgba(24,18,34,.42); --glass-border: transparent; color: var(--text); }
-/* On the stage the dark theme wears the evening colours too, so the tray belongs to the sky above it. */
-.app-shell--stage.sky-ui--dark { --page: #1e1828; --surface: #261f30; --surface-soft: #32293d; --text: #f6eff2; --muted: #d2c4ce; --faint: #a896a8; --border: #4d4159; --control-border: #a08ea6; --accent: #f3d9c6; --accent-ink: #3a2430; --focus: #ffe0b0; --card: #3a3047; }
+.sky-ui--light { --card: #456b8f; --card-ink: #fff; --card-note: #ffe9c6; --card-glow: #a9d3e6; }
+/* The scene is always a sky scene, so what stands on it keeps readable sky colours. */
+.scene, .app-shell--stage .site-header { --text: var(--on-sky); --muted: var(--on-sky-soft); --scene-label: rgba(14,11,30,.48); --glass-border: transparent; color: var(--on-sky); }
 .app-shell--stage .site-header { background: none; backdrop-filter: none; border-bottom: 0; color-scheme: dark; }
 .app-shell--stage .sky-atmosphere { display: none; }
 .app-shell--stage .site-footer { margin-top: 0; padding-top: 2rem; }
 .stage-main { flex: 1; margin-top: calc(-1 * var(--header-height)); background: var(--page); }
 .stage-missing { padding: calc(var(--header-height) + 3rem) 0 4rem; display: grid; gap: 1rem; justify-items: start; }
 
-.scene { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(37rem, calc(100dvh - 16.5rem)); padding: var(--header-height) 0 2.6rem; background: linear-gradient(var(--sky-top), var(--sky-middle) 45%, var(--sky-low) 78%, var(--sky-glow)); transition: --sky-top .7s, --sky-middle .7s, --sky-low .7s, --sky-glow .7s, --sky-ground .7s; }
-.scene > * { position: relative; }
-.scene > :is(.scene__stars, .scene__moon, .scene__mist, .scene__ground) { position: absolute; z-index: -1; }
-.scene__stars { inset: 0 0 auto; width: 100%; height: 60%; mask-image: linear-gradient(#000 45%, transparent); }
-.scene__moon { left: 50%; top: calc(var(--header-height) - 16rem + 4rem); width: 32rem; height: 32rem; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,233,196,.62), rgba(243,185,138,.24) 36%, transparent); }
-.scene__mist { inset: auto -10% 3rem; height: 13rem; opacity: .5; background: radial-gradient(ellipse 30% 30% at 12% 62%, var(--sky-glow), transparent), radial-gradient(ellipse 26% 22% at 38% 74%, #fff6, transparent), radial-gradient(ellipse 32% 34% at 66% 58%, var(--sky-glow), transparent), radial-gradient(ellipse 28% 24% at 92% 70%, #fff6, transparent); }
-.scene__ground { left: -45%; width: 190%; top: calc(100% - 7.5rem); height: 60rem; border-radius: 50%; background: linear-gradient(var(--sky-ground), color-mix(in srgb, var(--sky-ground) 35%, #1a1524) 9rem); }
+.scene { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(40rem, calc(100dvh - 15.9rem)); padding: var(--header-height) 0 2.6rem; }
+.stage .sky { --horizon: 7rem; --sun-y: 74%; }
+.stage .cloud--sea { --high: 15rem; opacity: .95; }
+.stage .cloud--tower { --wide: 36vw; opacity: .92; }
+.stage__moon { left: 50%; top: -8rem; width: 44rem; height: 34rem; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,233,196,.58), rgba(247,196,150,.2) 42%, transparent); }
 
 .arc { --arc-top: 4.4rem; --arc-drop: 11rem; height: 12.7rem; margin-inline: auto; width: min(100%, 96rem); }
 .arc ul { list-style: none; margin: 0; padding: 0; }
