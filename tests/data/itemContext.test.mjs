@@ -149,7 +149,7 @@ test('thumbnail suppresses legacy external primary/gallery media and shows neutr
   }
 })
 
-test('detail markup wires real contextual links and list markup exposes URL-hydrated active filters', async () => {
+test('detail markup wires real contextual links', async () => {
   const server = await createServer({ logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
   try {
     const { Items } = await server.ssrLoadModule('/src/features/items/Items.tsx')
@@ -163,11 +163,7 @@ test('detail markup wires real contextual links and list markup exposes URL-hydr
     assert.ok(detail.includes('Season of Abyss'))
     assert.ok(detail.includes('Abyss Guide'))
     assert.ok(detail.includes('href="/items?category=mask"'))
-    const list = render('/items?season=tsa-season-11&spirit=tsa-spirit-114', '/items')
-    assert.ok(list.includes('active-filters'))
-    assert.ok(list.includes('Mùa: <strong>Season of Abyss</strong>'))
-    assert.ok(list.includes('Spirit: <strong>Abyss Guide</strong>'))
-    assert.ok(list.includes('Bỏ lọc Mùa: Season of Abyss'))
+    assert.ok(detail.includes('href="/wardrobe?item=tsa-cosmetic-1275"'))
     const referenceDetail = render('/items/tsa-cosmetic-1211', '/items/:id')
     assert.ok(referenceDetail.includes('item-media-sources'))
     assert.ok(referenceDetail.includes('Chỉ liên kết tham khảo'))

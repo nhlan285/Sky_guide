@@ -12,6 +12,7 @@ import { choose, text } from '../almanac/copy'
 import type { Pair } from '../almanac/copy'
 import { skyDates, useNow } from '../almanac/time'
 import { nodeName, originName } from './copy'
+import { stageLink } from '../stage/stageLink'
 import { SpiritLinks, spiritUrl } from './SpiritLinks'
 import { Costs } from './TreeMarks'
 
@@ -45,6 +46,7 @@ export function Spirits() {
     <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{text(locale, 'Cây spirit', 'Spirit trees')}</h1>
       <p>{text(locale, `Cây và giá của ${treeSpirits.length} spirit. Mở một cây, chạm món bạn muốn để biết cần bao nhiêu nến.`, `The trees and prices of ${treeSpirits.length} spirits. Open one and tap what you want to see how many candles it takes.`)}</p>
       {named.map(entry => <p key={entry!.id}>{entry === current ? text(locale, 'Đang ghé:', 'Here now:') : text(locale, 'Sắp tới:', 'Coming:')} <strong><SpiritLinks ids={entry!.spiritIds} /></strong>, {skyDates(entry!.start, entry!.end, locale)}.</p>)}
+      <p><Link className="button" to={stageLink({ from: matches.length && from ? originName(matches[0]) : undefined })}>{text(locale, 'Tìm spirit bằng hình trên sân khấu mùa', 'Find a spirit by its picture on the season stage')}</Link></p>
     </div>
     <div className="almanac-filters spirit-filters">
       <TextInput id={`${id}-query`} type="search" label={text(locale, 'Tên spirit hoặc món đồ', 'Spirit or item name')} value={query} onChange={event => change('q', event.target.value)} />
