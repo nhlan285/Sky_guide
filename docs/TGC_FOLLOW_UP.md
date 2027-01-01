@@ -56,6 +56,100 @@ Could you please provide explicit answers, including any asset-specific limits, 
 
 If permission is unavailable or incomplete, we will keep using generic placeholders and leave the full-asset/3D path closed. Thank you for helping us distinguish what is permitted from what still needs clarification.
 
+## Thư thứ hai: xin dùng âm thanh và mô hình 3D
+
+**Revision:** `tgc-permission-request-sound-3d-v1`, soạn 2027-01-01. **State:** ready-to-send draft, **not sent**. Maintainer thay phần trong ngoặc vuông rồi tự gửi; không lưu tên hay địa chỉ liên hệ thật vào repo. Thư này không thay thư thứ nhất và không chứng minh đã có quyền nào. Chưa có câu trả lời rõ ràng thì trang tiếp tục dùng âm tự tổng hợp và không có mô hình 3D.
+
+### Draft message (English)
+
+Subject: Permission request: instrument sounds, call sounds and 3D cosmetic models for a free fan site
+
+Hello thatgamecompany team,
+
+My name is [your name]. I run Sky Guide ([site address]), a free, unofficial, non-commercial fan site that helps players look up items, spirits and seasons in Sky: Children of the Light. It is not affiliated with or endorsed by thatgamecompany.
+
+I am writing to ask for permission to use three kinds of material on the site:
+
+1. Instrument sounds: the notes of the instruments that players can hold, so that visitors can try each one on a 15-key music page.
+2. Call sounds: the small and big versions of the calls that players can unlock.
+3. 3D cosmetic models: capes, hair, masks, outfits and accessories with their textures, so that visitors can preview how items look together.
+
+I want to be open about what the site does today:
+
+- The instrument and call sounds are simulations that we synthesise ourselves. The page says so. They are not recordings, and nothing was taken from the game.
+- The site has no 3D models from the game.
+- The site does show item pictures from the community Wiki. Their rights are unconfirmed, and we do not have your permission for them. If you would like any or all of them removed, please tell me and I will remove them.
+
+If you are willing to allow some or all of this, could you please tell me:
+
+1. Which of the three kinds may be used, and whether any items are excluded.
+2. How I should obtain the files. I will not extract them from the game, so I would need files or a source that you approve.
+3. Whether the files may be sent to visitors' browsers, and whether they may be converted to web formats, shortened, resized or recoloured to show dyes.
+4. Whether they must be kept out of the project's public code repository. I can store them separately.
+5. What credit you would like, in which words and where.
+6. Any other limits, such as an end date or regions.
+
+In return, I offer to:
+
+- show your credit wording next to the material and on the About page;
+- keep this material free to use, with no sale, paid access or other commercial use;
+- remove any or all of it immediately whenever you ask, for any reason.
+
+A yes to only one part would already help, and a no is a clear answer too. I will not treat silence as permission: until you reply, the site will keep its own simulated sounds and will have no 3D models from the game.
+
+If another team decides this, could you please forward my message or tell me whom to contact?
+
+Thank you for your time, and for making Sky.
+
+[Your name]
+[Contact address]
+Sky Guide, [site address]
+
+### Bản dịch tiếng Việt (để chủ repo đọc, không cần gửi)
+
+Tiêu đề: Xin phép dùng âm thanh nhạc cụ, tiếng gọi và mô hình 3D của vật phẩm cho một trang người hâm mộ miễn phí
+
+Chào đội ngũ thatgamecompany,
+
+Tôi là [tên của bạn]. Tôi phụ trách Sky Guide ([địa chỉ trang]), một trang người hâm mộ miễn phí, không chính thức và phi thương mại, giúp người chơi tra cứu vật phẩm, spirit và các mùa trong Sky: Children of the Light. Trang không liên kết với thatgamecompany và không được thatgamecompany bảo trợ.
+
+Tôi viết thư này để xin phép dùng ba loại nội dung trên trang:
+
+1. Âm thanh nhạc cụ: các nốt của những nhạc cụ người chơi cầm được, để khách truy cập thử từng nhạc cụ trên trang chơi nhạc 15 phím.
+2. Âm thanh tiếng gọi: bản nhỏ và bản lớn của các tiếng gọi người chơi mở khóa được.
+3. Mô hình 3D của vật phẩm: áo choàng, tóc, mặt nạ, trang phục và phụ kiện kèm texture, để khách truy cập xem trước các món khi phối cùng nhau.
+
+Tôi muốn nói rõ hiện trạng của trang:
+
+- Âm thanh nhạc cụ và tiếng gọi là âm mô phỏng do chúng tôi tự tổng hợp. Trang có ghi rõ điều này. Đó không phải bản thu, và không có gì được lấy từ game.
+- Trang không có mô hình 3D nào từ game.
+- Trang có hiển thị ảnh vật phẩm lấy từ Wiki của cộng đồng. Quyền của những ảnh này chưa được xác nhận, và chúng tôi chưa có sự cho phép của các bạn. Nếu các bạn muốn gỡ một phần hoặc toàn bộ, xin cho tôi biết, tôi sẽ gỡ.
+
+Nếu các bạn đồng ý cho dùng một phần hoặc tất cả, xin cho tôi biết:
+
+1. Loại nào trong ba loại được dùng, và có món nào bị loại trừ không.
+2. Tôi nên nhận file bằng cách nào. Tôi sẽ không trích file từ game, nên cần file hoặc nguồn do các bạn chấp thuận.
+3. File có được gửi tới trình duyệt của khách truy cập không, và có được chuyển sang định dạng web, cắt ngắn, đổi kích thước hoặc đổi màu để thể hiện màu nhuộm không.
+4. File có phải để ngoài kho code công khai của dự án không. Tôi có thể lưu riêng.
+5. Các bạn muốn ghi công thế nào, dùng câu chữ nào và đặt ở đâu.
+6. Các giới hạn khác, ví dụ ngày hết hạn hoặc khu vực.
+
+Đổi lại, tôi cam kết:
+
+- hiển thị lời ghi công theo ý các bạn cạnh nội dung đó và trên trang Giới thiệu;
+- để nội dung này miễn phí, không bán, không thu phí truy cập và không dùng cho mục đích thương mại nào khác;
+- gỡ một phần hoặc toàn bộ ngay khi các bạn yêu cầu, với bất kỳ lý do nào.
+
+Chỉ cần đồng ý một phần cũng đã giúp ích, và lời từ chối cũng là một câu trả lời rõ ràng. Tôi sẽ không coi im lặng là cho phép: trước khi có phản hồi, trang vẫn dùng âm mô phỏng tự tạo và không có mô hình 3D nào từ game.
+
+Nếu một nhóm khác quyết định việc này, xin chuyển giúp thư hoặc cho tôi biết cần liên hệ với ai.
+
+Cảm ơn các bạn đã dành thời gian, và cảm ơn vì đã làm ra Sky.
+
+[Tên của bạn]
+[Địa chỉ liên hệ]
+Sky Guide, [địa chỉ trang]
+
 ## Private evidence ledger template — P0-L03
 
 Đây là **field template**, không có raw evidence/record thật trong repo. Maintainer tạo record riêng tư ở nơi logic đã chốt, giữ unknown/null khi chưa biết, không suy diễn ngày/ticket/quyền từ draft. `permissionStatus` chỉ thuộc vocabulary hữu hạn: `pending_clarification`, `permission_confirmed`, `partially_confirmed`, `not_permitted`, `withdrawn`. Các trạng thái này là schema, **current K13 = pending_clarification**, không phải permission_confirmed.
