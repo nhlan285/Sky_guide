@@ -15,11 +15,11 @@ export function SpiritFaces({ spirits, chosen, onChoose }: { spirits: readonly L
   </li>)}</ul>
 }
 
-export function GroupChips({ items, chosen, onChoose }: { items: readonly LiveItem[]; chosen: ItemGroup | null; onChoose: (group: ItemGroup | null) => void }) {
+export function GroupChips({ items, chosen, onChoose, showCount = false }: { items: readonly LiveItem[]; chosen: ItemGroup | null; onChoose: (group: ItemGroup | null) => void; showCount?: boolean }) {
   const { locale } = useLocale(), present = useMemo(() => { const found = new Set(items.map(({ type }) => groupOf(type))); return groups.filter(group => found.has(group)) }, [items])
   if (present.length < 2) return null
   return <div className="tray-chips" role="group" aria-label={say(locale, 'Lọc theo loại', 'Filter by kind')}>
-    <button type="button" aria-pressed={chosen === null} onClick={() => onChoose(null)}>{say(locale, 'Tất cả', 'All')}</button>
+    <button type="button" aria-pressed={chosen === null} onClick={() => onChoose(null)}>{say(locale, 'Tất cả', 'All')}{showCount ? ` ${items.length.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US')}` : ''}</button>
     {present.map(group => <button key={group} type="button" aria-pressed={chosen === group} onClick={() => onChoose(chosen === group ? null : group)}>{groupName(group, locale)}</button>)}
   </div>
 }

@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
@@ -25,6 +25,7 @@ const MusicPlayground = lazy(() => import('../features/music/MusicPlayground').t
 const MediaSamples = lazy(() => import('../features/media/MediaSamples').then(module => ({ default: module.MediaSamples })))
 const Events = lazy(() => import('../features/events/Events').then(module => ({ default: module.Events })))
 const News = lazy(() => import('../features/news/News').then(module => ({ default: module.News })))
+const QuickSearch = lazy(() => import('../features/search/QuickSearch').then(module => ({ default: module.QuickSearch })))
 const MemoizedSkyAtmosphere = memo(SkyAtmosphere)
 
 function focusLookup() {
@@ -178,21 +179,35 @@ function Footer() {
 
 /** The season stage fills the window and keeps its own title, place and focus while seasons change. */
 const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
-const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub'
+const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub' || pathname === '/items'
 
 function AppContent() {
   const { pathname, hash } = useLocation()
-  const navigate = useNavigate()
   const navigationType = useNavigationType()
+  const [searchOpen, setSearchOpen] = useState(false)
   // An empty hash here makes a first load with one count as a move to it.
   const previousLocation = useRef({ pathname, hash: '' })
   const { t, locale } = useLocale()
   const { visual } = useTheme()
   const isLanding = pathname === '/', isStage = isSeasons(pathname), hasScene = isSceneRoute(pathname)
 
-  function openSearch() {
-    navigate('/items')
-  }
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(open => !open)
+        return
+      }
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const active = document.activeElement as HTMLElement | null
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable)) return
+        event.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     // An item page sets its own title once the item is known.
@@ -212,7 +227,7 @@ function AppContent() {
     <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage app-shell--scene' : hasScene ? 'app-shell--hub app-shell--scene' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
       <MemoizedSkyAtmosphere landing={isLanding} />
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
-      {isLanding ? null : <Header onOpenSearch={openSearch} />}
+      {isLanding ? null : <Header onOpenSearch={() => setSearchOpen(true)} />}
       <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : hasScene ? 'scene-main' : 'page-width'} tabIndex={-1}>
         <RouteLoadBoundary key={isStage ? '/seasons' : pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
@@ -237,6 +252,7 @@ function AppContent() {
       </main>
       {isLanding ? null : <Footer />}
       {isLanding ? null : <BottomTabs />}
+      {searchOpen ? <Suspense fallback={null}><QuickSearch onClose={() => setSearchOpen(false)} /></Suspense> : null}
     </div>
   )
 }
