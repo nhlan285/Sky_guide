@@ -1,5 +1,33 @@
 # Current state
 
+## 2027-01-01 — Live data, season stage, wardrobe of real pictures, 32 instruments
+
+Branch `feature/season-stage`. Plan and the owner's six decisions: [UPGRADE_2027](plan/UPGRADE_2027.md). The owner approved the
+release into `develop` and `main` in advance, each once the checks pass.
+
+What changed:
+- `data/live/` is a new layer next to the pinned releases, built by `scripts/live/sync.mjs` from the npm package `skygame-data`
+  and the Sky Wiki. `.github/workflows/data-sync.yml` runs it every day, checks the result and publishes it, or stops and opens
+  an issue: [DATA_SYNC](plan/DATA_SYNC.md). `check.yml` runs lint, types, tests and build on every pull request.
+- `/seasons/:origin` is the season stage: emblems on an arc, spirits on the horizon, their items in a tray.
+- `/items` uses the same tray on the live data. Links with the older filters are translated by name. `/items/:id` is unchanged
+  except for its wardrobe button.
+- `/wardrobe` dresses a figure in cut-outs of real item pictures, front and back. The earlier editor, its saved outfits and its
+  share links live on at `/wardrobe/classic`; old links are sent there.
+- `/music` plays 32 instruments and 12 calls, all synthesised by this project. Nothing comes from the game's files.
+- `api/asset` asks Oracle for a picture that R2 does not hold, once the `OCI_*` settings exist.
+
+Waiting for the owner: the four `R2_*` secrets on GitHub (until then the daily run updates words and prices, and new pictures
+wait), an Oracle account with its five `OCI_*` settings, and sending the second letter in [TGC_FOLLOW_UP](TGC_FOLLOW_UP.md).
+
+Known limits:
+- 108 of 878 wearable items have no cut-out and show beside the figure.
+- Hair, hats and outfits seen from behind are a guess made from the front picture, and the page says so.
+- Nobody has compared the synthesised sounds with the game by ear.
+- `src/features/items/preferences.ts` is no longer used by the app; its test still is.
+
+Not checked: Safari, a real phone, a screen reader.
+
 ## 2026-12-26 — Faster item icons
 
 Branch `feature/spirit-trees`. The owner approved the release on 2026-12-26. The Vercel preview needs a login, so on 2026-12-29
