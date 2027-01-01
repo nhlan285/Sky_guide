@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { treeSpiritById } from '../../data/spiritTrees/trees'
-import { archive, archiveManifest, seasonById } from '../../data/archive/archive'
+import { archive, archiveManifest, pinnedArchive, seasonById } from '../../data/archive/archive'
 import { intelForWindow, publishedIntel } from '../../data/intel/intel'
 import { estimateNextWindow, spiritRecords, travelingSpiritAt } from '../../data/schedule/travelingSpirits'
 import { addDays, skyDayOf, startOfSkyDay } from '../../data/schedule/zone'
@@ -77,7 +77,7 @@ export function TravelingSpirits() {
         <span className="spirit-ledger__name">{spirit.name}</span><span className="spirit-ledger__season">{seasonById.get(spirit.seasonId)!.name}</span>
         <span className="spirit-ledger__away">{visits.length ? text(locale, `Ghé ${visits.length} lần, vắng ${daysAway} ngày`, `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'}, away ${daysAway} days`) : text(locale, `Chưa trở lại, ${daysAway} ngày từ khi mùa kết thúc`, `Never returned, ${daysAway} days since its season`)}</span></Link></li>)}</ul>}
       {shown < matches.length ? <Button className="button--quiet spirit-more" onClick={() => setShown(shown + PAGE)}>{text(locale, `Xem thêm ${Math.min(PAGE, matches.length - shown)}`, `Show ${Math.min(PAGE, matches.length - shown)} more`)}</Button> : null}
-      <p className="section-note">{text(locale, '“Ngày chính thức” nghĩa là TGC đã công bố ngày, còn tên spirit hoặc màu do cộng đồng ghi lại.', '“Official dates” means TGC published the dates, while the spirit or colours were recorded by the community.')} {text(locale, 'Vắng lâu không có nghĩa là sắp trở lại.', 'A long absence does not mean a spirit is due.')} {archiveManifest.crossCheck.visits.match}/{archive.visits.length} {text(locale, 'đợt ghé khớp giữa hai nguồn cộng đồng.', 'visits agree between two community sources.')} <Link to="/spirits">{text(locale, 'Tính đường mở khóa cây spirit', 'Estimate a spirit unlock path')}</Link></p>
+      <p className="section-note">{text(locale, '“Ngày chính thức” nghĩa là TGC đã công bố ngày, còn tên spirit hoặc màu do cộng đồng ghi lại.', '“Official dates” means TGC published the dates, while the spirit or colours were recorded by the community.')} {text(locale, 'Vắng lâu không có nghĩa là sắp trở lại.', 'A long absence does not mean a spirit is due.')} {archiveManifest.crossCheck.visits.match}/{pinnedArchive.visits.length} {text(locale, `đợt ghé tới ngày ${archiveManifest.generatedAt.slice(0, 10)} khớp giữa hai nguồn cộng đồng.`, `visits up to ${archiveManifest.generatedAt.slice(0, 10)} agree between two community sources.`)} <Link to="/spirits">{text(locale, 'Tính đường mở khóa cây spirit', 'Estimate a spirit unlock path')}</Link></p>
     </SectionCard>
   </div>
 }

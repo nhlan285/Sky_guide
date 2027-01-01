@@ -11,6 +11,7 @@ import { AuthorityBadge } from '../almanac/TimelineList'
 import { choose, kindCopy, text } from '../almanac/copy'
 import { Countdown, skyDates, useNow } from '../almanac/time'
 import { costText, kindWords, nodeName, originName, paymentWords } from './copy'
+import { stageLink } from '../stage/stageLink'
 import { SpiritTree } from './SpiritTree'
 import { Costs } from './TreeMarks'
 
@@ -42,7 +43,8 @@ export function SpiritPage() {
         {here ? <strong><Countdown key={here.end} to={here.end!} prefix={text(locale, 'Đang ghé, còn', 'Here now, leaves in')} /></strong>
           : coming ? <strong><Countdown key={coming.start} to={coming.start} prefix={text(locale, 'Tới sau', 'Arrives in')} /></strong>
             : last ? text(locale, `Đã quay lại ${visits.length} lần, gần nhất ${skyDates(last.start, last.end, locale)}.`, `Returned ${visits.length} ${visits.length === 1 ? 'time' : 'times'}, most recently ${skyDates(last.start, last.end, locale)}.`)
-              : spirit.kind === 'seasonal' ? text(locale, 'Chưa quay lại lần nào.', 'Has not returned yet.') : null}</p></div>
+              : spirit.kind === 'seasonal' ? text(locale, 'Chưa quay lại lần nào.', 'Has not returned yet.') : null}</p>
+      <p><Link className="button button--quiet" to={stageLink({ who: name, from: originName(spirit) })}>{text(locale, 'Xem trên sân khấu mùa', 'See on the season stage')}</Link></p></div>
 
     {spirit.trees.length ? <SpiritTree key={`${id}${preselected ?? ''}`} spirit={spirit} now={now} preselected={preselected} /> : <p>{text(locale, 'Nguồn chưa có cây của spirit này.', 'The source has no tree for this spirit.')}</p>}
 

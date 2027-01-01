@@ -1,12 +1,14 @@
 import type { BeforeSendEvent } from '@vercel/analytics'
 
-const publicPages = new Set(['/', '/hub', '/items', '/wardrobe', '/about', '/spirits', '/traveling-spirits', '/events', '/archive', '/leaks', '/news', '/music', '/media'])
+const publicPages = new Set(['/', '/hub', '/items', '/seasons', '/wardrobe', '/wardrobe/classic', '/about', '/spirits', '/traveling-spirits', '/events', '/archive', '/leaks', '/news', '/music', '/media'])
 
 export function analyticsRoute(pathname: string): string | null {
   if (publicPages.has(pathname)) return pathname
   // Only the public K15 ID shapes are permitted; arbitrary private paths and
   // unknown routes never reach the provider.
   if (/^\/spirits\/tsa-spirit-(?:0|[1-9]\d*)$/.test(pathname)) return '/spirits/:id'
+  // A season's address names a public place, but which one was opened is nobody's business.
+  if (/^\/seasons\/(?:season|realm|event|shop)-[a-z0-9-]{1,60}$/.test(pathname)) return '/seasons/:origin'
   return /^\/items\/tsa-cosmetic-(?:0|[1-9]\d*)$/.test(pathname) ? '/items/:id' : null
 }
 

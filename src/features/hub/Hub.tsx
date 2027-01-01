@@ -8,9 +8,11 @@ import type { Category } from '../../data/itemLookup/model.ts'
 import { itemCopy } from '../items/copy.ts'
 import { CategoryGlyph } from '../items/CategoryGlyph.tsx'
 import { SourceCredits } from '../items/SourceCredits.tsx'
+import { groupName } from '../stage/words'
+import type { ItemGroup } from '../stage/words'
 import { officialEditions } from '../../data/events/officialEditions'
 
-const quickCategories: Category[] = ['cape', 'hair', 'mask', 'outfit', 'prop', 'instrument']
+const quickKinds: [group: ItemGroup, glyph: Category][] = [['cape', 'cape'], ['hair', 'hair'], ['mask', 'mask'], ['outfit', 'outfit'], ['held', 'prop'], ['emote', 'expression']]
 const live = () => import('./HubToday')
 const HubRibbon = lazy(() => live().then(module => ({ default: module.HubRibbon })))
 const HubShard = lazy(() => live().then(module => ({ default: module.HubShard })))
@@ -30,8 +32,9 @@ export function Hub() {
   const copy = itemCopy[locale]
   const latest = officialEditions[0]
   const doors: { id: string; to: string; glyph: Category; title: string; text: string }[] = [
+    { id: 'seasons', to: '/seasons', glyph: 'cape', title: t('nav.seasons'), text: locale === 'vi' ? 'Chọn mùa, nhìn mặt spirit, chạm vào là thấy món đồ.' : 'Pick a season, spot the spirit, tap it to see what it sells.' },
     { id: 'wardrobe', to: '/wardrobe', glyph: 'outfit', title: t('hub.wardrobe'), text: t('hub.wardrobe.desc') },
-    { id: 'music', to: '/music', glyph: 'music-sheet', title: t('nav.music'), text: locale === 'vi' ? 'Thử giai điệu trên 15 nốt với âm thanh tự tạo.' : 'Try a melody on 15 original tones.' },
+    { id: 'music', to: '/music', glyph: 'music-sheet', title: t('nav.music'), text: locale === 'vi' ? 'Chơi 32 nhạc cụ và 12 tiếng gọi, âm thanh do Sky Guide mô phỏng.' : 'Play 32 instruments and 12 calls, with sounds simulated by Sky Guide.' },
     { id: 'media', to: '/media', glyph: 'expression', title: t('nav.media'), text: locale === 'vi' ? 'Xem mẫu minh họa tự tạo, không phải cảnh trong game.' : 'Original illustrative samples, not game footage.' },
   ]
   return (
@@ -58,7 +61,7 @@ export function Hub() {
         <Link className="text-link" to="/news">{locale === 'vi' ? 'Xem mọi tin đã đối chiếu' : 'Browse all reviewed news'}</Link>
       </SectionCard>
 
-      <SectionCard id="item-lookup" title={t('hub.items')} badge={catalogueSummary ? <Link className="text-link" to="/items">{catalogueSummary.accepted.toLocaleString(locale)} {copy.total}</Link> : null}>
+      <SectionCard id="item-lookup" title={t('hub.items')} badge={catalogueSummary ? <Link className="text-link" to="/items">{locale === 'vi' ? 'Xem mọi món' : 'See every item'}</Link> : null}>
         {catalogueSummary ? <form className="hub-search" onSubmit={event => {
           event.preventDefault()
           const query = String(new FormData(event.currentTarget).get('q') ?? '').trim()
@@ -67,7 +70,7 @@ export function Hub() {
           <TextInput id="item-query" name="q" label={t('hub.items.name')} type="search" placeholder={copy.placeholder} />
           <Button type="submit">{t('hub.items.search')}</Button>
         </form> : <p role="alert">{copy.unavailable}</p>}
-        <nav className="category-picker" aria-label={copy.category}>{quickCategories.map(value => <Link key={value} to={`/items?category=${value}`}><CategoryGlyph category={value} />{copy.categories[value]}</Link>)}</nav>
+        <nav className="category-picker" aria-label={copy.category}>{quickKinds.map(([group, glyph]) => <Link key={group} to={`/items?type=${group}`}><CategoryGlyph category={glyph} />{groupName(group, locale)}</Link>)}</nav>
       </SectionCard>
 
       <ul className="hub-doors">{doors.map(door => <li key={door.id} id={door.id}><Link to={door.to}><CategoryGlyph category={door.glyph} /><div><h2>{door.title}</h2><p>{door.text}</p></div></Link></li>)}</ul>

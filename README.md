@@ -18,8 +18,9 @@ Dự án miễn phí, không yêu cầu đăng nhập và không có tính năng
 | Knowledge Base | K01–K14 lịch sử, K15 catalogue + image/price source dossier; generic coverage còn OPEN |
 | Data schema | Core/catalog/Wardrobe validators và scoped K15 importer/manifest/loader đã có; central DB architecture approved, chưa provisioned |
 | Implementation plan | Phase 0–8 lịch sử + Phase 9 execution checkpoints R0–R6; status/gates theo từng task |
-| Source code | React + TypeScript + Vite SPA, React Router (`/`, `/hub`, `/items`, `/items/:id`, `/wardrobe`, `/about`, not-found) |
-| Wardrobe 2D | Demo tự tạo: 6 slot / 12 item, equip/replace/remove/reset/random, 4 tỷ lệ demo và palette vùng màu; chưa lưu/share outfit |
+| Source code | React + TypeScript + Vite SPA, React Router (`/`, `/hub`, `/seasons/:origin`, `/items`, `/items/:id`, `/wardrobe`, `/music`, `/spirits`, `/events`, `/about`…) |
+| Dữ liệu sống | `data/live/` tự cập nhật mỗi ngày bằng GitHub Actions: [DATA_SYNC](docs/plan/DATA_SYNC.md) |
+| Wardrobe 2D | `/wardrobe` ghép ảnh thật của từng món, trước và sau, lưu và chia sẻ được; bản hình học đầu tiên còn ở `/wardrobe/classic` |
 | Asset 3D/wardrobe đầy đủ | **Pending legal confirmation** từ TGC |
 | Deploy Vercel | Cấu hình Vite SPA trong `vercel.json`; Preview theo quy trình bên dưới |
 

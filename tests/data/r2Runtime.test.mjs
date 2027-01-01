@@ -46,19 +46,32 @@ test('R2 runtime routes dispatch before SPA and serve parseable manifests plus c
     [`/fixture-bucket/items/cards/${hash}.webp`, ['image/webp', webp]],
   ])
   const storageRequests = []
-  let broken = false
+  let broken = false, missingBucket = false
   const storage = createServer((req, res) => {
     const url = new URL(req.url, 'http://fixture')
     storageRequests.push({ method: req.method, path: url.pathname, signed: url.searchParams.has('X-Amz-Signature') })
     if (broken) { res.writeHead(403); res.end('<Error><Code>AccessDenied</Code></Error>'); return }
+    if (missingBucket) { res.writeHead(404); res.end('<Error><Code>NoSuchBucket</Code></Error>'); return }
     const object = objects.get(url.pathname)
     if (!object) { res.writeHead(404); res.end(); return }
     res.writeHead(200, { 'Content-Type': object[0], 'Content-Length': object[1].length })
     res.end(req.method === 'HEAD' ? undefined : object[1])
   })
   const storageOrigin = await listen(storage)
+  // Oracle holds one picture that R2 does not.
+  const second = 'c'.repeat(64), oraclePath = `/assets/items/cards/${second}.webp`, oracleRequests = []
+  let oracleBroken = false
+  const oracleStorage = createServer((req, res) => {
+    oracleRequests.push({ method: req.method, path: new URL(req.url, 'http://fixture').pathname, headers: req.headers })
+    if (oracleBroken) { res.writeHead(403); res.end('<Error><Code>AccessDenied</Code></Error>'); return }
+    if (!req.url.startsWith(`/fixture-originals/items/cards/${second}.webp`)) { res.writeHead(404); res.end('<Error><Code>NoSuchKey</Code></Error>'); return }
+    res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': webp.length })
+    res.end(req.method === 'HEAD' ? undefined : webp)
+  })
+  const oracleEnv = { OCI_ENDPOINT: await listen(oracleStorage), OCI_BUCKET: 'fixture-originals', OCI_REGION: 'ap-fixture-1', OCI_ACCESS_KEY_ID: 'fixture-access', OCI_SECRET_ACCESS_KEY: 'fixture-secret' }
   const env = { R2_ENDPOINT: storageOrigin, R2_BUCKET: 'fixture-bucket', R2_ACCESS_KEY_ID: 'fixture-access', R2_SECRET_ACCESS_KEY: 'fixture-secret' }
-  const saved = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]))
+  const saved = Object.fromEntries(Object.keys({ ...env, ...oracleEnv }).map(key => [key, process.env[key]]))
+  for (const key of Object.keys(oracleEnv)) delete process.env[key]
   Object.assign(process.env, env)
   const functions = new Map([
     ['/api/manifest/[name]', manifestFunction], ['/api/asset/[...path]', assetFunction],
@@ -99,7 +112,7 @@ test('R2 runtime routes dispatch before SPA and serve parseable manifests plus c
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
     }
-    await Promise.all([app, storage].map(server => new Promise(resolve => server.close(resolve))))
+    await Promise.all([app, storage, oracleStorage].map(server => new Promise(resolve => server.close(resolve))))
   })
 
   await t.test('logical index and detail shard reach R2 and pass exact runtime parsers', async () => {
@@ -178,6 +191,53 @@ test('R2 runtime routes dispatch before SPA and serve parseable manifests plus c
       assert.doesNotMatch(await response.text(), /fixture-(bucket|access|secret)/)
     }
     assert.equal((await fetch(appOrigin + cardPath)).status, 200)
+  })
+  await t.test('without every Oracle setting a picture that R2 lacks is simply missing', async () => {
+    for (const settings of [{}, { ...oracleEnv, OCI_REGION: '' }]) {
+      Object.assign(process.env, settings)
+      const response = await fetch(appOrigin + oraclePath)
+      assert.equal(response.status, 404)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+    }
+    assert.equal(oracleRequests.length, 0)
+  })
+  await t.test('a picture that only Oracle holds is served like any other', async () => {
+    Object.assign(process.env, oracleEnv)
+    const response = await fetch(appOrigin + oraclePath), usual = await fetch(appOrigin + cardPath)
+    assert.equal(response.status, 200)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), webp)
+    for (const name of ['content-type', 'content-length', 'x-content-type-options', 'cache-control', 'vercel-cdn-cache-control']) assert.equal(response.headers.get(name), usual.headers.get(name), name)
+    assert.equal(response.headers.get('vercel-cache-tag'), `item-assets,item-asset-${second}`)
+    const head = await fetch(appOrigin + oraclePath, { method: 'HEAD' })
+    assert.equal(head.status, 200)
+    assert.equal(Number(head.headers.get('content-length')), webp.length)
+    assert.deepEqual(oracleRequests.map(({ method }) => method), ['GET', 'HEAD'], 'the picture in R2 never reaches Oracle')
+    for (const { path, headers } of oracleRequests) {
+      assert.equal(path, `/fixture-originals/items/cards/${second}.webp`, 'the bucket is in the path, not in the host name')
+      assert.match(headers.authorization, /\/ap-fixture-1\/s3\//)
+      assert.deepEqual(Object.keys(headers).filter(name => name.startsWith('x-amz-checksum') || name === 'x-amz-sdk-checksum-algorithm'), [])
+    }
+  })
+  await t.test('Oracle is asked only about a missing picture, and its own failures stay failures', async () => {
+    const asked = oracleRequests.length
+    broken = true
+    assert.equal((await fetch(appOrigin + oraclePath)).status, 502)
+    broken = false
+    missingBucket = true
+    assert.equal((await fetch(appOrigin + oraclePath)).status, 404)
+    missingBucket = false
+    assert.equal(oracleRequests.length, asked)
+    const nowhere = await fetch(`${appOrigin}/assets/items/cards/${'d'.repeat(64)}.webp`)
+    assert.equal(nowhere.status, 404)
+    oracleBroken = true
+    const failed = await fetch(appOrigin + oraclePath)
+    oracleBroken = false
+    assert.equal(failed.status, 502)
+    for (const response of [nowhere, failed]) {
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.equal(response.headers.get('vercel-cdn-cache-control'), null)
+      assert.doesNotMatch(await response.text(), /fixture-(originals|access|secret)/)
+    }
   })
   await t.test('functions run in one region, close to storage and visitors', () => {
     assert.deepEqual(JSON.parse(vercelConfig).regions, ['hkg1'])
