@@ -1,15 +1,16 @@
 import { useEffect, useId, useRef } from 'react'
 import { useTheme } from './useTheme.tsx'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SkyThemeIcon } from '../../shared/ui/Icons'
 import { outsideBounds } from './dialog.ts'
 
 const modes = ['auto', 'daylight', 'sunset', 'night'] as const
-export function SkyControls() {
+export function SkyControls({ iconOnly = false }: { iconOnly?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const previousOverflow = useRef<string | null>(null)
   const id = useId()
-  const { mode, setMode } = useTheme()
+  const { mode, visual, setMode } = useTheme()
   const { locale, setLocale, t, storageIssue, retryLocaleSave, resetLocale } = useLocale()
   useEffect(() => {
     return () => {
@@ -29,7 +30,13 @@ export function SkyControls() {
   }
   return (
     <div className="sky-controls">
-      <button ref={trigger} type="button" className="sky-controls__trigger" aria-haspopup="dialog" aria-controls={id} onClick={open}>{t('sky.controls')} <span aria-hidden="true">⌄</span></button>
+      {iconOnly ? (
+        <button ref={trigger} type="button" className="round" aria-label={t('sky.controls')} aria-haspopup="dialog" aria-controls={id} onClick={open}>
+          <SkyThemeIcon phase={visual.phase} />
+        </button>
+      ) : (
+        <button ref={trigger} type="button" className="sky-controls__trigger" aria-haspopup="dialog" aria-controls={id} onClick={open}>{t('sky.controls')} <span aria-hidden="true">⌄</span></button>
+      )}
       <dialog ref={dialog} id={id} className="sky-settings" aria-labelledby={`${id}-title`} onClose={closed} onClick={event => {
         if (event.target === event.currentTarget && outsideBounds(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())) event.currentTarget.close()
       }}>

@@ -6,7 +6,7 @@
 .app-shell--stage .site-header { background: none; backdrop-filter: none; border-bottom: 0; color-scheme: dark; }
 .app-shell--stage .sky-atmosphere { display: none; }
 .app-shell--stage .site-footer { margin-top: 0; padding-top: 2rem; }
-.stage-main { flex: 1; margin-top: calc(-1 * var(--header-height)); background: var(--page); }
+.stage-main { flex: 1; background: var(--page); }
 .stage-missing { padding: calc(var(--header-height) + 3rem) 0 4rem; display: grid; gap: 1rem; justify-items: start; }
 
 .scene { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(40rem, calc(100dvh - 15.9rem)); padding: var(--header-height) 0 2.6rem; }

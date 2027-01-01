@@ -3,7 +3,8 @@ const vi = {
   'storage.sessionOnly': 'Chưa lưu được ngôn ngữ. Lựa chọn hiện tại chỉ dùng trong phiên này.',
   'storage.future': 'Thiết lập ngôn ngữ được lưu bởi phiên bản mới hơn. Lựa chọn hiện tại chỉ dùng trong phiên này.',
   'storage.retry': 'Thử lưu lại', 'storage.resetLocale': 'Đặt lại ngôn ngữ trên thiết bị',
-  'nav.home': 'Trang chủ', 'nav.hub': 'Khám phá', 'nav.seasons': 'Mùa', 'nav.events': 'Lịch Sky', 'nav.archive': 'Kho lịch sử Sky', 'nav.leaks': 'Tin nhanh và tin rò rỉ', 'nav.itemLookup': 'Tra cứu item',
+  'nav.home': 'Trang chủ', 'nav.hub': 'Khám phá', 'nav.seasons': 'Mùa', 'nav.events': 'Lịch Sky', 'nav.eventsShort': 'Lịch', 'nav.archive': 'Kho lịch sử Sky', 'nav.leaks': 'Tin nhanh và tin rò rỉ', 'nav.itemLookup': 'Món đồ',
+  'nav.searchPlaceholder': 'Tìm spirit hoặc món đồ', 'nav.search': 'Tìm kiếm',
   'nav.wardrobe': 'Tủ đồ', 'nav.about': 'Giới thiệu', 'nav.more': 'Thêm', 'nav.spirits': 'Cây spirit', 'nav.music': 'Chơi nhạc', 'nav.media': 'Chuyển động và tiếng gọi', 'nav.menu': 'Menu', 'nav.close': 'Đóng',
   'landing.title': 'Sky Guide', 'landing.subtitle': 'Một bầu trời, những hành trình mới.',
   'landing.enter': 'Vào cẩm nang', 'landing.navigation': 'Các điểm khám phá',
@@ -43,7 +44,7 @@ const vi = {
   'about.rights.pending': 'Quyền sử dụng bộ tài nguyên game đầy đủ vẫn đang chờ xác nhận pháp lý (pending legal confirmation).',
   'about.device': 'Thiết lập trên thiết bị', 'about.device.text': 'Lựa chọn bầu trời, ngôn ngữ và bản phối demo bạn chủ động lưu được giữ trên thiết bị khi trình duyệt cho phép. Nhắc nhở chưa được triển khai.',
   'about.device.note': 'Khi có tính năng nhắc, bạn sẽ chủ động bật; nhắc chỉ hoạt động khi ứng dụng đang mở.',
-  'footer.description': 'Cẩm nang cộng đồng đang được xây dựng.', 'footer.nav': 'Thông tin và thiết lập',
+  'footer.description': 'Cẩm nang do người chơi làm, không thuộc thatgamecompany.', 'footer.nav': 'Thông tin và thiết lập',
   'notFound.title': 'Không tìm thấy trang', 'notFound.text': 'Đường dẫn này không có trong Sky Guide.',
 } as const
 export type TranslationKey = keyof typeof vi
@@ -51,7 +52,8 @@ const en: Record<TranslationKey, string> = {
   'storage.sessionOnly': 'Language could not be saved. Your current choice applies only to this session.',
   'storage.future': 'Language settings were saved by a newer version. Your current choice applies only to this session.',
   'storage.retry': 'Try saving again', 'storage.resetLocale': 'Reset language on this device',
-  'nav.home': 'Home', 'nav.hub': 'Explore', 'nav.seasons': 'Seasons', 'nav.events': 'Sky calendar', 'nav.archive': 'Sky archive', 'nav.leaks': 'Quick news and leaks', 'nav.itemLookup': 'Item lookup', 'nav.wardrobe': 'Wardrobe',
+  'nav.home': 'Home', 'nav.hub': 'Explore', 'nav.seasons': 'Seasons', 'nav.events': 'Sky calendar', 'nav.eventsShort': 'Calendar', 'nav.archive': 'Sky archive', 'nav.leaks': 'Quick news and leaks', 'nav.itemLookup': 'Items', 'nav.wardrobe': 'Wardrobe',
+  'nav.searchPlaceholder': 'Find a spirit or item', 'nav.search': 'Search',
   'nav.about': 'About', 'nav.more': 'More', 'nav.spirits': 'Spirit trees', 'nav.music': 'Music playground', 'nav.media': 'Motion and calls', 'nav.menu': 'Menu', 'nav.close': 'Close',
   'landing.title': 'Sky Guide', 'landing.subtitle': 'One sky. New journeys.', 'landing.enter': 'Enter the guide',
   'landing.navigation': 'Places to explore', 'landing.note': 'A sky created from code · Sky Guide community guide and catalogue.',
@@ -87,7 +89,7 @@ const en: Record<TranslationKey, string> = {
   'about.rights.pending': 'Permission to use the full game asset collection is still pending legal confirmation.',
   'about.device': 'Device settings', 'about.device.text': 'Sky and language selections, plus demo outfits you explicitly save, are kept on this device when the browser allows it. Reminders are not implemented yet.',
   'about.device.note': 'When reminders become available, you will enable them yourself; they only work while the app is open.',
-  'footer.description': 'A community guide in development.', 'footer.nav': 'Information and settings',
+  'footer.description': 'A player-made guide, not affiliated with thatgamecompany.', 'footer.nav': 'Information and settings',
   'notFound.title': 'Page not found', 'notFound.text': 'This address is not part of Sky Guide.',
 }
 export const translations: Record<Locale, Record<TranslationKey, string>> = { vi, en }

@@ -3,6 +3,7 @@ import { pictureUrl, spiritById } from '../../data/live/catalog'
 import type { LiveBox, LiveItem, LiveSpirit } from '../../data/live/catalog'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
+import { CandleIcon } from '../../shared/ui/Icons'
 import { CategoryGlyph } from '../items/CategoryGlyph'
 import { cardPrice, groupOf, shortName, typeName } from './words'
 import type { ItemGroup } from './words'
@@ -14,7 +15,7 @@ const glyphs: Record<ItemGroup, Parameters<typeof CategoryGlyph>[0]['category']>
 const drawn: readonly ItemGroup[] = ['emote', 'music']
 
 /** Tries each picture in turn, then draws the kind of item. */
-export function ItemPicture({ item, size = 'thumbnails', alt = '', icon = false }: { item: LiveItem; size?: 'thumbnails' | 'cards' | 'detail'; alt?: string; icon?: boolean }) {
+export function ItemPicture({ item, size = 'cards', alt = '', icon = false }: { item: LiveItem; size?: 'thumbnails' | 'cards' | 'detail'; alt?: string; icon?: boolean }) {
   const group = groupOf(item.type), sources = (icon || drawn.includes(group) ? [item.icon, item.picture] : [item.picture, item.icon]).filter(hash => hash !== undefined)
   const [failed, setFailed] = useState(0), source = sources[failed]
   return source ? <FittedPicture className={`item-picture${source === item.icon ? ' item-picture--drawn' : ''}`} src={pictureUrl(source, size)} alt={alt} box={source === item.picture ? item.box : undefined} onFail={() => setFailed(failed + 1)} />
@@ -36,11 +37,13 @@ function headOf([left, top, width, height, ratio]: LiveBox): LiveBox {
 export function ItemCard({ item, showSpirit = false, chosen, blocked = false, onOpen }: { item: LiveItem; showSpirit?: boolean; chosen?: boolean; blocked?: boolean; onOpen: (item: LiveItem) => void }) {
   const { locale } = useLocale(), spirit = item.spirit ? spiritById.get(item.spirit) : undefined
   const name = shortName(item, spirit?.name, locale), price = cardPrice(item, locale), kind = typeName(item, locale)
-  return <button type="button" className={`stage-card${chosen ? ' stage-card--chosen' : ''}${blocked ? ' stage-card--blocked' : ''}`} aria-pressed={chosen} onClick={() => onOpen(item)}>
+  const isDrawn = drawn.includes(groupOf(item.type)) || (!item.picture && Boolean(item.icon))
+  const hasCandle = Boolean(price && /\b(nến|candles?)\b/i.test(price))
+  return <button type="button" className={`stage-card${isDrawn ? ' stage-card--drawn' : ''}${chosen ? ' stage-card--chosen' : ''}${blocked ? ' stage-card--blocked' : ''}`} aria-pressed={chosen} onClick={() => onOpen(item)}>
     {showSpirit && spirit ? <SpiritFace spirit={spirit} /> : null}
-    <ItemPicture item={item} />
+    <ItemPicture item={item} size="cards" />
     <span className="stage-card__name">{name}</span>
     <span className="visually-hidden">{name === item.name ? kind : item.name}</span>
-    {price ? <span className="stage-card__price">{price}</span> : null}
+    {price ? <span className="stage-card__price">{hasCandle ? <CandleIcon /> : null}{price}</span> : null}
   </button>
 }

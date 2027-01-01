@@ -1,8 +1,9 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
+import { CalendarIcon, ExploreIcon, ItemsIcon, SearchIcon, SeasonsIcon, WardrobeIcon } from '../shared/ui/Icons'
 import { ConstellationLanding } from '../features/constellation/ConstellationLanding'
 import { SkyAtmosphere } from '../features/constellation/SkyAtmosphere'
 import { SkyControls } from '../features/constellation/SkyControls'
@@ -30,23 +31,16 @@ function focusLookup() {
   document.getElementById('item-query')?.focus()
 }
 
-const moreLinks = [
+export const moreLinks = [
   ['/traveling-spirits', 'hub.ts'], ['/news', 'hub.news'], ['/archive', 'nav.archive'], ['/spirits', 'nav.spirits'],
   ['/music', 'nav.music'], ['/media', 'nav.media'], ['/leaks', 'nav.leaks'], ['/about', 'nav.about'],
 ] as const
 
-function LanguageSwitch() {
-  const { locale, setLocale, t } = useLocale()
-  return <div className="language-switch" role="group" aria-label={t('sky.language')}>
-    {(['vi', 'en'] as const).map(next => <button key={next} type="button" lang={next} aria-pressed={locale === next} aria-label={`${next.toUpperCase()}, ${t(`lang.${next}`)}`} onClick={() => setLocale(next)}>{next.toUpperCase()}</button>)}
-  </div>
-}
-
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false), [moreOpen, setMoreOpen] = useState(false)
-  const menuButton = useRef<HTMLButtonElement>(null), moreButton = useRef<HTMLButtonElement>(null), more = useRef<HTMLDivElement>(null)
+function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreButton = useRef<HTMLButtonElement>(null), more = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
-  const { t } = useLocale()
+  const { locale, setLocale, t } = useLocale()
   useEffect(() => {
     if (!moreOpen) return
     const close = (event: PointerEvent) => { if (!more.current?.contains(event.target as Node)) setMoreOpen(false) }
@@ -55,41 +49,68 @@ function Header() {
   }, [moreOpen])
 
   function closeMenu() {
-    setMenuOpen(false)
-    setMoreOpen(false)
-    if (menuOpen) menuButton.current?.focus()
-    if (moreOpen) moreButton.current?.focus()
+    if (moreOpen) {
+      setMoreOpen(false)
+      moreButton.current?.focus()
+    }
   }
 
+  const nextLocale = locale === 'vi' ? 'en' : 'vi'
+
   return (
-    <header className="site-header" onKeyDown={event => {
-      if (event.key === 'Escape') closeMenu()
-    }}>
-      <div className="site-header__inner page-width">
-        <Link to="/" className="wordmark" onClick={closeMenu} aria-label={t('landing.title')}>Sky <span>Guide</span></Link>
-        <div className="header-controls">
-          <SkyControls />
-          <LanguageSwitch />
-          <button ref={menuButton} type="button" className="button button--quiet menu-toggle" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => {
-            setMenuOpen(!menuOpen)
-            if (menuOpen) menuButton.current?.focus()
-          }}>{t(menuOpen ? 'nav.close' : 'nav.menu')}</button>
+    <header className="top" onKeyDown={event => { if (event.key === 'Escape') closeMenu() }}>
+      <Link to="/" className="brand" onClick={() => setMoreOpen(false)} aria-label={t('landing.title')}>
+        <img src="/favicon-mark.svg" alt="" />Sky Guide
+      </Link>
+      <nav aria-label={t('a11y.mainNav')}>
+        <NavLink to="/hub" onClick={() => setMoreOpen(false)}>{t('nav.hub')}</NavLink>
+        <NavLink to="/seasons" onClick={() => setMoreOpen(false)}>{t('nav.seasons')}</NavLink>
+        <NavLink to="/events" onClick={() => setMoreOpen(false)}>{t('nav.events')}</NavLink>
+        <NavLink to="/items" onClick={() => setMoreOpen(false)}>{t('nav.itemLookup')}</NavLink>
+        <NavLink to="/wardrobe" onClick={() => setMoreOpen(false)}>{t('nav.wardrobe')}</NavLink>
+        <div ref={more} className={`top__more${moreOpen ? ' top__more--open' : ''}`} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMoreOpen(false) }}>
+          <button ref={moreButton} type="button" className={`top__more-toggle${moreLinks.some(([to]) => pathname === to || pathname.startsWith(`${to}/`)) ? ' is-current' : ''}`} aria-expanded={moreOpen} aria-controls="more-nav" onClick={() => setMoreOpen(!moreOpen)}>{t('nav.more')}</button>
+          <div id="more-nav" className="top__more-menu">{moreLinks.map(([to, key]) => <NavLink key={to} to={to} onClick={() => setMoreOpen(false)}>{t(key)}</NavLink>)}</div>
         </div>
-        <nav id="main-nav" className={`main-nav${menuOpen ? ' main-nav--open' : ''}`} aria-label={t('a11y.mainNav')}>
-          <LanguageSwitch />
-          <NavLink to="/" end onClick={closeMenu}>{t('nav.home')}</NavLink>
-          <NavLink to="/hub" onClick={closeMenu}>{t('nav.hub')}</NavLink>
-          <NavLink to="/seasons" onClick={closeMenu}>{t('nav.seasons')}</NavLink>
-          <NavLink to="/events" onClick={closeMenu}>{t('nav.events')}</NavLink>
-          <NavLink to="/items" onClick={closeMenu}>{t('nav.itemLookup')}</NavLink>
-          <NavLink to="/wardrobe" onClick={closeMenu}>{t('nav.wardrobe')}</NavLink>
-          <div ref={more} className={`nav-more${moreOpen ? ' nav-more--open' : ''}`} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMoreOpen(false) }}>
-            <button ref={moreButton} type="button" className={`nav-more__toggle${moreLinks.some(([to]) => to === pathname) ? ' is-current' : ''}`} aria-expanded={moreOpen} aria-controls="more-nav" onClick={() => setMoreOpen(!moreOpen)}>{t('nav.more')} <span aria-hidden="true">⌄</span></button>
-            <div id="more-nav" className="nav-more__links">{moreLinks.map(([to, key]) => <NavLink key={to} to={to} onClick={closeMenu}>{t(key)}</NavLink>)}</div>
-          </div>
-        </nav>
+      </nav>
+      <div className="top__side">
+        <button type="button" className="find" aria-label={t('nav.searchPlaceholder')} onClick={onOpenSearch}>
+          <SearchIcon />
+          <span>{t('nav.searchPlaceholder')}</span>
+        </button>
+        <SkyControls iconOnly />
+        <button type="button" className="round" lang={locale} aria-label={`${t('sky.language')}: ${t(`lang.${locale}`)}`} onClick={() => setLocale(nextLocale)}>
+          {locale.toUpperCase()}
+        </button>
       </div>
     </header>
+  )
+}
+
+function BottomTabs() {
+  const { t } = useLocale()
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) setKeyboardOpen(true)
+    }
+    const onFocusOut = () => setKeyboardOpen(false)
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
+  }, [])
+  return (
+    <nav className={`tabs${keyboardOpen ? ' tabs--hidden' : ''}`} aria-label={t('a11y.mainNav')}>
+      <NavLink to="/hub"><ExploreIcon />{t('nav.hub')}</NavLink>
+      <NavLink to="/seasons"><SeasonsIcon />{t('nav.seasons')}</NavLink>
+      <NavLink to="/items"><ItemsIcon />{t('nav.itemLookup')}</NavLink>
+      <NavLink to="/wardrobe"><WardrobeIcon />{t('nav.wardrobe')}</NavLink>
+      <NavLink to="/events"><CalendarIcon />{t('nav.eventsShort')}</NavLink>
+    </nav>
   )
 }
 
@@ -132,7 +153,7 @@ function NotFound() {
         <h1 id="page-title" tabIndex={-1}>{t('notFound.title')}</h1>
         <p>{t('notFound.text')}</p>
       </div>
-      <Link className="button" to="/">{t('nav.home')}</Link>
+      <Link className="button" to="/hub">{t('nav.hub')}</Link>
     </div>
   )
 }
@@ -140,9 +161,13 @@ function NotFound() {
 function Footer() {
   const { t } = useLocale()
   return (
-    <footer className="site-footer page-width">
-      <div><p className="footer-brand">Sky Guide</p><p>{t('footer.description')}</p></div>
-      <nav aria-label={t('footer.nav')}>
+    <footer className="site-footer">
+      <div>
+        <p className="footer-brand">Sky Guide</p>
+        <p>{t('footer.description')}</p>
+      </div>
+      <nav className="site-footer__links" aria-label={t('footer.nav')}>
+        {moreLinks.map(([to, key]) => <Link key={to} to={to}>{t(key)}</Link>)}
         <Link to="/about#about-data">{t('about.data')}</Link>
         <Link to="/about#about-rights">{t('about.rights')}</Link>
         <Link to="/about#about-device">{t('about.device')}</Link>
@@ -156,12 +181,17 @@ const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.star
 
 function AppContent() {
   const { pathname, hash } = useLocation()
+  const navigate = useNavigate()
   const navigationType = useNavigationType()
   // An empty hash here makes a first load with one count as a move to it.
   const previousLocation = useRef({ pathname, hash: '' })
   const { t, locale } = useLocale()
   const { visual } = useTheme()
   const isLanding = pathname === '/', isStage = isSeasons(pathname)
+
+  function openSearch() {
+    navigate('/items')
+  }
 
   useEffect(() => {
     // An item page sets its own title once the item is known.
@@ -178,10 +208,10 @@ function AppContent() {
   }, [pathname, hash, navigationType, t])
 
   return (
-    <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
+    <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage app-shell--scene' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
       <MemoizedSkyAtmosphere landing={isLanding} />
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
-      {isLanding ? null : <Header />}
+      {isLanding ? null : <Header onOpenSearch={openSearch} />}
       <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : 'page-width'} tabIndex={-1}>
         <RouteLoadBoundary key={isStage ? '/seasons' : pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
@@ -205,6 +235,7 @@ function AppContent() {
         </Routes></RouteLoadBoundary>
       </main>
       {isLanding ? null : <Footer />}
+      {isLanding ? null : <BottomTabs />}
     </div>
   )
 }
