@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import release from '../../data/public/sky-spirit-trees-v1-bd29139e92f9/trees.json' with { type: 'json' }
-import { archive } from '../../src/data/archive/archive.ts'
+import { pinnedArchive as archive } from '../../src/data/archive/archive.ts'
 import { above, layoutTree, pathTo, paymentOf, toBuy, totalOf, validateSpiritTrees } from '../../src/data/spiritTrees/model.ts'
 import { ownerByItem, priceCorrections, treeSpiritById, treeSpirits, treesManifest } from '../../src/data/spiritTrees/trees.ts'
 import { createSpiritMarkStorage, spiritMarksKey, toggleOwned, toggleWanted } from '../../src/features/spirits/marks.ts'

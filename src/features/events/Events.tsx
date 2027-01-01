@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { archiveManifest } from '../../data/archive/archive'
+import { archiveManifest, liveSource } from '../../data/archive/archive'
 import { officialEditions } from '../../data/events/officialEditions'
 import { readDay } from '../../data/schedule/month'
 import { recurringRules, resolveRule } from '../../data/schedule/rules'
@@ -69,7 +69,7 @@ export function Events() {
 
     <SectionCard id="event-source" title={text(locale, 'Nguồn và độ mới', 'Sources and freshness')}>
       <p>{text(locale, 'Thông báo chính thức mới nhất đã đối chiếu:', 'Latest official post reviewed:')} <a href={latest.source.sourceUrl!} target="_blank" rel="noopener noreferrer">{latest.title}</a> ({latest.publishedOn}).</p>
-      <p>{text(locale, 'Các mốc còn lại lấy từ ThatSkyApplication và đối chiếu với SkyGame-Data, chụp ngày', 'Other dates come from ThatSkyApplication and are checked against SkyGame-Data, captured on')} {archiveManifest.generatedAt.slice(0, 10)}. <a href="/licenses/sky-archive-sources.txt">{text(locale, 'Giấy phép', 'Licences')}</a></p>
+      <p>{text(locale, 'Các mốc còn lại lấy từ ThatSkyApplication và đối chiếu với SkyGame-Data, chụp ngày', 'Other dates come from ThatSkyApplication and are checked against SkyGame-Data, captured on')} {archiveManifest.generatedAt.slice(0, 10)}. {text(locale, 'Mốc mới hơn lấy từ', 'Newer dates come from')} <a href={liveSource.url} target="_blank" rel="noopener noreferrer">SkyGame-Data {liveSource.version}</a>{text(locale, ', máy kiểm tra mỗi ngày.', ', checked every day.')} <a href="/licenses/sky-archive-sources.txt">{text(locale, 'Giấy phép', 'Licences')}</a></p>
       <p>{text(locale, 'Trang không tự tải tin mới. Đếm ngược dùng đồng hồ trên thiết bị của bạn.', 'This page does not fetch news by itself. Countdowns use your device clock.')}</p>
       <Link className="button button--quiet" to="/archive">{text(locale, 'Mở kho lịch sử', 'Open the archive')}</Link>
     </SectionCard>

@@ -4,11 +4,12 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createServer } from 'vite'
+import { pinnedDates } from '../fixtures/pinnedDates.mjs'
 
 // Rendered markup only: ticking and layout are covered by the model tests and by hand in a browser.
 let server, pages, treeSpirits, archive
 before(async () => {
-  server = await createServer({ logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
+  server = await createServer({ plugins: [pinnedDates], logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
   const load = async (path, name) => (await server.ssrLoadModule(path))[name]
   treeSpirits = await load('/src/data/spiritTrees/trees.ts', 'treeSpirits'); archive = await load('/src/data/archive/archive.ts', 'archive')
   pages = {

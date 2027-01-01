@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { archive, archiveManifest } from '../../data/archive/archive'
+import { archive, archiveManifest, liveSource } from '../../data/archive/archive'
 import { timeline } from '../../data/schedule/timeline'
 import type { TimelineEntry } from '../../data/schedule/timeline'
 import { skyDayOf } from '../../data/schedule/zone'
@@ -45,7 +45,7 @@ export function Archive() {
     </SectionCard>
     <SectionCard id="archive-source" title={text(locale, 'Kho này từ đâu ra', 'Where this comes from')}>
       <p><a href={`https://github.com/${archiveManifest.source.repository}/tree/${archiveManifest.source.revision}/packages/utility`} target="_blank" rel="noopener noreferrer">ThatSkyApplication</a>, {text(locale, 'đối chiếu với', 'checked against')} <a href={`https://github.com/${archiveManifest.crossCheck.repository}`} target="_blank" rel="noopener noreferrer">SkyGame-Data {archiveManifest.crossCheck.version}</a>. {text(locale, 'Cả hai dùng giấy phép MIT.', 'Both are MIT licensed.')} <a href="/licenses/sky-archive-sources.txt">{text(locale, 'Đọc giấy phép', 'Read the licences')}</a></p>
-      <p>{text(locale, `Khi hai nguồn khác nhau, kho giữ nguyên cả hai và ghi rõ. ${archiveManifest.crossCheck.onlyInCrossCheck.length} đợt ghé chỉ có ở SkyGame-Data nên chưa được đưa vào bảng.`, `Where the sources differ, both values are kept and shown. ${archiveManifest.crossCheck.onlyInCrossCheck.length} visits appear only in SkyGame-Data, so they are not in the table.`)}</p>
+      <p>{text(locale, `Khi hai nguồn khác nhau, kho giữ nguyên cả hai và ghi rõ. ${archiveManifest.crossCheck.onlyInCrossCheck.length} đợt ghé chỉ có ở SkyGame-Data nên chưa được đưa vào bảng.`, `Where the sources differ, both values are kept and shown. ${archiveManifest.crossCheck.onlyInCrossCheck.length} visits appear only in SkyGame-Data, so they are not in the table.`)} {text(locale, `Mốc mới hơn ngày ${archiveManifest.generatedAt.slice(0, 10)} lấy từ`, `Dates newer than ${archiveManifest.generatedAt.slice(0, 10)} come from`)} <a href={liveSource.url} target="_blank" rel="noopener noreferrer">SkyGame-Data {liveSource.version}</a>{text(locale, ', chỉ có một nguồn.', ', a single source.')}</p>
     </SectionCard>
   </div>
 }
