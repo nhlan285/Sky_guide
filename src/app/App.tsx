@@ -4,6 +4,7 @@ import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
 import { CalendarIcon, ExploreIcon, ItemsIcon, SearchIcon, SeasonsIcon, WardrobeIcon } from '../shared/ui/Icons'
+import { Sky } from './scenery/Sky'
 import { ConstellationLanding } from '../features/constellation/ConstellationLanding'
 import { SkyAtmosphere } from '../features/constellation/SkyAtmosphere'
 import { SkyControls } from '../features/constellation/SkyControls'
@@ -118,30 +119,35 @@ function BottomTabs() {
 function About() {
   const { t, locale } = useLocale()
   return (
-    <div className="information-page">
-      <div className="page-intro">
-        <h1 id="page-title" tabIndex={-1}>{t('about.title')}</h1>
-        <p>{t('about.description')}</p>
+    <div className="about-page">
+      <section className="scene scene--melts read-head">
+        <Sky />
+        <div className="intro">
+          <Link className="text-link" to="/hub">← {t('nav.hub')}</Link>
+          <h1 id="page-title" className="title" tabIndex={-1}>{t('about.title')}</h1>
+          <p>{t('about.description')}</p>
+        </div>
+      </section>
+      <div className="ground reading reading--wide">
+        <SectionCard id="about-data" title={t('about.data')}>
+          <p>{t('about.data.text')}</p>
+          <Link className="button button--glow" to="/items">{t('nav.itemLookup')}</Link>
+          <SourceCredits />
+        </SectionCard>
+        <div className="card-columns">
+          <SectionCard id="about-rights" title={t('about.rights')}>
+            <p>{t('about.rights.text')}</p>
+            <p>{t('about.rights.pending')}</p>
+          </SectionCard>
+          <SectionCard id="about-device" title={t('about.device')}>
+            <p>{t('about.device.text')}</p>
+            <p>{t('about.device.note')}</p>
+          </SectionCard>
+          <SectionCard id="about-analytics" title={locale === 'vi' ? 'Thống kê truy cập' : 'Visit statistics'}>
+            <p>{locale === 'vi' ? 'Sky Guide dùng Vercel Web Analytics để xem số lượt truy cập các trang công khai. Nội dung outfit, tên outfit đã lưu và dữ liệu trong liên kết chia sẻ không được gửi vào thống kê.' : 'Sky Guide uses Vercel Web Analytics to count visits to public pages. Outfit contents, saved outfit names and share-link data are excluded from analytics.'}</p>
+          </SectionCard>
+        </div>
       </div>
-      <SectionCard id="about-data" title={t('about.data')}>
-        <p>{t('about.data.text')}</p>
-        <Link className="button" to="/items">{t('nav.itemLookup')}</Link>
-        <SourceCredits />
-      </SectionCard>
-      <div className="card-columns">
-        <SectionCard id="about-rights" title={t('about.rights')}>
-          <p>{t('about.rights.text')}</p>
-          <p>{t('about.rights.pending')}</p>
-        </SectionCard>
-        <SectionCard id="about-device" title={t('about.device')}>
-          <p>{t('about.device.text')}</p>
-          <p>{t('about.device.note')}</p>
-        </SectionCard>
-        <SectionCard id="about-analytics" title={locale === 'vi' ? 'Thống kê truy cập' : 'Visit statistics'}>
-          <p>{locale === 'vi' ? 'Sky Guide dùng Vercel Web Analytics để xem số lượt truy cập các trang công khai. Nội dung outfit, tên outfit đã lưu và dữ liệu trong liên kết chia sẻ không được gửi vào thống kê.' : 'Sky Guide uses Vercel Web Analytics to count visits to public pages. Outfit contents, saved outfit names and share-link data are excluded from analytics.'}</p>
-        </SectionCard>
-      </div>
-      <Link className="text-link" to="/hub">{t('nav.hub')}</Link>
     </div>
   )
 }
@@ -149,12 +155,19 @@ function About() {
 function NotFound() {
   const { t } = useLocale()
   return (
-    <div className="information-page">
-      <div className="page-intro">
-        <h1 id="page-title" tabIndex={-1}>{t('notFound.title')}</h1>
-        <p>{t('notFound.text')}</p>
+    <div className="not-found-page">
+      <section className="scene scene--melts read-head">
+        <Sky />
+        <div className="intro">
+          <h1 id="page-title" className="title" tabIndex={-1}>{t('notFound.title')}</h1>
+          <p>{t('notFound.text')}</p>
+        </div>
+      </section>
+      <div className="ground reading reading--wide">
+        <div className="empty">
+          <Link className="button button--glow" to="/hub">{t('nav.hub')}</Link>
+        </div>
       </div>
-      <Link className="button" to="/hub">{t('nav.hub')}</Link>
     </div>
   )
 }
@@ -179,7 +192,22 @@ function Footer() {
 
 /** The season stage fills the window and keeps its own title, place and focus while seasons change. */
 const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
-const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub' || pathname === '/items' || pathname === '/wardrobe' || pathname === '/spirits' || pathname.startsWith('/spirits/')
+const isSceneRoute = (pathname: string) =>
+  isSeasons(pathname) ||
+  pathname === '/hub' ||
+  pathname === '/items' ||
+  pathname === '/wardrobe' ||
+  pathname === '/spirits' ||
+  pathname.startsWith('/spirits/') ||
+  pathname === '/events' ||
+  pathname === '/music' ||
+  pathname === '/news' ||
+  pathname === '/archive' ||
+  pathname === '/leaks' ||
+  pathname === '/media' ||
+  pathname === '/traveling-spirits' ||
+  pathname === '/about' ||
+  (!pathname.startsWith('/items/') && !pathname.startsWith('/wardrobe/') && pathname !== '/')
 
 function AppContent() {
   const { pathname, hash } = useLocation()
