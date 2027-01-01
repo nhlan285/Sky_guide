@@ -48,8 +48,8 @@
 .parts [aria-pressed='true'] { color: var(--accent-ink); background: var(--accent); font-weight: 600; }
 
 .rack__find { display: flex; gap: .6rem; margin: .9rem 0; }
-.rack__find .field { min-height: 46px; padding: 0 1rem; }
-.rack__find .field input { font-size: .9375rem; }
+.rack__find .field { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 1rem; }
+.rack__find .field input { min-width: 0; font-size: .9375rem; }
 .rack__find .button { flex: none; min-height: 46px; padding-inline: 1.05rem; }
 
 .rack__list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; margin-inline: -.25rem; padding: .25rem .25rem 1.2rem; mask-image: linear-gradient(#000 90%, transparent); }
@@ -103,6 +103,7 @@
   .worn { top: calc(52dvh - 4.6rem); bottom: auto; width: calc(100% - 2 * var(--page-side)); }
   .rack { position: relative; inset: auto; width: auto; border-radius: var(--round-tray) var(--round-tray) 0 0; }
   .rack__list { max-height: 28rem; }
+  .rack__do { padding-bottom: 1.35rem; }
   .closet__hint { top: 6.4rem; left: auto; right: var(--page-side); bottom: auto; }
   .closet__beside { top: 9rem; left: auto; right: var(--page-side); }
 }
@@ -117,8 +118,10 @@
   .pair--back .pair__front { display: none; }
   .pair--back .pair__back { display: grid; }
   .figure { height: 36dvh; }
-  .tools { top: 8rem; }
-  .tools__flip { display: grid; }
+  .tools { top: 6.8rem; gap: .45rem; }
+  .tools__flip { position: absolute; z-index: 3; top: 6.8rem; right: var(--page-side); display: grid; }
+  .closet__hint { top: 4.1rem; right: var(--page-side); }
+  .closet__beside { top: 10.2rem; right: var(--page-side); }
   .worn { top: calc(52dvh - 3.6rem); gap: .35rem; overflow-x: auto; scrollbar-width: none; }
   .worn::-webkit-scrollbar { display: none; }
   .slot { width: 2.9rem; height: 2.9rem; }
@@ -129,12 +132,16 @@
   .parts { display: flex; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; gap: .25rem; }
   .parts::-webkit-scrollbar { display: none; }
   .parts button { flex: none; width: 4.3rem; font-size: .75rem; }
-  .rack__find { margin: .6rem 0; }
+  .rack__find { margin: .6rem 0; gap: .45rem; }
+  .rack__find .field { flex: 1 1 0; min-width: 0; padding: 0 .75rem; gap: .4rem; }
+  .rack__find .field input { font-size: .875rem; }
+  .rack__find .button { flex: 0 0 auto; max-width: 45%; padding-inline: .75rem; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rack__list { max-height: none; mask-image: none; overflow: auto hidden; margin-right: -1rem; padding-right: 1rem; }
   .rack .tray-grid { grid-auto-flow: column; grid-template: repeat(2, auto) / none; grid-auto-columns: 6.6rem; gap: .5rem; }
   .rack .stage-card { grid-template-rows: 4.4rem auto auto; }
-  .rack__do { margin: .4rem -1rem 0; padding: .8rem 1rem 1.2rem; gap: .45rem; }
-  .rack__do .button { font-size: .82rem; padding-inline: .45rem; }
+  .rack__do { flex-wrap: wrap; margin: .4rem -1rem 0; padding: .85rem 1rem 1.45rem; gap: .45rem; }
+  .rack__do .button { flex: 1 1 auto; min-height: 44px; font-size: .8rem; padding-inline: .55rem; gap: .35rem; }
+  .rack__do .icon { width: 1.1rem; height: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,7 +26,7 @@
 .arc a:hover .emblem { filter: drop-shadow(0 0 .9rem rgba(255,226,178,.9)); }
 .emblem--letter { display: grid; place-items: center; border: 1.5px solid rgba(255,224,176,.7); border-radius: 50%; color: #ffe9c8; background: rgba(40,28,54,.62); font-size: 1.4rem; font-weight: 600; }
 .arc .is-current .emblem--letter { width: 5.6rem; height: 5.6rem; font-size: 2.5rem; }
-.arc__step { position: absolute; top: calc(var(--arc-top) + var(--arc-drop) * .88); width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; color: var(--on-sky); background: rgba(14,11,30,.46); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.arc__step { position: absolute; top: calc(var(--arc-top) + var(--arc-drop) + .6rem); width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; color: var(--on-sky); background: rgba(14,11,30,.48); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.26); font-size: 1.6rem; line-height: 1; cursor: pointer; transition: background-color .18s var(--ease-light), transform .2s var(--ease-light); }
 .arc__step--back { left: 1rem; }
 .arc__step--on { right: 1rem; }
 .arc__step:hover { background: rgba(14,11,30,.72); }
@@ -55,8 +55,8 @@
 
 /* The chosen spirit is lit, not framed: a beam from above, a pool of light at the feet. */
 .cast [data-chosen] :is(.cast__figure, .cast__shape) { height: var(--figure); filter: brightness(1.06) drop-shadow(0 0 1rem rgba(255,226,178,.85)); }
-.cast [data-chosen] button::before { content: ''; position: absolute; z-index: -1; bottom: 2.3rem; left: 50%; width: 122%; height: 31rem; transform: translateX(-50%); background: linear-gradient(rgba(255,232,196,0), rgba(255,232,196,.12) 35%, rgba(255,228,184,.55) 88%, rgba(255,228,184,0)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); pointer-events: none; }
-.cast [data-chosen] button::after { width: 15rem; height: 2.6rem; bottom: 1.3rem; background: radial-gradient(closest-side, rgba(255,233,190,.85), transparent); filter: none; }
+.cast [data-chosen] button::before { content: ''; position: absolute; z-index: -1; bottom: 1.9rem; left: 50%; width: 128%; height: calc(var(--figure) + .4rem); transform: translateX(-50%); background: linear-gradient(to bottom, transparent 0%, rgba(255,236,204,.04) 24%, rgba(255,234,198,.18) 54%, rgba(255,228,184,.48) 86%, transparent 100%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); filter: blur(5px); pointer-events: none; }
+.cast [data-chosen] button::after { width: 16rem; height: 2.8rem; bottom: 1.25rem; background: radial-gradient(closest-side, rgba(255,236,196,.88), rgba(255,226,178,.32) 55%, transparent); filter: blur(4px); }
 .cast [data-chosen] .cast__name { max-width: none; color: #fff6e6; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
 
 .tray { position: relative; z-index: 2; min-height: 17.8rem; margin-top: -1.9rem; padding: 1.35rem var(--page-side) 3rem; border-radius: var(--round-tray) var(--round-tray) 0 0; color: var(--text); background: linear-gradient(color-mix(in srgb, var(--sky-ground) 30%, var(--page)), var(--page) 15rem); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--sky-glow) 45%, transparent), 0 -1.5rem 3rem -1rem rgba(14,9,26,.55); }

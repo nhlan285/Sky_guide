@@ -18,9 +18,9 @@
 .brand img { width: 1.9rem; height: 1.9rem; display: block; }
 .top nav { display: flex; align-items: center; gap: .35rem; }
 .top nav > a,
-.top__more-toggle { position: relative; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .85rem; border: 0; background: none; color: var(--on-sky); font-size: .9375rem; font-weight: 500; text-decoration: none; text-shadow: 0 1px 8px rgba(10,8,26,.45); cursor: pointer; white-space: nowrap; }
+.top__more-toggle { position: relative; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .85rem; border: 0; background: none; color: var(--on-sky); font-size: .9375rem; font-weight: 500; text-decoration: none; text-shadow: 0 1px 8px rgba(10,8,26,.45); cursor: pointer; white-space: nowrap; transition: color .18s var(--ease-light), text-shadow .18s var(--ease-light); }
 .top nav > a:hover,
-.top__more-toggle:hover { color: #fff; text-decoration: none; }
+.top__more-toggle:hover { color: #fff; text-decoration: none; text-shadow: 0 1px 8px rgba(10,8,26,.5), 0 0 14px rgba(255,232,196,.72); }
 .top nav > a[aria-current='page']::after,
 .top__more-toggle.is-current::after { content: ''; position: absolute; left: 50%; bottom: .2rem; width: 1.6rem; height: .9rem; transform: translateX(-50%); background: radial-gradient(closest-side at 50% 100%, var(--candle), transparent); border-bottom: 2px solid var(--candle); border-radius: 1px; }
 .top__more { position: relative; }
@@ -32,10 +32,13 @@
 .top__more-menu a[aria-current='page'] { color: var(--accent); font-weight: 600; }
 
 .top__side { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
-.find { display: flex; align-items: center; gap: .6rem; min-height: 44px; width: 17rem; padding: 0 1.1rem; border: 0; border-radius: var(--round-pill); color: var(--on-sky); background: rgba(14,11,30,.62); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); font-size: .9rem; text-align: left; cursor: pointer; }
+.find { display: flex; align-items: center; gap: .6rem; min-height: 44px; width: 17rem; padding: 0 1.1rem; border: 0; border-radius: var(--round-pill); color: var(--on-sky); background: rgba(14,11,30,.62); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); font-size: .9rem; text-align: left; cursor: pointer; }
 .find span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.round { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--on-sky); background: rgba(14,11,30,.42); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); font-size: .85rem; font-weight: 600; cursor: pointer; }
-.round--plain { color: var(--text); background: var(--surface-soft); box-shadow: none; }
+.round { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--on-sky); background: rgba(14,11,30,.42); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); font-size: .85rem; font-weight: 600; cursor: pointer; }
+.round--plain { color: var(--text); background: var(--surface-soft); backdrop-filter: none; box-shadow: none; }
+.sky-ui--light .find,
+.sky-ui--light .round:not(.round--plain),
+.sky-ui--light .button--sky { background: rgba(17,50,82,.52); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), 0 4px 14px -4px rgba(10,34,58,.35); }
 
 /* Switches and filter chips. */
 .switch { display: inline-flex; padding: .25rem; border-radius: var(--round-pill); background: var(--surface-soft); }
@@ -118,9 +121,12 @@
 
 /* States and tactile feedback. */
 .button, .round, .find, .card, .stage-card, .chips button, .switch button { transition: filter .18s var(--ease-light), box-shadow .18s var(--ease-light), background-color .18s var(--ease-light), transform .28s var(--ease-light); }
+.button--glow { box-shadow: inset 0 1.5px 0 rgba(255,255,255,.62), 0 .45rem 2.1rem -.3rem color-mix(in srgb, var(--candle) 68%, transparent); }
 @media (hover: hover) {
   .button:hover, .round:hover, .find:hover { filter: brightness(1.08); }
-  .card:hover, .stage-card:hover { transform: translateY(-3px); }
+  .button--glow:not(:disabled):hover { transform: translateY(-1px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.74), 0 .65rem 2.4rem -.2rem color-mix(in srgb, var(--candle) 80%, transparent); }
+  .card:hover, .stage-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,246,230,.28), inset 0 0 0 1px color-mix(in srgb, var(--candle) 45%, transparent), 0 .7rem 1.8rem -.7rem rgba(8,5,22,.45); }
+  .card[aria-pressed='true']:hover, .stage-card--chosen:hover { box-shadow: 0 0 0 2px var(--candle), 0 .65rem 2.2rem -.35rem color-mix(in srgb, var(--candle) 72%, transparent); }
   .card:hover .fitted, .stage-card:hover .fitted { filter: brightness(1.08) drop-shadow(0 0 .7rem color-mix(in srgb, var(--candle) 45%, transparent)); }
 }
 .button:active, .round:active, .card:active, .stage-card:active { transform: scale(.97); transition-duration: .08s; }
@@ -129,7 +135,7 @@
 .empty { display: grid; justify-items: start; gap: .7rem; padding: 1.8rem; }
 .empty p { max-width: 34rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
-  .button, .round, .find, .card, .stage-card, .chips button, .switch button { transition: none; }
-  .card:hover, .stage-card:hover, .card:active, .stage-card:active, .button:active, .round:active { transform: none; }
+  .button, .round, .find, .card, .stage-card, .chips button, .switch button, .top nav > a, .top__more-toggle { transition: none; }
+  .button--glow:hover, .card:hover, .stage-card:hover, .card:active, .stage-card:active, .button:active, .round:active { transform: none; }
   .card--waiting .fitted, .card--waiting span { animation: none; }
 }

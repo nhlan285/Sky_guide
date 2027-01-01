@@ -8,7 +8,6 @@
 .sky-ui--light {
   --scene-night: #2b456b; --scene-dusk: #b98495; --scene-day: #6fb0d2; --scene-far: #a9cbd6; --scene-near: #fafcfc;
   --shard-red: #b83a2d; --shard-black: #4c6474; --wax: #955b08;
-  --bar-ink: #ffffff; --bar-season: #225c92; --bar-event: #a03350; --bar-spirit: #7a35c9; --bar-bonus: #8c701d;
 }
 .sky-ui--sunset { --scene-near: #261f30; --scene-far: #4a3a4f; }
 
@@ -20,17 +19,18 @@
 .countdown { font-variant-numeric: tabular-nums; }
 
 /* Calendar 24h sky header + zone select */
-.day--short { height: 32rem; }
-.day--short .day__orbit { transform: translateY(3.2rem); }
-.day--short .now i { margin-top: 3.2rem; }
+.day--short { height: 33rem; }
+.day--short .day__head { z-index: 3; }
+.day--short .day__orbit { transform: translateY(2.2rem); }
+.day--short .now i { margin-top: 5.2rem; }
 .events-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .3rem; }
 .events-sub > p { margin: 0; }
 .events-zone { margin: 0; }
 .events-zone .zone-select { display: inline-flex; flex-direction: row; align-items: center; gap: .5rem; }
 .events-zone label { color: var(--on-sky-soft); font-size: .8rem; white-space: nowrap; }
-.events-zone select { min-height: 32px; padding: .15rem .75rem; border: 0; border-radius: var(--round-pill); color: var(--on-sky); background: rgba(14,11,30,.52); box-shadow: inset 0 0 0 1px rgba(255,235,215,.26); font-size: .82rem; }
+.events-zone select { min-height: 32px; padding: .15rem 2.1rem .15rem .85rem; border: 0; border-radius: var(--round-pill); color: var(--on-sky); background-color: rgba(14,11,30,.52); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23fbf6f3' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; background-size: .72rem auto; backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.26); font-size: .82rem; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .events-zone select option { color: #141226; background: #fff; }
-.sky-ui--light .events-zone select { background: rgba(16,46,70,.78); color: #f6fbff; }
+.sky-ui--light .events-zone select { background-color: rgba(17,50,82,.56); color: #f6fbff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), 0 4px 14px -4px rgba(10,34,58,.32); }
 
 .ground--events { display: grid; gap: 1.8rem; padding-top: 1.4rem; padding-bottom: 3rem; }
 .plan { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.5rem; align-items: start; }
@@ -57,6 +57,7 @@
 .month-day__shard .shard-gem { width: .85rem; height: 1.05rem; }
 
 .month-bar { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; height: 1.45rem; margin: .1rem .18rem; padding-inline: .65rem; border-radius: var(--round-pill); color: var(--bar-ink); background: var(--bar); font-size: .78rem; font-weight: 600; line-height: 1; pointer-events: none; }
+.sky-ui--light .month-bar { box-shadow: inset 0 0 0 1px rgba(11, 24, 40, .08); }
 .month-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
 .month-bar:not(.month-bar--opens) { margin-left: 0; border-start-start-radius: .2rem; border-end-start-radius: .2rem; }
 .month-bar:not(.month-bar--closes) { margin-right: 0; border-start-end-radius: .2rem; border-end-end-radius: .2rem; }
@@ -205,7 +206,9 @@
 
 @media (max-width: 699px) {
   .read-head .cloud--tower { --wide: 70vw; }
-  .day--short { height: 30rem; }
+  .day--short { height: 31rem; }
+  .day--short .day__orbit { transform: translateY(2.6rem); }
+  .day--short .now i { margin-top: 5.6rem; }
   .month { margin-inline: -.4rem; padding: 1.1rem .6rem; --bar-row: .65rem; }
   .month__head h2 { font-size: 1.2rem; white-space: nowrap; }
   .month__nav .button { padding-inline: .85rem; }

@@ -9,22 +9,26 @@
 
 .celestial-cluster { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; width: var(--cluster-width); height: var(--cluster-height); min-width: 44px; min-height: 44px; color: var(--on-sky); text-decoration: none; border-radius: .85rem; }
 .celestial-cluster__art { display: block; position: relative; min-height: 0; flex: 1 1 0; width: 100%; max-height: 100px; pointer-events: none; }
-.celestial-cluster__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.celestial-cluster__lines { stroke: #ffe9cf; stroke-width: .75; stroke-linecap: round; opacity: .62; transition: opacity .22s var(--ease-light); }
+.celestial-cluster__art svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgba(255,232,196,.48)); transition: filter .26s var(--ease-light), transform .26s var(--ease-light); }
+.celestial-cluster__lines { stroke: #ffe9cf; stroke-width: .9; stroke-linecap: round; opacity: .72; transition: opacity .22s var(--ease-light); }
 .celestial-cluster__core { fill: #fff7ec; opacity: .95; transition: opacity .22s var(--ease-light); }
-.celestial-cluster__halo { fill: #ffe3b8; opacity: .22; transition: opacity .22s var(--ease-light); }
+.celestial-cluster__halo { fill: #ffe3b8; opacity: .24; transition: opacity .22s var(--ease-light); }
 .celestial-cluster__rays { stroke: #fff7ec; stroke-width: .65; opacity: .78; }
 .celestial-cluster__dust { fill: #ffe9cf; opacity: .28; transition: opacity .22s var(--ease-light); }
 .celestial-cluster__label { flex: 0 0 auto; max-width: 100%; padding: .1rem .3rem; text-align: center; font-size: .9375rem; line-height: 1.3; font-weight: 500; color: var(--on-sky); text-shadow: 0 1px 10px rgba(12,8,28,.92); transition: color .2s, text-shadow .2s; }
-.sky-ui--light .celestial-cluster__label { text-shadow: 0 0 3px rgba(12,48,82,.95), 0 0 14px rgba(12,48,82,.92); }
-.sky-ui--light .celestial-cluster__lines { stroke: #ffffff; opacity: .78; filter: drop-shadow(0 0 3px rgba(12,48,82,.7)); }
-.sky-ui--light .celestial-cluster__core { fill: #ffffff; filter: drop-shadow(0 0 4px rgba(12,48,82,.75)); }
+.sky-ui--light .celestial-cluster__label { text-shadow: 0 1px 4px rgba(10,36,64,.96), 0 0 14px rgba(14,52,90,.92), 0 0 26px rgba(18,66,112,.68); }
+.sky-ui--light .celestial-cluster__lines { stroke: #ffffff; stroke-width: .95; opacity: .9; filter: drop-shadow(0 0 4px rgba(10,38,70,.85)); }
+.sky-ui--light .celestial-cluster__core { fill: #ffffff; filter: drop-shadow(0 0 5px rgba(10,38,70,.85)); }
+.sky-ui--light .celestial-cluster__halo { fill: #ffffff; opacity: .35; }
 .sky-ui--light .celestial-cluster__rays { stroke: #ffffff; }
+.celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__art svg { filter: drop-shadow(0 0 15px rgba(255,222,166,.92)); }
+@media (hover: hover) { .celestial-cluster:hover .celestial-cluster__art svg { transform: translateY(-2px); } }
 .celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__lines,
 .celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__core,
 .celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__dust { opacity: 1; }
-.celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__halo { opacity: .45; }
+.celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__halo { opacity: .48; }
 .celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__label { color: var(--candle); text-decoration: none; }
+.sky-ui--light .celestial-cluster:is(:hover, :focus-visible, :active, .is-selected) .celestial-cluster__label { color: #fff6dc; text-shadow: 0 1px 4px rgba(10,36,64,.98), 0 0 18px rgba(14,52,90,.95); }
 .celestial-cluster:focus-visible { z-index: 2; }
 .celestial-cluster__streak { position: absolute; left: 50%; top: 42%; width: 36px; height: 2px; background: linear-gradient(90deg, transparent, var(--candle)); transform: rotate(-32deg); transform-origin: right center; opacity: 0; }
 .celestial-cluster.is-selected .celestial-cluster__art { animation: cluster-bloom 320ms ease-out both; }
@@ -62,7 +66,8 @@
 
 /* Sky settings dialog (shared across landing & header). */
 .sky-controls { position: relative; font-size: .875rem; z-index: 6; }
-.sky-controls__trigger { cursor: pointer; display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--control-border); border-radius: var(--round-pill); background: rgba(14,11,30,.48); color: var(--on-sky); font: inherit; white-space: nowrap; }
+.sky-controls__trigger { cursor: pointer; display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--control-border); border-radius: var(--round-pill); background: rgba(14,11,30,.48); backdrop-filter: blur(8px); color: var(--on-sky); font: inherit; white-space: nowrap; }
+.sky-ui--light .sky-controls__trigger { background: rgba(17,50,82,.52); backdrop-filter: blur(10px); border-color: rgba(255,255,255,.34); box-shadow: 0 4px 14px -4px rgba(10,34,58,.35); }
 .sky-settings { position: fixed; inset: 0; margin: auto; width: min(25rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100svh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem; color: var(--text); background: var(--surface); border: 0; border-radius: var(--round-panel); box-shadow: 0 2rem 6rem rgba(6,4,16,.7), inset 0 1px 0 rgba(255,240,225,.12); }
 .sky-settings::backdrop { background: rgba(10,7,22,.66); backdrop-filter: blur(6px); }
 .sky-settings__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; }
@@ -95,6 +100,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .constellation-scene::before, .celestial-cluster * { transition: none; }
+  .celestial-cluster:hover .celestial-cluster__art svg { transform: none; }
   .celestial-cluster.is-selected .celestial-cluster__art, .celestial-cluster.is-selected .celestial-cluster__streak,
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

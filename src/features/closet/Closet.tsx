@@ -138,17 +138,18 @@ function ClosetPage() {
           <button type="button" className="round" onClick={() => wear([])} disabled={!look.length} title={say(locale, 'Cởi hết', 'Take all off')} aria-label={say(locale, 'Cởi hết', 'Take all off')}>
             <CloseIcon />
           </button>
-          <button
-            type="button"
-            className="round tools__flip"
-            onClick={() => setSide(prev => prev === 'front' ? 'back' : 'front')}
-            title={side === 'front' ? say(locale, 'Xem mặt sau', 'Show back') : say(locale, 'Xem mặt trước', 'Show front')}
-            aria-label={side === 'front' ? say(locale, 'Xem mặt sau', 'Show back') : say(locale, 'Xem mặt trước', 'Show front')}
-            aria-pressed={side === 'back'}
-          >
-            <FlipIcon />
-          </button>
         </div>
+
+        <button
+          type="button"
+          className="round tools__flip"
+          onClick={() => setSide(prev => prev === 'front' ? 'back' : 'front')}
+          title={side === 'front' ? say(locale, 'Xem mặt sau', 'Show back') : say(locale, 'Xem mặt trước', 'Show front')}
+          aria-label={side === 'front' ? say(locale, 'Xem mặt sau', 'Show back') : say(locale, 'Xem mặt trước', 'Show front')}
+          aria-pressed={side === 'back'}
+        >
+          <FlipIcon />
+        </button>
 
         <div className={`pair${side === 'back' ? ' pair--back' : ''}`}>
           <figure className="pair__front">

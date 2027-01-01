@@ -42,7 +42,7 @@ const StaticStars = memo(function StaticStars() {
         <circle key={index} cx={dot.x.toFixed(1)} cy={dot.y.toFixed(1)} r={dot.r.toFixed(2)} opacity={dot.o.toFixed(2)} />
       ))}
       {fourPointStars.map((star, index) => (
-        <path key={`s-${index}`} d={diamondPath(star.x, star.y, star.s)} opacity=".8" />
+        <path key={`s-${index}`} className="sky__sparkle" d={diamondPath(star.x, star.y, star.s)} />
       ))}
     </svg>
   )
@@ -53,7 +53,7 @@ const DiamondSparkles = memo(function DiamondSparkles({ opacity }: { opacity: nu
   return (
     <svg className="sky__stars" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin slice" fill="#fff" style={{ opacity }} focusable="false">
       {fourPointStars.map((star, index) => (
-        <path key={index} d={diamondPath(star.x, star.y, star.s)} opacity=".85" />
+        <path key={index} className="sky__sparkle" d={diamondPath(star.x, star.y, star.s)} />
       ))}
     </svg>
   )

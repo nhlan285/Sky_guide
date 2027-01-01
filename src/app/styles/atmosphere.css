@@ -49,6 +49,19 @@
   -webkit-mask-image: linear-gradient(#000 40%, transparent);
   mask-image: linear-gradient(#000 40%, transparent);
 }
+.sky__sparkle {
+  opacity: .82;
+  animation: sparkle-breathe var(--sparkle-dur, 6.2s) ease-in-out var(--sparkle-delay, 0s) infinite;
+}
+.sky__sparkle:nth-of-type(2) { --sparkle-dur: 7.4s; --sparkle-delay: -1.8s; }
+.sky__sparkle:nth-of-type(3) { --sparkle-dur: 5.4s; --sparkle-delay: -3.1s; }
+.sky__sparkle:nth-of-type(4) { --sparkle-dur: 6.8s; --sparkle-delay: -.9s; }
+.sky__sparkle:nth-of-type(5) { --sparkle-dur: 7.9s; --sparkle-delay: -4.2s; }
+.sky__sparkle:nth-of-type(6) { --sparkle-dur: 5.8s; --sparkle-delay: -2.4s; }
+@keyframes sparkle-breathe {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
 .sky .ambient-canvas {
   inset: 0 0 auto;
   width: 100%;
@@ -110,7 +123,7 @@
   height: 70rem;
   border-radius: 50%;
   background: radial-gradient(ellipse 34% 11rem at 50% 0, color-mix(in srgb, var(--sky-glow) 42%, transparent), transparent), linear-gradient(var(--sky-ground), color-mix(in srgb, var(--sky-ground) 46%, var(--page)) 8rem, var(--page) 16rem);
-  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--sky-glow) 75%, transparent), 0 -1.5rem 4rem -1rem color-mix(in srgb, var(--sky-glow) 55%, transparent);
+  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--sky-glow) 82%, #fff), inset 0 10px 26px -10px color-mix(in srgb, var(--sky-glow) 42%, transparent), 0 -1.8rem 4.5rem -1rem color-mix(in srgb, var(--sky-glow) 60%, transparent);
 }
 /* Where a page goes on below, its sky sinks into the colour of the ground. */
 .scene--melts .sky::after { content: ''; position: absolute; inset: auto 0 0; height: 5.5rem; background: linear-gradient(transparent, var(--page)); }
@@ -136,7 +149,8 @@
 .app-shell--hub .sky-atmosphere .cloud--tower { --wide: 26vw; }
 .app-shell--scene .sky-atmosphere { display: none; }
 
-.sky-paused .cloud--strip > * { animation-play-state: paused; }
+.sky-paused .cloud--strip > *,
+.sky-paused .sky__sparkle { animation-play-state: paused; }
 @media (max-width: 699px) {
   .app-shell--landing .sky-atmosphere .cloud--tower { --wide: 120vw; }
   .app-shell--landing .sky-atmosphere .cloud--left { left: -46vw; }
@@ -144,7 +158,7 @@
   .app-shell--landing .sky-atmosphere .cloud--sea { --high: 15rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .cloud--strip > * { animation: none; }
+  .cloud, .cloud--strip > *, .sky__sparkle { animation: none; }
   .scene { transition: none; }
 }
-@media (update: slow) { .cloud--strip > * { animation: none; } }
+@media (update: slow) { .cloud--strip > *, .sky__sparkle { animation: none; } }
