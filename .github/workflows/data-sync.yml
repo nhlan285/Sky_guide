@@ -1,0 +1,152 @@
+name: Data sync
+
+# What it does, what stops it and how to run it by hand: docs/plan/DATA_SYNC.md
+on:
+  schedule:
+    # 17:37 in Vietnam, a few hours after the daily reset that new visits and seasons start with.
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time. A run that has started always finishes.
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+defaults:
+  run:
+    # Named so that it runs with pipefail: a step fails when the command before the pipe fails.
+    shell: bash
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # data/live to main, then main to develop
+      issues: write # say what stopped an update
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false # only the two steps that push get the token
+
+      # The pnpm version comes from packageManager in package.json.
+      - id: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - id: node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # report.mjs keeps a copy of the output without secrets, for the issue below.
+      - id: install
+        timeout-minutes: 10
+        run: pnpm install --frozen-lockfile 2>&1 | node scripts/live/report.mjs keep
+
+      - id: sync
+        timeout-minutes: 40
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          OCI_ENDPOINT: ${{ secrets.OCI_ENDPOINT }}
+          OCI_ACCESS_KEY_ID: ${{ secrets.OCI_ACCESS_KEY_ID }}
+          OCI_SECRET_ACCESS_KEY: ${{ secrets.OCI_SECRET_ACCESS_KEY }}
+          OCI_BUCKET: ${{ secrets.OCI_BUCKET }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+        run: node scripts/live/sync.mjs 2>&1 | node scripts/live/report.mjs keep
+
+      # Nothing changed: every step from here to "develop" is skipped.
+      - id: lint
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 10
+        run: pnpm lint 2>&1 | node scripts/live/report.mjs keep
+      - id: types
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 10
+        run: pnpm typecheck 2>&1 | node scripts/live/report.mjs keep
+      # Left out: itemAssets.test.mjs. Its first lines need the E: drive (preflight refuses any
+      # other place for the picture store). Every other test reads only the repository.
+      - id: tests
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 15
+        run: node --test 'tests/data/!(itemAssets).test.mjs' 2>&1 | node scripts/live/report.mjs keep
+      - id: build
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 10
+        run: pnpm build 2>&1 | node scripts/live/report.mjs keep
+
+      # A push is refused when main has moved since the checkout. The next run tries again.
+      - id: publish
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          {
+            gh auth setup-git
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- data/live
+            git commit --quiet -m "data: update to skygame-data $VERSION"
+            git push origin main
+          } 2>&1 | node scripts/live/report.mjs keep
+
+      # In a folder of its own, so the scripts of main stay in place for the steps below.
+      - id: develop
+        if: steps.sync.outputs.changed == 'true'
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            git fetch --quiet origin develop
+            git worktree add --quiet -B develop "$RUNNER_TEMP/develop" origin/develop
+            cd "$RUNNER_TEMP/develop"
+            if git merge --no-edit main; then
+              git push origin develop
+              echo 'state=merged' >> "$GITHUB_OUTPUT"
+            else
+              git merge --abort
+              echo 'state=conflict' >> "$GITHUB_OUTPUT"
+            fi
+          } 2>&1 | node scripts/live/report.mjs keep
+
+      - name: Say what stopped the update
+        if: failure() || steps.develop.outputs.state == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STEPS: ${{ toJSON(steps) }}
+          DEVELOP: ${{ steps.develop.outputs.state }}
+        run: |
+          text="$RUNNER_TEMP/data-sync-issue.md"
+          # Without a checkout there is no script to write the text.
+          node scripts/live/report.mjs write ||
+            printf 'Cập nhật dừng trước khi tải được mã nguồn. [Mở lần chạy](%s)\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$text"
+          number="$(gh issue list --state open --label data-sync --json number,title --jq 'map(select(.title == "Cập nhật dữ liệu tự động đã dừng")) | .[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$text"
+          else
+            gh label create data-sync --color 1d76db --description 'Cập nhật dữ liệu hằng ngày' --force
+            gh issue create --title 'Cập nhật dữ liệu tự động đã dừng' --label data-sync --body-file "$text"
+          fi
+
+      - name: Close the issue when updates work again
+        if: success() && steps.develop.outputs.state != 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          number="$(gh issue list --state open --label data-sync --json number,title --jq 'map(select(.title == "Cập nhật dữ liệu tự động đã dừng")) | .[0].number // empty')"
+          [ -n "$number" ] || exit 0
+          # After a conflict the issue stays open until develop has the newest data too.
+          git fetch --quiet origin main develop
+          newest="$(git log -1 --format=%H origin/main -- data/live)"
+          git merge-base --is-ancestor "$newest" origin/develop || exit 0
+          gh issue close "$number" --comment "Đã chạy lại bình thường: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

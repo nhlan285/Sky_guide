@@ -14,6 +14,8 @@ Các nội dung đã hỏi theo brief:
 
 **Owner theo dõi: Maintainer / repository owner** (vai trò chủ repo đã chốt ở Q15). Maintainer chịu trách nhiệm follow-up, lưu evidence, review và cập nhật public summary; Legal / Rights giữ vai trò review nguồn/quyền đã ghi trong KB, không tạo owner ticket thứ hai. [Contract Q16, scope, draft follow-up và ledger template](TGC_FOLLOW_UP.md) được chốt ngày 2026-10-02. Không tự gửi tin hoặc theo dõi định kỳ trong task này.
 
+**Quyết định của chủ repo ngày 2027-01-01:** tủ đồ ghép ảnh Wiki của từng món, tức là hiển thị bản đã cắt của ảnh game; ảnh mới từ Wiki tự lên trang mỗi ngày. Đây là lựa chọn chấp nhận rủi ro, không phải giấy phép: quyền của mọi ảnh vẫn là `unknown`. Âm thanh nhạc cụ và tiếng gọi do dự án tự tổng hợp, không lấy từ game. [Thư xin phép thứ hai](TGC_FOLLOW_UP.md) đã soạn, chưa gửi. Gỡ một ảnh: xem [ITEM_ASSETS](ITEM_ASSETS.md#delivery-on-the-website); ảnh cắt của nó nằm ở `data/live/wear.json`, ghi thêm id món vào `skip` rồi chạy lại đồng bộ.
+
 ## Rủi ro giữ nguyên từ brief
 
 | Nguồn | Ghi chú nguyên văn | Hệ quả cho thiết kế đề xuất |

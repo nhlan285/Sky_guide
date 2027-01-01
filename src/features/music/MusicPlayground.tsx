@@ -2,69 +2,107 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Button, SectionCard, StatusBadge } from '../../shared/ui/primitives'
-import { noteForKey, originalNotes } from './notes'
-import { createOriginalInstrument } from './originalInstrument'
-import { musicInstrumentForItem, musicInstruments } from './catalogPilot'
+import { CallBoard } from './CallBoard.tsx'
+import { calls, instrumentById, instruments } from './catalog.ts'
+import type { MusicItem } from './catalog.ts'
+import { musicCopy } from './copy.ts'
+import { InstrumentPicker } from './InstrumentPicker.tsx'
+import { keyIndex, keyLetters } from './notes.ts'
+import { createOriginalInstrument } from './originalInstrument.ts'
+import { PlayKeys } from './PlayKeys.tsx'
+import { callFor, recipeFor } from './recipes.ts'
+import { SoundPicture } from './SoundPicture.tsx'
+
+const noPresses: ReadonlyMap<string, number> = new Map()
 
 export function MusicPlayground() {
-  const vi = useLocale().locale === 'vi'
+  const copy = musicCopy[useLocale().locale]
   const [params, setParams] = useSearchParams()
-  const requestedItem = params.get('instrument')
-  const selectedInstrument = musicInstrumentForItem(requestedItem)
-  const instrument = useRef<ReturnType<typeof createOriginalInstrument> | null>(null)
-  const [active, setActive] = useState<string[]>([]), [volume, setVolume] = useState(45), [muted, setMuted] = useState(false)
-  const [status, setStatus] = useState<'idle' | 'ready' | 'error'>('idle'), [lastNote, setLastNote] = useState('')
-  const mounted = useRef(false)
-  useEffect(() => { instrument.current?.stop() }, [selectedInstrument?.itemId])
+  const requested = params.get('instrument'), found = instrumentById(requested), selected = found ?? instruments[0]
+  const recipe = recipeFor(selected.name), drum = recipe.kind === 'drum'
+  const player = useRef<ReturnType<typeof createOriginalInstrument> | null>(null), changeButton = useRef<HTMLButtonElement>(null), mounted = useRef(false)
+  const [volume, setVolume] = useState(60), [muted, setMuted] = useState(false), [pickerOpen, setPickerOpen] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'ready' | 'error'>('idle')
+  const [presses, setPresses] = useState(noPresses), [sounding, setSounding] = useState<ReadonlySet<string>>(new Set())
+
+  useEffect(() => { player.current?.choose(recipe) }, [recipe])
   useEffect(() => {
     mounted.current = true
-    const pause = () => instrument.current?.suspend()
+    const pause = () => { player.current?.suspend(); setPresses(noPresses) }
     const visibility = () => { if (document.hidden) pause() }
-    window.addEventListener('blur', pause); document.addEventListener('visibilitychange', visibility)
-    return () => { mounted.current = false; window.removeEventListener('blur', pause); document.removeEventListener('visibilitychange', visibility); instrument.current?.dispose(); instrument.current = null }
-  }, [])
-  function getInstrument() {
-    if (!instrument.current) {
-      instrument.current = createOriginalInstrument(() => new AudioContext(), ids => { if (mounted.current) setActive(ids) })
-      instrument.current.setVolume(volume / 100); instrument.current.setMuted(muted)
+    window.addEventListener('blur', pause); window.addEventListener('pagehide', pause); document.addEventListener('visibilitychange', visibility)
+    return () => {
+      mounted.current = false
+      window.removeEventListener('blur', pause); window.removeEventListener('pagehide', pause); document.removeEventListener('visibilitychange', visibility)
+      player.current?.dispose(); player.current = null
     }
-    return instrument.current
+  }, [])
+
+  function getPlayer() {
+    if (!player.current) {
+      player.current = createOriginalInstrument(() => new AudioContext(), ids => {
+        if (!mounted.current) return
+        setSounding(new Set(ids))
+        if (ids.length) setStatus('ready')
+      })
+      player.current.setVolume(volume / 100); player.current.setMuted(muted); player.current.choose(recipe)
+    }
+    return player.current
   }
-  async function activate() {
-    try { await getInstrument().activate(); if (mounted.current) setStatus('ready') } catch { if (mounted.current) setStatus('error') }
+  const failed = () => { if (mounted.current) setStatus('error') }
+  function down(pressId: string, key: number) {
+    setPresses(current => new Map(current).set(pressId, key))
+    getPlayer().press(pressId, recipe, key).catch(failed)
   }
-  async function play(id: string) {
-    try {
-      const played = await getInstrument().play(id)
-      if (mounted.current && played) { setStatus('ready'); setLastNote(originalNotes.find(note => note.id === id)!.label) }
-    } catch { if (mounted.current) setStatus('error') }
+  function up(pressId: string) {
+    player.current?.release(pressId)
+    setPresses(current => { if (!current.has(pressId)) return current; const next = new Map(current); next.delete(pressId); return next })
   }
+  function pick(item: MusicItem) {
+    setPresses(noPresses)
+    setParams({ instrument: String(item.id) }, { replace: true })
+  }
+
   return <div className="information-page music-page">
-    <Link className="text-link" to="/hub">← {vi ? 'Về Khám phá' : 'Back to Explore'}</Link>
-    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{vi ? 'Chơi nhạc' : 'Music playground'}</h1>
-      <StatusBadge>{vi ? 'Âm thanh tự tạo' : 'Original tones'}</StatusBadge>
-      <p>{vi ? 'Một khoảng nhỏ để thử giai điệu. Chạm nốt hoặc dùng bàn phím khi vùng nốt được chọn.' : 'A small space to try a melody. Tap a note or use the keyboard while the note grid has focus.'}</p>
+    <Link className="text-link" to="/hub">{copy.back}</Link>
+    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{copy.title}</h1>
+      <StatusBadge>{copy.badge}</StatusBadge>
+      <p>{copy.intro(instruments.length, calls.length)}</p>
     </div>
-    <SectionCard id="music-instrument" title={vi ? '15 nốt · âm tự tạo' : '15 notes · original tones'}>
-      <fieldset className="music-grid" tabIndex={0} aria-describedby="music-key-help" onKeyDown={event => {
+    <div className="music-table"
+      onKeyDown={event => {
         if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
-        const note = noteForKey(event.key); if (!note) return
-        event.preventDefault(); void play(note.id)
-      }}><legend>{vi ? 'Chọn nốt để chơi' : 'Choose a note to play'}</legend>
-        {originalNotes.map(note => <button type="button" key={note.id} aria-label={`${note.label} · ${note.key.toUpperCase()}`} className={`music-note${active.includes(note.id) ? ' is-playing' : ''}`} onClick={() => void play(note.id)}><span>{note.label}</span><kbd>{note.key.toUpperCase()}</kbd></button>)}
-      </fieldset>
-      <p id="music-key-help" className="section-note">Q W E R T · A S D F G · Z X C V B. {vi ? 'Tab để chọn vùng nốt; Enter hoặc Space cũng chơi nốt đang chọn. Âm dừng khi rời trang hoặc chuyển cửa sổ.' : 'Tab into the grid; Enter or Space also plays the focused note. Audio stops when leaving the page or switching windows.'}</p>
-      <p role="status" aria-live="polite">{status === 'error' ? (vi ? 'Chưa bật được âm thanh. Kiểm tra quyền âm thanh của trình duyệt rồi thử lại.' : 'Audio could not start. Check browser sound settings and retry.') : muted ? (vi ? 'Đang tắt tiếng' : 'Muted') : status === 'ready' ? `${vi ? 'Âm thanh sẵn sàng' : 'Audio ready'}${lastNote ? ` · ${lastNote}` : ''}` : (vi ? 'Âm thanh chỉ bắt đầu sau thao tác của bạn.' : 'Audio starts only after your action.')}</p>
-      <p className="section-note">{vi ? 'Âm tổng hợp tự tạo, không phải mẫu nhạc cụ Sky. Không tự phát, thu âm hay truy cập micro.' : 'Original synthesized tones, not Sky instrument samples. No autoplay, recording or microphone access.'}</p>
-      <div className="input-field music-selector"><label htmlFor="music-selector">{vi ? 'Nhạc cụ' : 'Instrument'}</label><select id="music-selector" value={selectedInstrument?.itemId ?? ''} onChange={event => {
-        instrument.current?.stop(); const next = new URLSearchParams(); if (event.target.value) next.set('instrument', event.target.value); setParams(next)
-      }}><option value="">{vi ? 'Âm tự tạo' : 'Original tones'}</option>{musicInstruments.map(value => <option key={value.itemId} value={value.itemId}>{value.name} · {vi ? 'âm tự tạo' : 'original tones'}</option>)}</select></div>
-      {selectedInstrument ? <p>{selectedInstrument.name} · <Link className="text-link" to={`/items/${selectedInstrument.itemId}`}>{vi ? 'Xem item có nguồn' : 'View sourced item'}</Link>. {vi ? 'Bản thử dùng chung bộ âm tự tạo; chưa mô phỏng âm trong game.' : 'This pilot shares our original tone set; game timbre is not reproduced.'}</p> : requestedItem ? <p role="status">{vi ? 'Item trong liên kết chưa được hỗ trợ. Bạn vẫn có thể chơi bộ âm tự tạo hoặc chọn mẫu đã hỗ trợ.' : 'The linked item is unsupported. You can still play original tones or choose a supported pilot.'}</p> : null}
-      <div className="music-controls"><Button onClick={() => void activate()}>{status === 'error' ? (vi ? 'Thử bật lại âm thanh' : 'Retry audio') : (vi ? 'Bật âm thanh' : 'Enable audio')}</Button>
-        <Button aria-pressed={muted} className="button--quiet" onClick={() => { const next = !muted; setMuted(next); instrument.current?.setMuted(next) }}>{muted ? (vi ? 'Bỏ tắt tiếng' : 'Unmute') : (vi ? 'Tắt tiếng' : 'Mute')}</Button>
-        <Button className="button--quiet" onClick={() => instrument.current?.stop()}>{vi ? 'Dừng các nốt' : 'Stop notes'}</Button>
-        <div className="input-field"><label htmlFor="music-volume">{vi ? 'Âm lượng' : 'Volume'} · {volume}%</label><input id="music-volume" type="range" min="0" max="100" value={volume} onChange={event => { const next = Number(event.target.value); setVolume(next); instrument.current?.setVolume(next / 100) }} /></div>
+        const key = keyIndex(event, drum)
+        if (key < 0) return
+        event.preventDefault(); down(`code-${event.code}`, key)
+      }}
+      onKeyUp={event => up(`code-${event.code}`)}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) for (const pressId of presses.keys()) if (pressId.startsWith('code-')) up(pressId) }}>
+      <div className="music-now">
+        <SoundPicture hashes={[selected.picture, selected.icon]} size="cards" className="music-now__picture" />
+        <div>
+          <h2 lang="en">{selected.name}</h2>
+          <p>{copy.from} <span lang="en">{[selected.spirit, selected.origin].filter(Boolean).join(' · ')}</span></p>
+          {selected.legacy ? <Link className="text-link" to={`/items/${selected.legacy}`}>{copy.viewItem}</Link> : null}
+        </div>
+        <button ref={changeButton} type="button" className="button button--quiet music-change" aria-expanded={pickerOpen} aria-controls="music-picker" onClick={() => setPickerOpen(!pickerOpen)}>{pickerOpen ? copy.close : copy.change}</button>
       </div>
+      <InstrumentPicker id="music-picker" copy={copy} selected={selected} open={pickerOpen} onPick={pick} onDone={() => { if (pickerOpen) { setPickerOpen(false); changeButton.current?.focus() } }} />
+      <div className="music-play">
+        {requested && !found ? <p role="status">{copy.unknownLink}</p> : null}
+        <PlayKeys copy={copy} recipe={recipe} playing={new Set(presses.values())} onDown={down} onUp={up} />
+        <p id="music-key-help">{recipe.kind === 'tone' ? copy.holdHint : copy.tapHint} <span className="music-letters">{copy.keyboardHint(keyLetters(drum).join(' ').toUpperCase())}</span></p>
+        <div className="music-controls">
+          {status === 'ready' ? null : <Button onClick={() => { getPlayer().activate().then(() => { if (mounted.current) setStatus('ready') }, failed) }}>{status === 'error' ? copy.retry : copy.enable}</Button>}
+          <Button className="button--quiet" onClick={() => { setMuted(!muted); player.current?.setMuted(!muted) }}>{muted ? copy.unmute : copy.mute}</Button>
+          <Button className="button--quiet" onClick={() => player.current?.stop()}>{copy.stop}</Button>
+          <div className="input-field"><label htmlFor="music-volume">{copy.volume} {volume}%</label><input id="music-volume" type="range" min="0" max="100" value={volume} onChange={event => { const next = Number(event.target.value); setVolume(next); player.current?.setVolume(next / 100) }} /></div>
+        </div>
+        <p role="status">{status === 'error' ? copy.error : muted ? copy.muted : status === 'ready' ? copy.ready : copy.idle}</p>
+      </div>
+    </div>
+    <SectionCard id="music-calls" title={copy.callsTitle}>
+      <CallBoard copy={copy} sounding={sounding} isRunning={() => player.current?.isRunning() ?? false} onCall={(item, big) => { getPlayer().call(String(item.id), callFor(item.name), big).catch(failed) }} />
     </SectionCard>
   </div>
 }

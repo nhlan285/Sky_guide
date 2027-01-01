@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { isLive } from '../../src/data/archive/live.ts'
 import { calendarPeriods, firstMonth, monthOf, monthWeeks, periodsOn, readDay, shiftMonth, weekBars } from '../../src/data/schedule/month.ts'
 import { timeline } from '../../src/data/schedule/timeline.ts'
 import { addDays, startOfSkyDay, weekday } from '../../src/data/schedule/zone.ts'
@@ -57,7 +58,7 @@ test('a freed row is used again in the same week', () => {
 })
 
 test('December 2026 shows the reviewed periods, with equal bonuses on one bar', () => {
-  const names = day => periodsOn(day).map(({ group, entries }) => [group, entries.length])
+  const reviewed = calendarPeriods.filter(({ id }) => !isLive(id)), names = day => periodsOn(day, reviewed).map(({ group, entries }) => [group, entries.length])
   assert.deepEqual(names('2026-12-24'), [['season', 1], ['event', 1]])
   assert.deepEqual(names('2026-12-05'), [['season', 1], ['event', 1], ['event', 1], ['spirit', 1], ['bonus', 3]])
 })

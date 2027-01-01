@@ -4,13 +4,16 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import ts from 'typescript'
-import { archive, archiveManifest, spiritById } from '../../src/data/archive/archive.ts'
 import { validateArchive } from '../../src/data/archive/model.ts'
 import { officialEditions } from '../../src/data/events/officialEditions.ts'
-import { timeline, timelineAt } from '../../src/data/schedule/timeline.ts'
-import { estimateNextWindow, spiritRecords, travelingSpiritAt, visitPath } from '../../src/data/schedule/travelingSpirits.ts'
 import { skyDayOf } from '../../src/data/schedule/zone.ts'
 import { crossCheckArchive, skyDateLiteral } from '../../scripts/archive/normalize.mjs'
+import { usePinnedDates } from '../fixtures/pinnedDates.mjs'
+
+usePinnedDates()
+const { archive, archiveManifest, spiritById } = await import('../../src/data/archive/archive.ts')
+const { timeline, timelineAt } = await import('../../src/data/schedule/timeline.ts')
+const { estimateNextWindow, spiritRecords, travelingSpiritAt, visitPath } = await import('../../src/data/schedule/travelingSpirits.ts')
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 const release = `data/public/${archiveManifest.dataVersion}`

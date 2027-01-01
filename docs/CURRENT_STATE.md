@@ -1,5 +1,33 @@
 # Current state
 
+## 2027-01-01 — Live data, season stage, wardrobe of real pictures, 32 instruments
+
+Branch `feature/season-stage`. Plan and the owner's six decisions: [UPGRADE_2027](plan/UPGRADE_2027.md). The owner approved the
+release into `develop` and `main` in advance, each once the checks pass.
+
+What changed:
+- `data/live/` is a new layer next to the pinned releases, built by `scripts/live/sync.mjs` from the npm package `skygame-data`
+  and the Sky Wiki. `.github/workflows/data-sync.yml` runs it every day, checks the result and publishes it, or stops and opens
+  an issue: [DATA_SYNC](plan/DATA_SYNC.md). `check.yml` runs lint, types, tests and build on every pull request.
+- `/seasons/:origin` is the season stage: emblems on an arc, spirits on the horizon, their items in a tray.
+- `/items` uses the same tray on the live data. Links with the older filters are translated by name. `/items/:id` is unchanged
+  except for its wardrobe button.
+- `/wardrobe` dresses a figure in cut-outs of real item pictures, front and back. The earlier editor, its saved outfits and its
+  share links live on at `/wardrobe/classic`; old links are sent there.
+- `/music` plays 32 instruments and 12 calls, all synthesised by this project. Nothing comes from the game's files.
+- `api/asset` asks Oracle for a picture that R2 does not hold, once the `OCI_*` settings exist.
+
+Waiting for the owner: the four `R2_*` secrets on GitHub (until then the daily run updates words and prices, and new pictures
+wait), an Oracle account with its five `OCI_*` settings, and sending the second letter in [TGC_FOLLOW_UP](TGC_FOLLOW_UP.md).
+
+Known limits:
+- 108 of 878 wearable items have no cut-out and show beside the figure.
+- Hair, hats and outfits seen from behind are a guess made from the front picture, and the page says so.
+- Nobody has compared the synthesised sounds with the game by ear.
+- `src/features/items/preferences.ts` is no longer used by the app; its test still is.
+
+Not checked: Safari, a real phone, a screen reader.
+
 ## 2026-12-26 — Faster item icons
 
 Branch `feature/spirit-trees`. The owner approved the release on 2026-12-26. The Vercel preview needs a login, so on 2026-12-29
@@ -16,8 +44,16 @@ What changed:
 - `@aws-sdk/s3-request-presigner` is no longer needed and is removed.
 - How to withdraw a cached picture: [delivery on the website](ITEM_ASSETS.md#delivery-on-the-website).
 
-To check after deployment: `x-vercel-cache` turns from `MISS` to `HIT`, `x-vercel-id` names `hkg1`, the time for 20 icons, and
-that a second visit takes icons from the browser's own cache. The built-in test browser has its cache switched off.
+Measured on production on 2026-12-29, release `55085df`, 20 icons at a time from Vietnam:
+
+| Case | Before | After |
+|---|---|---|
+| First request for a picture since the release | 1.7 to 2.1 s | 0.7 to 2.5 s |
+| Vercel already has the picture | the same | 0.12 to 0.17 s |
+| The browser already has the picture | not measured | about 0.05 s, nothing downloaded |
+
+All 1,274 icon files answered 200 and matched the image store byte for byte. Functions answer from `hkg1`.
+Not checked: Safari, a real phone, visitors far from Hong Kong.
 
 ## 2026-12-26 — Icons outside, pictures inside
 

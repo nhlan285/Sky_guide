@@ -4,11 +4,12 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { createServer } from 'vite'
+import { pinnedDates } from '../fixtures/pinnedDates.mjs'
 
 // Rendered markup only: layout, colour and real browser behaviour are not covered here.
 let server, pages
 before(async () => {
-  server = await createServer({ logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
+  server = await createServer({ plugins: [pinnedDates], logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
   const load = async (path, name) => (await server.ssrLoadModule(path))[name]
   pages = {
     LocaleProvider: await load('/src/shared/i18n/useLocale.tsx', 'LocaleProvider'), Events: await load('/src/features/events/Events.tsx', 'Events'),

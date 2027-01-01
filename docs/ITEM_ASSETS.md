@@ -167,6 +167,13 @@ A browser that already has the picture can show it for up to one more day.
 
 Picture data now passes through Vercel and counts towards its transfer allowance; before, R2 sent it directly.
 
+## Cut-outs for the wardrobe
+
+`scripts/live/wear.mjs` cuts each wearable item out of its Wiki picture and stores the result as another `detail` file, so the same
+route and the same rules apply. `data/live/wear.json` lists them with their place on the figure, the item picture they come from
+(`from`), what could not be cut (`missed`) and what a person rejected (`skip`). A cut-out is an edited copy of a Wiki picture:
+its rights are as unconfirmed as those of the original. Withdrawing a picture means withdrawing its cut-outs too.
+
 ## Cleanup and checks
 
 ```powershell

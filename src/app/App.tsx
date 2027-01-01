@@ -10,6 +10,9 @@ import { ThemeProvider, useTheme } from '../features/constellation/useTheme.tsx'
 import { LocaleProvider, useLocale } from '../shared/i18n/useLocale'
 import { SourceCredits } from '../features/items/SourceCredits.tsx'
 
+const SeasonStage = lazy(() => import('../features/stage/SeasonStage').then(module => ({ default: module.SeasonStage })))
+const ItemBrowser = lazy(() => import('../features/stage/ItemBrowser').then(module => ({ default: module.ItemBrowser })))
+const Closet = lazy(() => import('../features/closet/Closet').then(module => ({ default: module.Closet })))
 const WardrobeEditor = lazy(() => import('../features/wardrobe/WardrobeEditor').then(module => ({ default: module.WardrobeEditor })))
 const Items = lazy(() => import('../features/items/Items').then(module => ({ default: module.Items })))
 const Spirits = lazy(() => import('../features/spirits/Spirits').then(module => ({ default: module.Spirits })))
@@ -76,6 +79,7 @@ function Header() {
           <LanguageSwitch />
           <NavLink to="/" end onClick={closeMenu}>{t('nav.home')}</NavLink>
           <NavLink to="/hub" onClick={closeMenu}>{t('nav.hub')}</NavLink>
+          <NavLink to="/seasons" onClick={closeMenu}>{t('nav.seasons')}</NavLink>
           <NavLink to="/events" onClick={closeMenu}>{t('nav.events')}</NavLink>
           <NavLink to="/items" onClick={closeMenu}>{t('nav.itemLookup')}</NavLink>
           <NavLink to="/wardrobe" onClick={closeMenu}>{t('nav.wardrobe')}</NavLink>
@@ -147,6 +151,9 @@ function Footer() {
   )
 }
 
+/** The season stage fills the window and keeps its own title, place and focus while seasons change. */
+const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
+
 function AppContent() {
   const { pathname, hash } = useLocation()
   const navigationType = useNavigationType()
@@ -154,15 +161,15 @@ function AppContent() {
   const previousLocation = useRef({ pathname, hash: '' })
   const { t, locale } = useLocale()
   const { visual } = useTheme()
-  const isLanding = pathname === '/'
+  const isLanding = pathname === '/', isStage = isSeasons(pathname)
 
   useEffect(() => {
     // An item page sets its own title once the item is known.
-    if (!/^\/(items|spirits)\//.test(pathname)) document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname === '/items' ? t('nav.itemLookup') : pathname === '/wardrobe' ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? t('nav.media') : pathname === '/music' ? t('nav.music') : pathname === '/spirits' ? t('nav.spirits') : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
-    const changed = previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash
+    if (!/^\/((items|spirits)\/|seasons)/.test(pathname)) document.title = pathname === '/' ? t('landing.title') : `${pathname === '/hub' ? t('nav.hub') : pathname === '/items' ? t('nav.itemLookup') : pathname.startsWith('/wardrobe') ? t('nav.wardrobe') : pathname === '/news' ? t('hub.news') : pathname === '/events' ? t('nav.events') : pathname === '/archive' ? t('nav.archive') : pathname === '/leaks' ? t('nav.leaks') : pathname === '/media' ? t('nav.media') : pathname === '/music' ? t('nav.music') : pathname === '/spirits' ? t('nav.spirits') : pathname === '/traveling-spirits' ? t('hub.ts') : pathname === '/about' ? t('nav.about') : t('notFound.title')} | Sky Guide`
+    const changed = previousLocation.current.pathname !== pathname || previousLocation.current.hash !== hash, sameStage = isSeasons(pathname) && isSeasons(previousLocation.current.pathname)
     previousLocation.current = { pathname, hash }
     // Going back to the item list restores its own scroll position and focus.
-    if (!changed || (navigationType === 'POP' && pathname === '/items')) return
+    if (!changed || sameStage || (navigationType === 'POP' && pathname === '/items')) return
     const target = hash ? document.getElementById(hash.slice(1)) : document.getElementById('page-title')
     if (hash) target?.scrollIntoView({ block: 'start' })
     else window.scrollTo({ top: 0 })
@@ -171,17 +178,19 @@ function AppContent() {
   }, [pathname, hash, navigationType, t])
 
   return (
-    <div className={`app-shell ${isLanding ? 'app-shell--landing' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
+    <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
       <MemoizedSkyAtmosphere />
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
       {isLanding ? null : <Header />}
-      <main id="main-content" className={isLanding ? 'landing-main' : 'page-width'} tabIndex={-1}>
-        <RouteLoadBoundary key={pathname} vi={locale === 'vi'}><Routes>
+      <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : 'page-width'} tabIndex={-1}>
+        <RouteLoadBoundary key={isStage ? '/seasons' : pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
           <Route path="/hub" element={<Hub />} />
-          <Route path="/items" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
+          <Route path="/seasons/:origin?" element={<Suspense fallback={<p className="stage-missing page-width" role="status">{t('state.loading')}</p>}><SeasonStage /></Suspense>} />
+          <Route path="/items" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><ItemBrowser /></Suspense>} />
           <Route path="/items/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
-          <Route path="/wardrobe" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><WardrobeEditor /></Suspense>} />
+          <Route path="/wardrobe" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Closet /></Suspense>} />
+          <Route path="/wardrobe/classic" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><WardrobeEditor /></Suspense>} />
           <Route path="/spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Spirits /></Suspense>} />
           <Route path="/spirits/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><SpiritPage /></Suspense>} />
           <Route path="/traveling-spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><TravelingSpirits /></Suspense>} />

@@ -9,6 +9,8 @@
  *
  * R2 credentials remain server-side only.
  *
+ * A picture that R2 does not hold is read from Oracle, when Oracle is configured.
+ *
  * The picture itself is the answer, not a signed R2 address. A signed address is
  * different every time, so Vercel could not keep the picture for the next visitor.
  */
@@ -60,6 +62,35 @@ function getR2Client(): S3Client | null {
   return client
 }
 
+let oracle: S3Client | undefined
+
+/** The second store, or null until every setting is present. */
+function getOracleStore(): { client: S3Client; bucket: string } | null {
+  const endpoint = process.env.OCI_ENDPOINT
+  const accessKeyId = process.env.OCI_ACCESS_KEY_ID
+  const secretAccessKey = process.env.OCI_SECRET_ACCESS_KEY
+  const bucket = process.env.OCI_BUCKET
+  const region = process.env.OCI_REGION
+
+  if (!endpoint || !accessKeyId || !secretAccessKey || !bucket || !region) {
+    return null
+  }
+
+  oracle ??= new S3Client({
+    region,
+    endpoint,
+    credentials: {
+      accessKeyId,
+      secretAccessKey,
+    },
+    forcePathStyle: true,
+    // Oracle does not know the checksums that the SDK adds by default.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  })
+  return { client: oracle, bucket }
+}
+
 /** An answer that no cache may keep. */
 function failure(status: number, message: string): Response {
   return new Response(message, {
@@ -85,6 +116,49 @@ function pictureHeaders(
   }
   if (object.ETag) headers.set('ETag', object.ETag)
   return headers
+}
+
+async function readPicture(
+  store: S3Client,
+  bucket: string,
+  key: string,
+  filename: string,
+  method: string,
+): Promise<Response> {
+  const object = { Bucket: bucket, Key: key }
+
+  if (method === 'HEAD') {
+    const head = await store.send(new HeadObjectCommand(object))
+    return new Response(null, {
+      headers: pictureHeaders(filename, head),
+    })
+  }
+
+  const result = await store.send(new GetObjectCommand(object))
+  if (!result.Body) throw new Error('Image body missing')
+  // Read it whole first: a download that breaks off must not be stored.
+  const body = await result.Body.transformToByteArray()
+  return new Response(new Uint8Array(body), {
+    headers: pictureHeaders(filename, result),
+  })
+}
+
+function isMissing(error: unknown): boolean {
+  return (error as { $metadata?: { httpStatusCode?: number } } | null)
+    ?.$metadata?.httpStatusCode === 404
+}
+
+function storageError(store: string, key: string, error: unknown): Response {
+  const message =
+    error instanceof Error
+      ? error.message
+      : String(error)
+
+  console.error(
+    `[${store}] ${key}: ${message}`,
+  )
+
+  return failure(502, 'Storage unavailable')
 }
 
 async function handler(
@@ -115,39 +189,24 @@ async function handler(
   if (!parsed) return failure(404, 'Not Found')
 
   const key = `items/${parsed.variant}/${parsed.filename}`
-  const object = { Bucket: bucket, Key: key }
 
   try {
-    if (req.method === 'HEAD') {
-      const head = await r2.send(new HeadObjectCommand(object))
-      return new Response(null, {
-        headers: pictureHeaders(parsed.filename, head),
-      })
-    }
-
-    const result = await r2.send(new GetObjectCommand(object))
-    if (!result.Body) throw new Error('R2 image body missing')
-    // Read it whole first: a download that breaks off must not be stored.
-    const body = await result.Body.transformToByteArray()
-    return new Response(new Uint8Array(body), {
-      headers: pictureHeaders(parsed.filename, result),
-    })
+    return await readPicture(r2, bucket, key, parsed.filename, req.method)
   } catch (error: unknown) {
-    const status =
-      (error as { $metadata?: { httpStatusCode?: number } } | null)?.$metadata
-        ?.httpStatusCode
-    if (status === 404) return failure(404, 'Not Found')
+    if (!isMissing(error)) return storageError('asset-r2', key, error)
+    // A wrong bucket name must not send every picture to Oracle, which allows few reads.
+    if ((error as Error).name === 'NoSuchBucket') return failure(404, 'Not Found')
+  }
 
-    const message =
-      error instanceof Error
-        ? error.message
-        : String(error)
+  const second = getOracleStore()
+  if (!second) return failure(404, 'Not Found')
 
-    console.error(
-      `[asset-r2] ${key}: ${message}`,
-    )
-
-    return failure(502, 'Storage unavailable')
+  try {
+    return await readPicture(second.client, second.bucket, key, parsed.filename, req.method)
+  } catch (error: unknown) {
+    return isMissing(error)
+      ? failure(404, 'Not Found')
+      : storageError('asset-oracle', key, error)
   }
 }
 
