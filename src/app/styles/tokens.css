@@ -1,127 +1,148 @@
+/* Design tokens of Sky Guide 2027. */
+@font-face { font-family: 'Ysabeau'; font-weight: 1 1000; font-display: swap; src: url('/fonts/ysabeau-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau'; font-weight: 1 1000; font-display: swap; src: url('/fonts/ysabeau-vietnamese-wght-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-display: swap; src: url('/fonts/be-vietnam-pro-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2212; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-display: swap; src: url('/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2212; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; font-display: swap; src: url('/fonts/be-vietnam-pro-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2212; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; font-display: swap; src: url('/fonts/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; font-display: swap; src: url('/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; font-display: swap; src: url('/fonts/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+
+@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #14183a; }
+@property --sky-middle { syntax: '<color>'; inherits: true; initial-value: #4a3d6e; }
+@property --sky-low { syntax: '<color>'; inherits: true; initial-value: #b9747c; }
+@property --sky-glow { syntax: '<color>'; inherits: true; initial-value: #f2c79c; }
+@property --sky-ground { syntax: '<color>'; inherits: true; initial-value: #6b4560; }
+
 :root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Ysabeau', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
   font-synthesis: none;
   font-size: 16px;
   line-height: 1.6;
-  background: #071222;
-  --space-1: .25rem;
-  --space-2: .5rem;
-  --space-3: .75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
+  background: #0a1024;
+  /* Type scale: display sizes are for words that stand on the sky, the rest for the ground. */
+  --type-hero: clamp(4rem, 2.2rem + 7.4vw, 9rem);
+  --type-title: clamp(2.5rem, 1.9rem + 2.5vw, 4.25rem);
+  --type-section: clamp(1.6rem, 1.4rem + .8vw, 2.125rem);
+  --type-panel: 1.375rem;
+  --type-body: 1rem;
+  --type-small: .875rem;
+  --type-note: .8125rem;
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4.5rem;
+  /* Roundness says what a thing is: a place, a panel, a thing to take, a switch. */
+  --round-tray: 2.25rem; --round-panel: 1.5rem; --round-card: 1.125rem; --round-pill: 99px;
+  --header-height: 5rem;
+  --tab-bar: 0rem;
+  --page-side: max(2.5rem, (100vw - 84rem) / 2);
+  --ease-light: cubic-bezier(.3, .7, .2, 1);
+  /* What stands on the sky keeps these in every theme: the scene is never lighter than its text. */
+  --on-sky: #fbf6f3;
+  --on-sky-soft: #ecdfe4;
+  --candle: #ffdca6;
+  --candle-deep: #f0b76a;
+  --candle-ink: #33200f;
+  /* Temporary aliases for unmigrated pages. */
   --stack-gap: 1.5rem;
   --radius-small: .65rem;
-  --radius-card: 1.25rem;
-  --font-small: .875rem;
-  --font-section: 1.4rem;
-  --font-title: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --radius-card: var(--round-panel);
+  --font-small: var(--type-small);
+  --font-section: var(--type-section);
+  --font-title: var(--type-title);
 }
-.app-shell {
-  --page: #0a1423;
-  --surface: #122031;
-  --surface-soft: #192b3f;
-  --text: #ecf3f8;
-  --muted: #bac9d6;
-  --faint: #8fa5b7;
-  --border: #3a5065;
-  --control-border: #809aaf;
-  --accent: #d3e9f5;
-  --accent-ink: #173244;
-  --focus: #b8e4ff;
-  --scene-label: rgba(9,22,39,.7);
-  --scene-scrim: rgba(7,18,33,.35);
-  --info-text: #c9e4f4;
-  --info-surface: #203c51;
-  --warning-text: #f5d7a7;
-  --warning-surface: #473720;
-  --danger-text: #ffd4cd;
-  --danger-surface: #552d30;
-  --ground-far: #16283c;
-  --item-stage: #202f40;
-  --icon-ground: #3b5578;
-  --icon-ground-lit: #4f6c93;
-  --item-stage-glow: #304357;
+
+/* Night: moonlight instead of candlelight on the clouds; candles still mark what is chosen. */
+.app-shell,
+.sky-ui--dark {
+  --sky-top: #050a20; --sky-middle: #14224f; --sky-low: #38508d; --sky-glow: #8fb0dc; --sky-ground: #1d2c55;
+  --cloud-light: #c9dcf6; --cloud-shade: #26376c;
+  --page: #0a1024; --surface: #131b36; --surface-soft: #1e2848; --surface-high: #2a3660;
+  --text: #eef2fb; --muted: #b9c4de; --faint: #8f9cbd; --border: #2f3b61; --control-border: #7f8db4;
+  --accent: #ffdca6; --accent-ink: #33200f; --focus: #ffe7bd;
+  --info-text: #c9e0fb; --info-surface: #1c3158; --warning-text: #f7d9a4; --warning-surface: #40341f; --danger-text: #ffd2ca; --danger-surface: #4f2834;
+  /* Temporary legacy aliases. */
+  --scene-label: rgba(14,11,30,.52);
+  --scene-scrim: rgba(7,12,28,.35);
+  --ground-far: var(--sky-ground);
+  --item-stage: var(--surface-high);
+  --item-stage-glow: var(--surface-high);
+  --icon-ground: var(--surface-high);
+  --icon-ground-lit: var(--surface-high);
   color-scheme: dark;
   color: var(--text);
   background: var(--page);
 }
+
+/* Daylight: a deep blue at the top, so white words still read; the ground is paper under a clear sky. */
 .sky-ui--light {
-  --page: #edf3f5;
-  --surface: #fafcfc;
-  --surface-soft: #e0eaee;
-  --text: #163448;
-  --muted: #445f70;
-  --faint: #506a7a;
-  --border: #b9cbd4;
-  --control-border: #6c8798;
-  --accent: #244d65;
-  --accent-ink: #f7fbff;
-  --focus: #00638c;
+  --sky-top: #1b5388; --sky-middle: #2f71a4; --sky-low: #8fc3da; --sky-glow: #ffeccb; --sky-ground: #5d8f9c;
+  --cloud-light: #ffffff; --cloud-shade: #8db4cf;
+  --page: #f1f5f7; --surface: #ffffff; --surface-soft: #e2ebf0; --surface-high: #d2e0e8;
+  --text: #14304a; --muted: #456075; --faint: #5d7587; --border: #c3d2db; --control-border: #6c8798;
+  --accent: #1f4f78; --accent-ink: #ffffff; --focus: #0a5f92;
+  --info-text: #1f4f78; --info-surface: #dceaf3; --warning-text: #6d4814; --warning-surface: #f9ebcf; --danger-text: #8a322b; --danger-surface: #f8e5e1;
+  --card: #456b8f; --card-ink: #ffffff; --card-note: #ffe9c6; --card-glow: #a9d3e6;
   --scene-label: rgba(242,249,253,.86);
   --scene-scrim: rgba(219,239,248,.45);
-  --info-text: #244d65;
-  --info-surface: #dcebf2;
-  --warning-text: #714b18;
-  --warning-surface: #f8eacd;
-  --danger-text: #8a322b;
-  --danger-surface: #f7e4e0;
-  --ground-far: #b9d3d6;
-  --item-stage: #dce5e9;
-  --item-stage-glow: #f0f3f1;
+  --ground-far: var(--sky-ground);
+  --item-stage: var(--surface-high);
+  --item-stage-glow: var(--surface-soft);
   color-scheme: light;
 }
+
+/* Sunset: comes after --dark because the app puts it on top of --dark. */
 .sky-ui--sunset {
-  --page: #1e1828;
-  --surface: #261f30;
-  --surface-soft: #32293d;
-  --text: #f6eff2;
-  --muted: #d2c4ce;
-  --faint: #a896a8;
-  --border: #4d4159;
-  --control-border: #a08ea6;
-  --accent: #f3d9c6;
-  --accent-ink: #3a2430;
-  --focus: #ffe0b0;
-  --scene-label: rgba(30,24,40,.72);
-  --scene-scrim: rgba(24,16,30,.35);
-  --info-text: #d6e2f5;
-  --info-surface: #36405c;
-  --ground-far: #4a3a4f;
-  --item-stage: #443b40;
-  --item-stage-glow: #64514b;
+  --sky-top: #14183a; --sky-middle: #4a3d6e; --sky-low: #b9747c; --sky-glow: #f2c79c; --sky-ground: #6b4560;
+  --cloud-light: #ffe0c0; --cloud-shade: #65497a;
+  --page: #1b1526; --surface: #261e33; --surface-soft: #342a43; --surface-high: #41354f;
+  --text: #f8f1f3; --muted: #d3c4cf; --faint: #ab98ab; --border: #4b3e58; --control-border: #a290a8;
+  --accent: #ffdca6; --accent-ink: #33200f; --focus: #ffe7bd;
+  --info-text: #cfe0f6; --info-surface: #2b3350; --warning-text: #f7d9a4; --warning-surface: #46341f; --danger-text: #ffd2ca; --danger-surface: #57292f;
+  --scene-label: rgba(14,11,30,.52);
+  --scene-scrim: rgba(20,12,34,.35);
+  --ground-far: var(--sky-ground);
+  --item-stage: var(--surface-high);
+  --item-stage-glow: var(--surface-high);
+  color-scheme: dark;
 }
+
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; min-height: 100dvh; font: 400 var(--type-body)/1.6 var(--font-body); color: var(--text); background: var(--page); -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; }
 button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 a { color: var(--accent); text-underline-offset: .25em; }
 a:hover { text-decoration-thickness: 2px; }
 p { margin: 0 0 var(--space-4); }
 p:last-child { margin-bottom: 0; }
-h1, h2 { margin: 0; line-height: 1.3; font-weight: 550; }
-h1 { font-size: var(--font-title); letter-spacing: -.04em; }
-h2 { font-size: var(--font-section); letter-spacing: -.04em; }
-:where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
+h1, h2 { margin: 0; line-height: 1.3; font-family: var(--font-display); font-weight: 420; }
+h1 { font-size: var(--type-title); letter-spacing: -.012em; }
+h2 { font-size: var(--type-section); letter-spacing: -.005em; }
+:is(.title, .section, .panel-title, .big, h1, h2, strong) { font-variant-numeric: lining-nums; }
+:where(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 :where(section, h1, main) { scroll-margin-top: 2rem; }
 #item-query { scroll-margin-top: 5rem; }
 .app-shell { min-height: 100dvh; position: relative; isolation: isolate; display: flex; flex-direction: column; }
 .app-shell > main, .site-header, .site-footer, .skip-link { position: relative; z-index: 1; }
-.page-width { width: min(100% - 4rem, 72rem); margin-inline: auto; }
+.page-width { width: min(100% - 4rem, 84rem); margin-inline: auto; }
 .skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 30; padding: .75rem 1rem; color: var(--text); background: var(--surface); border-radius: var(--radius-small); transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
-.button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .65rem 1.1rem; border: 1px solid transparent; border-radius: var(--radius-small); color: var(--accent-ink); background: var(--accent); font-size: var(--font-small); font-weight: 650; line-height: 1.4; text-decoration: none; cursor: pointer; }
+.button { display: inline-flex; justify-content: center; align-items: center; gap: .55rem; min-height: 46px; padding: .5rem 1.35rem; border: 1px solid transparent; border-radius: var(--round-pill); color: var(--accent-ink); background: var(--accent); font-size: .9375rem; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .button:hover { filter: brightness(1.08); }
-.button--quiet { color: var(--text); background: var(--surface-soft); border-color: var(--control-border); }
-.button:disabled { color: var(--muted); background: var(--surface-soft); cursor: not-allowed; filter: none; }
-.status-badge { display: inline-block; color: var(--muted); background: var(--surface-soft); border-radius: .35rem; padding: .25rem .5rem; font-size: var(--font-small); font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
+.button--glow { color: var(--candle-ink); background: linear-gradient(#ffe9c6, var(--candle) 45%, var(--candle-deep)); box-shadow: 0 .4rem 2rem -.3rem color-mix(in srgb, var(--candle) 65%, transparent); }
+.button--quiet { color: var(--text); background: var(--surface-soft); border-color: transparent; }
+.button--sky { color: var(--on-sky); background: rgba(14,11,30,.42); box-shadow: inset 0 0 0 1px rgba(255,235,215,.24); }
+.button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.status-badge { display: inline-block; color: var(--muted); background: var(--surface-soft); border-radius: .35rem; padding: .25rem .5rem; font-size: var(--type-small); font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
 .status-badge--info { color: var(--info-text); background: var(--info-surface); }
 .status-badge--warning { color: var(--warning-text); background: var(--warning-surface); }
 .status-badge--danger { color: var(--danger-text); background: var(--danger-surface); }
 .input-field { display: grid; gap: .5rem; min-width: 0; }
-.input-field label { font-size: var(--font-small); font-weight: 600; }
+.input-field label { font-size: var(--type-small); font-weight: 600; }
 .text-input, select { width: 100%; min-width: 0; min-height: 44px; padding: .65rem .85rem; color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-small); }
 .text-input::placeholder { color: var(--muted); opacity: 1; }
 .text-input:read-only, select:disabled { background: var(--surface-soft); color: var(--muted); opacity: 1; }
-@media (max-width: 639px) { .page-width { width: calc(100% - 2rem); } }
+@media (max-width: 699px) {
+  :root { --header-height: 4rem; --page-side: 1rem; --tab-bar: 4.1rem; --round-tray: 1.75rem; }
+  .page-width { width: calc(100% - 2rem); }
+}

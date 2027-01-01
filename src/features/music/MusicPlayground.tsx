@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Sky } from '../../app/scenery/Sky'
 import { useLocale } from '../../shared/i18n/useLocale'
-import { Button, SectionCard, StatusBadge } from '../../shared/ui/primitives'
 import { CallBoard } from './CallBoard.tsx'
 import { calls, instrumentById, instruments } from './catalog.ts'
 import type { MusicItem } from './catalog.ts'
 import { musicCopy } from './copy.ts'
-import { InstrumentPicker } from './InstrumentPicker.tsx'
 import { keyIndex, keyLetters } from './notes.ts'
 import { createOriginalInstrument } from './originalInstrument.ts'
 import { PlayKeys } from './PlayKeys.tsx'
@@ -14,14 +14,24 @@ import { callFor, recipeFor } from './recipes.ts'
 import { SoundPicture } from './SoundPicture.tsx'
 
 const noPresses: ReadonlyMap<string, number> = new Map()
+const musicSkyStyle = {
+  '--sky-top': '#0a1236',
+  '--sky-middle': '#2c3f88',
+  '--sky-low': '#6f7fce',
+  '--sky-glow': '#c7e3ee',
+  '--sky-ground': '#4b558f',
+  '--cloud-light': 'color-mix(in srgb, #c7e3ee 72%, #fff)',
+  '--cloud-shade': 'color-mix(in srgb, #2c3f88 74%, #6f7fce)',
+} as CSSProperties
 
 export function MusicPlayground() {
-  const copy = musicCopy[useLocale().locale]
+  const { locale } = useLocale()
+  const copy = musicCopy[locale]
   const [params, setParams] = useSearchParams()
   const requested = params.get('instrument'), found = instrumentById(requested), selected = found ?? instruments[0]
   const recipe = recipeFor(selected.name), drum = recipe.kind === 'drum'
-  const player = useRef<ReturnType<typeof createOriginalInstrument> | null>(null), changeButton = useRef<HTMLButtonElement>(null), mounted = useRef(false)
-  const [volume, setVolume] = useState(60), [muted, setMuted] = useState(false), [pickerOpen, setPickerOpen] = useState(false)
+  const player = useRef<ReturnType<typeof createOriginalInstrument> | null>(null), mounted = useRef(false)
+  const [volume, setVolume] = useState(60), [muted, setMuted] = useState(false), [tab, setTab] = useState<'instruments' | 'calls'>('instruments')
   const [status, setStatus] = useState<'idle' | 'ready' | 'error'>('idle')
   const [presses, setPresses] = useState(noPresses), [sounding, setSounding] = useState<ReadonlySet<string>>(new Set())
 
@@ -60,49 +70,117 @@ export function MusicPlayground() {
   }
   function pick(item: MusicItem) {
     setPresses(noPresses)
+    setTab('instruments')
     setParams({ instrument: String(item.id) }, { replace: true })
   }
 
-  return <div className="information-page music-page">
-    <Link className="text-link" to="/hub">{copy.back}</Link>
-    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{copy.title}</h1>
-      <StatusBadge>{copy.badge}</StatusBadge>
-      <p>{copy.intro(instruments.length, calls.length)}</p>
-    </div>
-    <div className="music-table"
+  return (
+    <div
+      className="music-page"
       onKeyDown={event => {
-        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
+        if (tab !== 'instruments' || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
         const key = keyIndex(event, drum)
         if (key < 0) return
         event.preventDefault(); down(`code-${event.code}`, key)
       }}
       onKeyUp={event => up(`code-${event.code}`)}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) for (const pressId of presses.keys()) if (pressId.startsWith('code-')) up(pressId) }}>
-      <div className="music-now">
-        <SoundPicture hashes={[selected.picture, selected.icon]} size="cards" className="music-now__picture" />
-        <div>
-          <h2 lang="en">{selected.name}</h2>
-          <p>{copy.from} <span lang="en">{[selected.spirit, selected.origin].filter(Boolean).join(' · ')}</span></p>
-          {selected.legacy ? <Link className="text-link" to={`/items/${selected.legacy}`}>{copy.viewItem}</Link> : null}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) for (const pressId of presses.keys()) if (pressId.startsWith('code-')) up(pressId) }}
+    >
+      <section className="scene music" style={musicSkyStyle} aria-label={copy.title}>
+        <Sky />
+
+        <div className="music__who">
+          <h1 id="page-title" className="title" tabIndex={-1} lang={tab === 'instruments' ? 'en' : undefined}>
+            {tab === 'instruments' ? selected.name : copy.callsTitle}
+          </h1>
+          <p className="music__disclaimer">
+            {locale === 'vi'
+              ? 'Chạm phím hoặc gõ bàn phím. Âm thanh do Sky Guide mô phỏng.'
+              : 'Tap the keys or type on your keyboard. Sound is simulated by Sky Guide.'}
+          </p>
+          {tab === 'instruments' ? (
+            <>
+              <SoundPicture hashes={[selected.picture, selected.icon]} size="cards" className="music__art" />
+              <div className="music__meta">
+                <p>{copy.from} <span lang="en">{[selected.spirit, selected.origin].filter(Boolean).join(' · ')}</span></p>
+                {selected.legacy ? <Link className="music__link" to={`/items/${selected.legacy}`}>{copy.viewItem} →</Link> : null}
+              </div>
+            </>
+          ) : (
+            <p className="music__sub">{copy.intro(instruments.length, calls.length)}</p>
+          )}
         </div>
-        <button ref={changeButton} type="button" className="button button--quiet music-change" aria-expanded={pickerOpen} aria-controls="music-picker" onClick={() => setPickerOpen(!pickerOpen)}>{pickerOpen ? copy.close : copy.change}</button>
-      </div>
-      <InstrumentPicker id="music-picker" copy={copy} selected={selected} open={pickerOpen} onPick={pick} onDone={() => { if (pickerOpen) { setPickerOpen(false); changeButton.current?.focus() } }} />
-      <div className="music-play">
-        {requested && !found ? <p role="status">{copy.unknownLink}</p> : null}
-        <PlayKeys copy={copy} recipe={recipe} playing={new Set(presses.values())} onDown={down} onUp={up} />
-        <p id="music-key-help">{recipe.kind === 'tone' ? copy.holdHint : copy.tapHint} <span className="music-letters">{copy.keyboardHint(keyLetters(drum).join(' ').toUpperCase())}</span></p>
-        <div className="music-controls">
-          {status === 'ready' ? null : <Button onClick={() => { getPlayer().activate().then(() => { if (mounted.current) setStatus('ready') }, failed) }}>{status === 'error' ? copy.retry : copy.enable}</Button>}
-          <Button className="button--quiet" onClick={() => { setMuted(!muted); player.current?.setMuted(!muted) }}>{muted ? copy.unmute : copy.mute}</Button>
-          <Button className="button--quiet" onClick={() => player.current?.stop()}>{copy.stop}</Button>
-          <div className="input-field"><label htmlFor="music-volume">{copy.volume} {volume}%</label><input id="music-volume" type="range" min="0" max="100" value={volume} onChange={event => { const next = Number(event.target.value); setVolume(next); player.current?.setVolume(next / 100) }} /></div>
+
+        <div className="music__stage">
+          {requested && !found ? <p className="music__status" role="status">{copy.unknownLink}</p> : null}
+          {tab === 'instruments' ? (
+            <>
+              <PlayKeys copy={copy} recipe={recipe} playing={new Set(presses.values())} onDown={down} onUp={up} />
+              <p id="music-key-help" className="music__hint">
+                {recipe.kind === 'tone' ? copy.holdHint : copy.tapHint}{' '}
+                <span className="music-letters">{copy.keyboardHint(keyLetters(drum).join(' ').toUpperCase())}</span>
+              </p>
+            </>
+          ) : (
+            <div className="music__calls-wrap">
+              <CallBoard
+                copy={copy}
+                sounding={sounding}
+                isRunning={() => player.current?.isRunning() ?? false}
+                onCall={(item, big) => { getPlayer().call(String(item.id), callFor(item.name), big).catch(failed) }}
+              />
+            </div>
+          )}
+
+          <div className="music-controls">
+            {status === 'ready' ? null : (
+              <button type="button" className="button button--glow" onClick={() => { getPlayer().activate().then(() => { if (mounted.current) setStatus('ready') }, failed) }}>
+                {status === 'error' ? copy.retry : copy.enable}
+              </button>
+            )}
+            <button type="button" className="button button--sky" onClick={() => { setMuted(!muted); player.current?.setMuted(!muted) }}>
+              {muted ? copy.unmute : copy.mute}
+            </button>
+            <button type="button" className="button button--sky" onClick={() => player.current?.stop()}>
+              {copy.stop}
+            </button>
+            <label className="music-volume" htmlFor="music-volume">
+              <span>{copy.volume} {volume}%</span>
+              <input id="music-volume" type="range" min="0" max="100" value={volume} onChange={event => { const next = Number(event.target.value); setVolume(next); player.current?.setVolume(next / 100) }} />
+            </label>
+            <span className="music__live" role="status">{status === 'error' ? copy.error : muted ? copy.muted : status === 'ready' ? copy.ready : copy.idle}</span>
+          </div>
         </div>
-        <p role="status">{status === 'error' ? copy.error : muted ? copy.muted : status === 'ready' ? copy.ready : copy.idle}</p>
-      </div>
+
+        <section className="choir" aria-label={locale === 'vi' ? 'Chọn nhạc cụ' : 'Choose instrument'}>
+          <div className="choir__head">
+            <h2 className="panel-title">{tab === 'instruments' ? (locale === 'vi' ? 'Chọn nhạc cụ' : 'Choose an instrument') : copy.callsTitle}</h2>
+            <div className="switch" role="group" aria-label={copy.title}>
+              <button type="button" aria-pressed={tab === 'instruments'} onClick={() => setTab('instruments')}>
+                {locale === 'vi' ? 'Nhạc cụ' : 'Instruments'}
+              </button>
+              <button type="button" aria-pressed={tab === 'calls'} onClick={() => setTab('calls')}>
+                {locale === 'vi' ? 'Tiếng gọi' : 'Calls'}
+              </button>
+            </div>
+          </div>
+
+          <div className="choir__cards">
+            {instruments.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                className="stage-card choir__card"
+                aria-pressed={tab === 'instruments' && item.id === selected.id}
+                onClick={() => pick(item)}
+              >
+                <SoundPicture hashes={[item.picture, item.icon]} size="cards" className="choir__pic" />
+                <span className="stage-card__name" lang="en">{item.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </section>
     </div>
-    <SectionCard id="music-calls" title={copy.callsTitle}>
-      <CallBoard copy={copy} sounding={sounding} isRunning={() => player.current?.isRunning() ?? false} onCall={(item, big) => { getPlayer().call(String(item.id), callFor(item.name), big).catch(failed) }} />
-    </SectionCard>
-  </div>
+  )
 }
