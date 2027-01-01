@@ -69,14 +69,14 @@ function Stage() {
         <h1 id="page-title" tabIndex={-1}>{origin.name}</h1>
         <p><Years origin={origin} />, {cast.length ? `${cast.length} ${say(locale, 'spirit', cast.length === 1 ? 'spirit' : 'spirits')}, ` : ''}{count(everything.length)}</p>
       </div>
-      <button type="button" className="stage-title__pick stage-pick" onClick={() => setPicking(true)}>{say(locale, 'Mọi mùa và nơi', 'All seasons and places')}</button>
+      <button type="button" className="button button--sky stage-pick" onClick={() => setPicking(true)}>{say(locale, 'Mọi mùa và nơi', 'All seasons and places')}</button>
       {all ? null : <Cast spirits={cast} chosen={spirit?.id ?? null} onChoose={next => change({ spirit: next })} />}
     </Scene>
-    <section className="tray" aria-label={say(locale, 'Món đồ', 'Items')}>
+    <section className={`tray${all ? ' tray--all' : ''}`} aria-label={say(locale, 'Món đồ', 'Items')}>
       <div className="tray__head">
-        <div aria-live="polite"><h2>{all ? say(locale, 'Mọi món', 'Every item') : spirit?.name ?? say(locale, 'Món không thuộc spirit nào', 'Items without a spirit')}</h2>
+        <div aria-live="polite"><h2 className="panel-title">{all ? say(locale, 'Mọi món', 'Every item') : spirit?.name ?? say(locale, 'Món không thuộc spirit nào', 'Items without a spirit')}</h2>
           <p>{all ? count(found.length) : `${count(found.length)}${say(locale, ', chạm một món để xem giá và mặc thử', ', tap one for its price and to try it on')}`}</p></div>
-        {set.length > 1 ? <Link className="button" to={lookUrl(set)}>{say(locale, 'Mặc thử cả bộ', 'Try the whole set')}</Link> : null}
+        {set.length > 1 ? <Link className="button button--glow" to={lookUrl(set)}>{say(locale, 'Mặc thử cả bộ', 'Try the whole set')}</Link> : null}
         {!all && rest.length ? <button type="button" className="tray__loose" aria-pressed={!spirit} onClick={() => change({ spirit: spirit ? loose : null })}>{say(locale, `Món khác (${rest.length})`, `Other items (${rest.length})`)}</button> : null}
         {toggle}
       </div>

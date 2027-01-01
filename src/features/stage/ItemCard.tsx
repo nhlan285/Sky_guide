@@ -22,11 +22,17 @@ export function ItemPicture({ item, size = 'cards', alt = '', icon = false }: { 
     : <span className="item-picture item-picture--glyph" role={alt ? 'img' : undefined} aria-label={alt || undefined}><CategoryGlyph category={glyphs[group]} /></span>
 }
 
-/** The head of a spirit, as a small round picture. */
+/** True when a spirit picture is wide/non-humanoid (e.g. Shattering ancient light/darkness) and must not be head-cropped. */
+export function isWholeSpiritPicture(spirit: Pick<LiveSpirit, 'origin' | 'box'>): boolean {
+  return spirit.origin === 'season-shattering' || (spirit.box !== undefined && spirit.box[4] >= 90)
+}
+
+/** The head of a spirit, as a small round picture. Non-humanoid pictures show whole without cropping. */
 export function SpiritFace({ spirit }: { spirit: LiveSpirit }) {
   const letter = <span>{spirit.name.slice(0, 1)}</span>
-  // The head is the top of the figure; a wide hat or cape does not change where it is.
-  return <span className="spirit-face" aria-hidden="true">{spirit.picture ? <FittedPicture src={pictureUrl(spirit.picture, 'thumbnails')} box={spirit.box && headOf(spirit.box)} fallback={letter} /> : letter}</span>
+  const whole = isWholeSpiritPicture(spirit)
+  // The head is the top of a humanoid figure; non-humanoid sprites show whole inside the circle.
+  return <span className={`spirit-face${whole ? ' spirit-face--whole' : ''}`} aria-hidden="true">{spirit.picture ? <FittedPicture src={pictureUrl(spirit.picture, 'thumbnails')} box={whole ? undefined : spirit.box && headOf(spirit.box)} fallback={letter} /> : letter}</span>
 }
 function headOf([left, top, width, height, ratio]: LiveBox): LiveBox {
   // A square across the middle, a third of the figure high, in the picture's own proportions.
