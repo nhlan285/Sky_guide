@@ -178,6 +178,7 @@ function Footer() {
 
 /** The season stage fills the window and keeps its own title, place and focus while seasons change. */
 const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
+const isSceneRoute = (pathname: string) => isSeasons(pathname) || pathname === '/hub'
 
 function AppContent() {
   const { pathname, hash } = useLocation()
@@ -187,7 +188,7 @@ function AppContent() {
   const previousLocation = useRef({ pathname, hash: '' })
   const { t, locale } = useLocale()
   const { visual } = useTheme()
-  const isLanding = pathname === '/', isStage = isSeasons(pathname)
+  const isLanding = pathname === '/', isStage = isSeasons(pathname), hasScene = isSceneRoute(pathname)
 
   function openSearch() {
     navigate('/items')
@@ -208,11 +209,11 @@ function AppContent() {
   }, [pathname, hash, navigationType, t])
 
   return (
-    <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage app-shell--scene' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
+    <div className={`app-shell ${isLanding ? 'app-shell--landing' : isStage ? 'app-shell--hub app-shell--stage app-shell--scene' : hasScene ? 'app-shell--hub app-shell--scene' : 'app-shell--hub'} ${visual.daylightWeight > 0.6 ? 'sky-ui--light' : 'sky-ui--dark'}${visual.sunsetWeight > 0.4 ? ' sky-ui--sunset' : ''}`}>
       <MemoizedSkyAtmosphere landing={isLanding} />
       <a className="skip-link" href="#main-content">{t('a11y.skipNav')}</a>
       {isLanding ? null : <Header onOpenSearch={openSearch} />}
-      <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : 'page-width'} tabIndex={-1}>
+      <main id="main-content" className={isLanding ? 'landing-main' : isStage ? 'stage-main' : hasScene ? 'scene-main' : 'page-width'} tabIndex={-1}>
         <RouteLoadBoundary key={isStage ? '/seasons' : pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
           <Route path="/hub" element={<Hub />} />

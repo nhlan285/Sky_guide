@@ -49,7 +49,7 @@ export function ConstellationScene() {
       <div className="landing-identity" style={{ left: layout.title[0], top: layout.title[1], width: layout.titleWidth, height: layout.titleHeight }}>
         <h1 id="page-title" tabIndex={-1}>{t('landing.title')}</h1>
         <p>{t('landing.subtitle')}</p>
-        <Link to="/hub" className="landing-enter" onClick={event => enter(event, '/hub', 'hub')}>{t('landing.enter')} <span aria-hidden="true">↗</span></Link>
+        <Link to="/hub" className="button button--glow landing-enter" onClick={event => enter(event, '/hub', 'hub')}>{t('landing.enter')}</Link>
       </div>
     </div>
   )

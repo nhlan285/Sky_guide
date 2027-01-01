@@ -1,4 +1,6 @@
 import { memo } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { Sky } from '../../app/scenery/Sky'
 import type { Occurrence } from '../../data/schedule/rules'
 import { SHARD_SCHEDULE_START, shardOn } from '../../data/schedule/shards'
 import { DAY, HOUR, MINUTE, addDays, skyDayOf } from '../../data/schedule/zone'
@@ -12,29 +14,77 @@ function wallClock(zone: string): (epoch: number) => number {
   return epoch => { const [hour, minute] = format.format(epoch).split(':').map(Number); return hour + minute / 60 }
 }
 const tone = (hour: number) => hour >= 7 && hour < 17 ? 'var(--scene-day)' : hour >= 5 && hour < 20 ? 'var(--scene-dusk)' : 'var(--scene-night)'
+const skyBandTone = (hour: number) => hour >= 8 && hour < 17 ? 'rgba(126,196,226,.85)' : hour >= 6 && hour < 20 ? 'rgba(214,140,150,.6)' : 'rgba(12,16,52,.75)'
 /** Height of the sun, or of the moon at night: overhead at noon and midnight, on the horizon at six. */
 const altitude = (hour: number) => Math.abs(Math.cos((hour - 12) / 12 * Math.PI))
 /** Distance from the top of the scene in percent. The lowest point still clears a landed shard. */
 const height = (hour: number) => 48 - altitude(hour) * 34
+/** Orbit vertical position inside the full-bleed DayScene (49% peak to 68% horizon dip). */
+const sceneOrbitY = (hour: number) => 68 - altitude(hour) * 19
 
-/**
- * The next 24 hours as a landscape, starting an hour back so a shard that is
- * already down stays visible. The sky follows the visitor's own night and day,
- * which shows at a glance which shards they can be awake for.
- */
-export const DayRibbon = memo(function DayRibbon({ now, zone }: { now: number; zone: string }) {
-  const { locale } = useLocale(), wallHour = wallClock(zone)
+function useDayTrack(now: number, zone: string, locale: 'vi' | 'en') {
+  const wallHour = wallClock(zone)
   const start = Math.floor(now / HOUR) * HOUR - HOUR, end = start + DAY
-  // The window can touch three Sky days, and an eruption can run past its own.
   const days = [...new Set([addDays(skyDayOf(start), -1), skyDayOf(start), skyDayOf(end)])]
   const share = (epoch: number) => (Math.min(end, Math.max(start, epoch)) - start) / DAY * 100
   const inside = ({ start: from, end: to }: Occurrence) => to !== null && to > start && from < end
   const shards = days.filter(value => value >= SHARD_SCHEDULE_START).map(shardOn).flatMap(shard => shard ? shard.eruptions.filter(inside).map(eruption => ({ ...eruption, strong: shard.strong })) : [])
   const hours = Array.from({ length: 24 }, (_, index) => start + index * HOUR)
-  const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE).map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${height(wallHour(epoch)).toFixed(2)}`).join('')
   const hour = wallHour(now), daytime = hour >= 6 && hour < 18
   const range = ({ start: from, end: to }: Occurrence) => `${clock(from, zone, locale)}–${clock(to!, zone, locale)}`
   const summary = shards.length ? `${text(locale, 'Mảnh vỡ rơi lúc', 'Shards land at')} ${shards.map(range).join(', ')}` : text(locale, 'Không có mảnh vỡ', 'No shard')
+  return { wallHour, start, end, share, shards, hours, hour, daytime, range, summary }
+}
+
+/**
+ * Full-bleed 24-hour landscape sky used at the top of Explore and Sky Calendar.
+ */
+export const DayScene = memo(function DayScene({ now, zone, short = false, head }: { now: number; zone: string; short?: boolean; head: ReactNode }) {
+  const { locale } = useLocale()
+  const { wallHour, start, share, shards, hours, hour, daytime, range, summary } = useDayTrack(now, zone, locale)
+  const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE)
+    .map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${sceneOrbitY(wallHour(epoch)).toFixed(2)}`).join('')
+  const gradient = `linear-gradient(90deg, ${hours.map((value, index) => `${skyBandTone(wallHour(value))} ${((index + .5) / 24 * 100).toFixed(1)}%`).join(', ')})`
+  const nowShare = share(now)
+  const nowTop = sceneOrbitY(hour)
+  return (
+    <section className={`scene scene--melts day${short ? ' day--short' : ''}`}>
+      <Sky>
+        <div className="day__hours" style={{ background: gradient }} />
+        <svg className="day__orbit" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+          <path d={orbit} />
+        </svg>
+      </Sky>
+      <div className="intro day__head">{head}</div>
+      <div className="day__track" role="img" aria-label={`${text(locale, '24 giờ tới', 'The next 24 hours')}. ${summary}.`}>
+        <div className="now" style={{ '--at': `${nowShare.toFixed(2)}%`, '--up': `${nowTop.toFixed(1)}%` } as CSSProperties}>
+          <i className={daytime ? 'now__orb now__orb--sun' : 'now__orb now__orb--moon'} />
+        </div>
+        {shards.map(value => {
+          const mid = (share(value.start) + share(value.end!)) / 2
+          const clamped = Math.min(95, Math.max(5, mid))
+          return (
+            <div key={value.start} className={`fall fall--${value.strong ? 'red' : 'black'}`} style={{ '--at': `${clamped.toFixed(2)}%` } as CSSProperties} title={range(value)}>
+              <span>{clock(value.start, zone, locale)}</span>
+              <ShardGem strong={value.strong} />
+            </div>
+          )
+        })}
+        <div className="hours">
+          {hours.filter((_, index) => index % 3 === 1).map(value => (
+            <span key={value} style={{ '--at': `${share(value).toFixed(3)}%` } as CSSProperties}>{clock(value, zone, locale)}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+})
+
+/** Compact 24-hour ribbon preserved for compatibility. */
+export const DayRibbon = memo(function DayRibbon({ now, zone }: { now: number; zone: string }) {
+  const { locale } = useLocale()
+  const { wallHour, start, share, shards, hours, hour, daytime, range, summary } = useDayTrack(now, zone, locale)
+  const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE).map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${height(wallHour(epoch)).toFixed(2)}`).join('')
   return <div className="panorama" role="img" aria-label={`${text(locale, '24 giờ tới', 'The next 24 hours')}. ${summary}.`}>
     <div className="panorama__scene" style={{ backgroundImage: `linear-gradient(90deg, ${hours.map((value, index) => `${tone(wallHour(value))} ${((index + .5) / 24 * 100).toFixed(1)}%`).join(', ')})` }}>
       <svg className="panorama__land" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
