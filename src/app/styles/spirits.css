@@ -112,13 +112,23 @@
 .node__meta small strong { display: inline; font-size: inherit; }
 
 /* Floating summary bar inside the full-sky tree stage. */
-.tree .tree-sum { position: absolute; z-index: 6; inset: auto var(--page-side) 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .9rem 1rem .9rem 1.7rem; border: 0; border-radius: var(--round-tray); color: var(--text); background: color-mix(in srgb, var(--surface) 93%, transparent); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,240,225,.16), 0 1.5rem 3rem -1rem rgba(10,6,22,.7); }
+.tree .tree-sum { position: absolute; z-index: 6; inset: auto var(--page-side) 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: .9rem 1rem .9rem 1.7rem; border: 0; border-radius: var(--round-tray); color: var(--text); background: color-mix(in srgb, var(--surface) 93%, transparent); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,240,225,.16), 0 1.5rem 3rem -1rem rgba(10,6,22,.7); overflow: visible; }
 .tree-sum__copy { flex: 1; min-width: 0; }
 .tree .tree-sum .tree-costs { font-size: 1.15rem; gap: .15rem .9rem; }
 .tree .tree-sum .tree-costs strong,
 .tree .tree-sum__copy > strong { font: 480 1.55rem/1.2 var(--font-display); }
 .tree .tree-sum p { margin: .15rem 0 0; color: var(--muted); font-size: .88rem; }
 .tree-sum__do { flex: none; display: flex; align-items: center; gap: .6rem; }
+.tree-sum__calc-toggle[aria-expanded='true'] { box-shadow: inset 0 0 0 1.5px var(--candle); color: var(--accent); }
+.candle-calc-pop { position: absolute; right: 0; bottom: calc(100% + .7rem); z-index: 8; width: min(29rem, 100%); border-radius: var(--round-panel); color: var(--text); background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 rgba(255,240,225,.2), 0 1.4rem 3.5rem -1rem rgba(8,5,20,.72), 0 0 0 1px var(--border); overflow: hidden; animation: pop-rise .2s var(--ease-light) both; }
+.sky-ui--light .candle-calc-pop { background: rgba(255,255,255,.96); box-shadow: 0 1.2rem 3rem -.8rem rgba(20,48,74,.28), 0 0 0 1px var(--border); }
+.candle-calc-pop__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .7rem .6rem 1.1rem; }
+.candle-calc-pop__head strong { font-size: .92rem; font-weight: 600; }
+.candle-calc-pop__close { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; transition: background-color .16s var(--ease-light), color .16s var(--ease-light); }
+.candle-calc-pop__close:hover,
+.candle-calc-pop__close:focus-visible { color: var(--text); background: var(--surface-soft); }
+.candle-calc-pop__close .icon { width: 1.15rem; height: 1.15rem; }
+@keyframes pop-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .ground--spirit { display: grid; gap: 1.8rem; padding-top: 2rem; padding-bottom: 3rem; }
 .spirit-sections { display: grid; gap: 1.6rem; }
@@ -171,12 +181,18 @@
 
 /* Wax-run candle deficit calculator inside .tree-list */
 .candle-calc { margin-bottom: 1rem; border-radius: var(--round-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
-.candle-calc > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-height: 48px; padding: .65rem 1.1rem; font-weight: 500; cursor: pointer; }
+.candle-calc > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; min-height: 48px; padding: .65rem 1.1rem; font-weight: 500; cursor: pointer; list-style: none; }
+.candle-calc > summary::-webkit-details-marker { display: none; }
+.candle-calc > summary > span:first-child { margin-right: auto; }
+.candle-calc > summary::after { content: ''; flex: none; width: .52rem; height: .52rem; margin-left: .2rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-1px); transition: transform .22s var(--ease-light), border-color .22s var(--ease-light); }
+.candle-calc[open] > summary::after { transform: rotate(225deg) translateY(-1px); border-color: var(--accent); }
+.candle-calc > summary:hover::after { border-color: var(--text); }
 .candle-calc__badge { padding: .2rem .7rem; border-radius: var(--round-pill); color: var(--candle-ink); background: var(--candle); font-size: .8rem; font-weight: 600; }
 .candle-calc__badge--ok { color: #0c2c20; background: #9be5c4; }
-.candle-calc__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem 1rem; padding: .2rem 1.1rem 1.1rem; border-top: 1px solid var(--border); }
+.candle-calc__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem 1rem; padding: .75rem 1.1rem 1.1rem; border-top: 1px solid var(--border); }
 .candle-calc__body label { display: grid; gap: .3rem; font-size: .82rem; color: var(--muted); }
-.candle-calc__body input { min-height: 44px; padding: 0 .85rem; border: 1px solid var(--border); border-radius: var(--round-pill); color: var(--text); background: var(--surface-soft); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.candle-calc__body input { min-height: 44px; padding: 0 .85rem; border: 1px solid var(--control-border); border-radius: var(--round-pill); color: var(--text); background: var(--surface-soft); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.sky-ui--light .candle-calc__body input { background: var(--surface); }
 .candle-calc__result { grid-column: 1 / -1; margin: .2rem 0 0; color: var(--text); font-size: .9rem; font-weight: 500; }
 
 .spirit-items { width: 100%; border-collapse: collapse; }
@@ -236,8 +252,9 @@
   .node__meta strong { font-size: .78rem; max-width: 6.2rem; }
   .node__meta small { font-size: .72rem; }
   .tree .tree-sum { inset: auto .6rem calc(var(--tab-bar) + .6rem); padding: .7rem .7rem .7rem 1.1rem; }
-  .tree .tree-sum .button--quiet,
+  .tree .tree-sum .button--quiet:not(.tree-sum__calc-toggle),
   .tree .tree-sum p { display: none; }
+  .tree .tree-sum .tree-sum__calc-toggle { padding-inline: .8rem; font-size: .82rem; }
   .tree .tree-sum .tree-costs strong,
   .tree .tree-sum__copy > strong { font-size: 1.2rem; }
 }
@@ -255,6 +272,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tree-node__light,
   .node__orb,
-  .shelf__cast a { transition: none; }
-  .sky-tree > svg path.lit { animation: none; }
+  .shelf__cast a,
+  .candle-calc > summary::after { transition: none; }
+  .sky-tree > svg path.lit,
+  .candle-calc-pop { animation: none; }
 }

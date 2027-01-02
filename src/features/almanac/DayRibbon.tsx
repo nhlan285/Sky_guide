@@ -52,6 +52,7 @@ export const DayScene = memo(function DayScene({ now, zone, short = false, scrub
   const previewDaytime = previewHour >= 6 && previewHour < 18
   const nowShare = Math.min(98, Math.max(2, share(previewEpoch)))
   const nowTop = sceneOrbitY(previewHour)
+  const activeHit = offsetHours > 0 ? shards.find(shard => previewEpoch >= shard.start && previewEpoch < shard.end!) : undefined
   return (
     <section className={`scene scene--melts day${short ? ' day--short' : ''}${scrubbable ? ' day--scrub' : ''}`}>
       <Sky>
@@ -67,14 +68,15 @@ export const DayScene = memo(function DayScene({ now, zone, short = false, scrub
         </div>
         {shards.map(value => {
           const mid = (share(value.start) + share(value.end!)) / 2
-          const clamped = Math.min(95, Math.max(5, mid))
+          const clamped = Math.min(93, Math.max(7, mid))
+          const edgeClass = clamped <= 15 ? ' fall--edge-start' : clamped >= 85 ? ' fall--edge-end' : ''
           const isOpen = activeShard === value.start
           const isHot = previewEpoch >= value.start && previewEpoch < value.end!
           return (
             <button
               key={value.start}
               type="button"
-              className={`fall fall--${value.strong ? 'red' : 'black'}${isOpen ? ' is-open' : ''}${isHot ? ' is-active-window' : ''}`}
+              className={`fall fall--${value.strong ? 'red' : 'black'}${edgeClass}${isOpen ? ' is-open' : ''}${isHot ? ' is-active-window' : ''}`}
               style={{ '--at': `${clamped.toFixed(2)}%` } as CSSProperties}
               aria-expanded={isOpen}
               title={range(value)}
@@ -91,7 +93,7 @@ export const DayScene = memo(function DayScene({ now, zone, short = false, scrub
         })}
         <div className="hours">
           {hours.filter((_, index) => index % 3 === 1).map(value => (
-            <span key={value} style={{ '--at': `${share(value).toFixed(3)}%` } as CSSProperties}>{clock(value, zone, locale)}</span>
+            <span key={value} style={{ '--at': `${Math.min(94, Math.max(6, share(value))).toFixed(3)}%` } as CSSProperties}>{clock(value, zone, locale)}</span>
           ))}
         </div>
       </div>
@@ -110,9 +112,16 @@ export const DayScene = memo(function DayScene({ now, zone, short = false, scrub
             />
           </label>
           {offsetHours > 0 ? (
-            <button type="button" className="day__scrubber-reset" onClick={() => setOffsetHours(0)}>
-              {text(locale, 'Hiện tại', 'Now')}
-            </button>
+            <>
+              <span className={`day__scrubber-state${activeHit ? (activeHit.strong ? ' day__scrubber-state--red' : ' day__scrubber-state--black') : ''}`}>
+                {activeHit
+                  ? (activeHit.strong ? text(locale, 'Mảnh đỏ đang rơi', 'Red shard') : text(locale, 'Mảnh đen đang rơi', 'Black shard'))
+                  : text(locale, 'Trời yên', 'Clear sky')}
+              </span>
+              <button type="button" className="day__scrubber-reset" onClick={() => setOffsetHours(0)}>
+                {text(locale, 'Hiện tại', 'Now')}
+              </button>
+            </>
           ) : null}
         </div>
       ) : null}

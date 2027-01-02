@@ -56,7 +56,7 @@ export function Archive() {
                 return (
                   <li key={entry.id}>
                     <div className="archive-row__who">
-                      {liveSpirit ? <SpiritFace spirit={liveSpirit} /> : liveOrigin ? <Emblem origin={liveOrigin} /> : null}
+                      {liveSpirit ? <SpiritFace spirit={liveSpirit} /> : liveOrigin ? <Emblem origin={liveOrigin} /> : <span className={`archive-row__mark archive-row__mark--${entry.kind}`} aria-hidden="true">✦</span>}
                       <div>
                         <h3>{entry.spiritIds.length ? <SpiritLinks ids={entry.spiritIds} /> : entryName(entry, locale)}</h3>
                         <p>{choose(locale, kindCopy[entry.kind])}</p>

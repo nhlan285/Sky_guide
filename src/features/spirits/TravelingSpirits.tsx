@@ -148,7 +148,7 @@ export function TravelingSpirits() {
                   <li key={spirit.id}>
                     <Link to={spiritUrl(spirit.id)}>
                       <span className="spirit-ledger__who">
-                        {liveSpirit ? <SpiritFace spirit={liveSpirit} /> : null}
+                        {liveSpirit ? <SpiritFace spirit={liveSpirit} /> : <span className="spirit-face spirit-face--fallback" aria-hidden="true">{spirit.name.slice(0, 1)}</span>}
                         <span className="spirit-ledger__name">{spirit.name}</span>
                       </span>
                       <span className="spirit-ledger__season">

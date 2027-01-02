@@ -71,8 +71,13 @@ function ClosetPage() {
   // The address is a way in, not the place where the look lives.
   useEffect(() => { if (params.has('look') || params.has('item')) setParams(new URLSearchParams(), { replace: true, preventScrollReset: true }) }, [params, setParams])
   useEffect(() => {
-    const row = tabs.current, tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
+    const row = tabs.current, btn = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !btn) return
+    const outLeft = btn.offsetLeft < row.scrollLeft + 12
+    const outRight = btn.offsetLeft + btn.offsetWidth > row.scrollLeft + row.clientWidth - 12
+    if (outLeft || outRight) {
+      row.scrollLeft = Math.max(0, btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2)
+    }
   }, [part])
   useEffect(() => { if (naming) nameInput.current?.focus() }, [naming])
 
@@ -91,7 +96,27 @@ function ClosetPage() {
   const worn = look.map(id => itemById.get(id)!)
   const skyOriginId = (inPart(look, 'cape') ?? inPart(look, 'outfit'))?.origin ?? 'season-enchantment'
   const sky = skyOf({ id: skyOriginId })
-  const skyStyle = useMemo(() => skyVars({ id: skyOriginId }) as CSSProperties, [skyOriginId])
+  const activePostcardSky = postcardSkies.find(entry => entry.id === postcardSky) ?? postcardSkies[0]
+  const skyStyle = useMemo(() => {
+    if (postcardOpen && postcardSky !== 'auto') {
+      const preset = postcardSkies.find(entry => entry.id === postcardSky)
+      if (preset?.sky) {
+        const [top, middle, low, glow, ground] = preset.sky
+        return {
+          '--sky-top': top,
+          '--sky-middle': middle,
+          '--sky-low': low,
+          '--sky-glow': glow,
+          '--sky-ground': ground,
+          '--cloud-light': `color-mix(in srgb, ${glow} 72%, #fff)`,
+          '--cloud-shade': `color-mix(in srgb, ${middle} 74%, ${low})`,
+        } as CSSProperties
+      }
+      const presetOrigin = originById.get(postcardSky)
+      return skyVars(presetOrigin ?? { id: postcardSky }) as CSSProperties
+    }
+    return skyVars({ id: skyOriginId }) as CSSProperties
+  }, [postcardOpen, postcardSky, skyOriginId])
 
   const choices = useMemo(() => {
     const all = itemsForPart(part).filter(item => !origin || item.origin === origin)
@@ -306,8 +331,13 @@ function ClosetPage() {
           {postcardOpen ? (
             <div className="rack__postcard" role="region" aria-label={say(locale, 'Tùy chỉnh ảnh tải về', 'Postcard export options')}>
               <div className="rack__postcard-head">
-                <strong>{say(locale, 'Ảnh kỷ niệm Sky Postcard', 'Sky Postcard')}</strong>
-                <button type="button" className="rack__postcard-close" onClick={() => setPostcardOpen(false)} aria-label={say(locale, 'Đóng', 'Close')}>×</button>
+                <div>
+                  <strong>{say(locale, 'Ảnh kỷ niệm Sky Postcard', 'Sky Postcard')}</strong>
+                  <span className="rack__postcard-sky-name">{locale === 'vi' ? activePostcardSky.vi : activePostcardSky.en}</span>
+                </div>
+                <button type="button" className="rack__postcard-close" onClick={() => setPostcardOpen(false)} aria-label={say(locale, 'Đóng', 'Close')}>
+                  <CloseIcon />
+                </button>
               </div>
               <div className="rack__swatches" role="group" aria-label={say(locale, 'Chọn nền trời', 'Pick sky backdrop')}>
                 {postcardSkies.map(entry => {

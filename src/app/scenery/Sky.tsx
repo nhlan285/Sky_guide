@@ -22,10 +22,10 @@ const staticStars: readonly StarDot[] = (() => {
 })()
 
 const fourPointStars: readonly { x: number; y: number; s: number }[] = [
-  { x: 905, y: 62, s: 8 },
+  { x: 905, y: 122, s: 7.5 },
   { x: 78, y: 207, s: 7 },
   { x: 1334, y: 314, s: 8 },
-  { x: 652, y: 99, s: 5 },
+  { x: 652, y: 112, s: 5 },
   { x: 1164, y: 220, s: 6 },
   { x: 432, y: 257, s: 5 },
 ]

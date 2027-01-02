@@ -131,8 +131,9 @@
 .time-range { display: inline-block; white-space: nowrap; margin-right: .9rem; font-variant-numeric: tabular-nums; }
 .spirit-ledger > li { border-top: 1px solid var(--border); }
 .spirit-ledger a { padding: .65rem 0; color: var(--text); text-decoration: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: center; }
-.spirit-ledger__who { display: inline-flex; align-items: center; gap: .7rem; min-width: 0; }
-.spirit-ledger__who .face { width: 2.5rem; height: 2.5rem; }
+.spirit-ledger__who { display: inline-flex; align-items: center; gap: .75rem; min-width: 0; }
+.spirit-ledger__who .spirit-face { width: 2.4rem; height: 2.4rem; flex: none; }
+.spirit-face--fallback { font-size: .92rem; font-weight: 600; color: var(--text); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border); }
 .spirit-ledger__name { font-weight: 600; }
 .spirit-ledger__season { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: var(--font-small); }
 .spirit-ledger__season .emblem { width: 1.55rem; height: 1.55rem; flex: none; }
@@ -166,9 +167,17 @@
 .ts-stage__name small { display: block; color: #ffe6c4; font-size: .75rem; }
 
 /* Archive emblems + faces */
-.archive-row__who { display: flex; align-items: center; gap: .7rem; min-width: 0; }
-.archive-row__who .emblem { width: 2.1rem; height: 2.1rem; flex: none; }
-.archive-row__who .face { width: 2.3rem; height: 2.3rem; flex: none; }
+.archive-row__who { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.archive-row__who .spirit-face,
+.archive-row__who .emblem,
+.archive-row__mark { width: 2.4rem; height: 2.4rem; flex: none; }
+.archive-row__mark { display: grid; place-items: center; border-radius: 50%; font-size: .95rem; line-height: 1; color: var(--bar, var(--accent)); background: color-mix(in srgb, var(--bar, var(--accent)) 18%, var(--surface-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar, var(--accent)) 36%, transparent); }
+.sky-ui--light .archive-row__mark { color: color-mix(in srgb, var(--bar, var(--accent)) 55%, #12263a); background: color-mix(in srgb, var(--bar, var(--accent)) 28%, var(--surface-soft)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar, var(--accent)) 42%, transparent); }
+.archive-row__mark--event { --bar: var(--bar-event); }
+.archive-row__mark--season { --bar: var(--bar-season); }
+.archive-row__mark--traveling-spirit,
+.archive-row__mark--returning-spirits { --bar: var(--bar-spirit); }
+.archive-row__mark--bonus { --bar: var(--bar-bonus); }
 
 @media (max-width: 899px) {
   .ts-stage__inner { grid-template-columns: minmax(0, 1fr); }
@@ -192,6 +201,8 @@
 
 .visit-path__scene { position: relative; height: 9.5rem; overflow: hidden; border-radius: var(--round-card); background: radial-gradient(circle at 12% 30%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 31% 16%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 57% 24%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 74% 12%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 93% 52%, #fff 0 1px, transparent 1.5px), linear-gradient(var(--scene-night), var(--scene-dusk) 160%); }
 .visit-path__scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.visit-path__scene .panorama__hill--far { fill: color-mix(in srgb, var(--scene-night) 76%, #0b1024); }
+.sky-ui--light .visit-path__scene .panorama__hill--far { fill: #263e60; }
 .visit-path__line { fill: none; stroke: #fff; stroke-width: 1.5; opacity: .6; vector-effect: non-scaling-stroke; }
 .visit-path__line--estimate { stroke-dasharray: 3 6; }
 .visit-light { display: block; width: .75rem; height: .75rem; border-radius: 50%; background: #dfe8f7; }
@@ -247,7 +258,7 @@
 
 @media (max-width: 699px) {
   .read-head .cloud--tower { --wide: 70vw; }
-  .day--short { height: 31rem; }
+  .day--short { height: 33.5rem; }
   .day--short .day__orbit { transform: translateY(2.6rem); }
   .day--short .now i { margin-top: 5.6rem; }
   .month { margin-inline: -.4rem; padding: 1.1rem .6rem; --bar-row: .65rem; }
