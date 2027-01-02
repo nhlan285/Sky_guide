@@ -1,17 +1,24 @@
 import { useId, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Sky } from '../../app/scenery/Sky'
-import { treeSpiritById } from '../../data/spiritTrees/trees'
 import { archive, archiveManifest, pinnedArchive, seasonById } from '../../data/archive/archive'
 import { intelForWindow, publishedIntel } from '../../data/intel/intel'
+import { pictureUrl } from '../../data/live/catalog'
 import { estimateNextWindow, spiritRecords, travelingSpiritAt } from '../../data/schedule/travelingSpirits'
 import { addDays, skyDayOf, startOfSkyDay } from '../../data/schedule/zone'
+import { treeSpiritById } from '../../data/spiritTrees/trees'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { TimelineList } from '../almanac/TimelineList'
 import { entryName, text } from '../almanac/copy'
 import { Countdown, ZoneSelect, moment, skyDates, useNow, useZone } from '../almanac/time'
 import { IntelCard } from '../intel/IntelCard'
+import { isWholeSpiritPicture, SpiritFace } from '../stage/ItemCard'
+import { Emblem } from '../stage/OriginPicker'
+import { skyVars } from '../stage/skies'
+import { liveOriginFor, liveOriginOfSpirit, liveSpiritFor, wearableIdsForSpirit } from './liveLookup'
 import { SpiritLinks, spiritUrl } from './SpiritLinks'
 import { SpiritTree } from './SpiritTree'
 import { VisitPath } from './VisitPath'
@@ -35,24 +42,58 @@ export function TravelingSpirits() {
   const [picked, setPicked] = useState(''), featured = [current, next, previous].find(entry => entry?.spiritIds.length)?.spiritIds[0], treeId = picked || featured
   const returned = records.filter(({ spirit, visits }) => visits.length && treeSpiritById.get(spirit.id)?.trees.length).sort((a, b) => a.spirit.name.localeCompare(b.spirit.name))
 
+  const featuredTree = featured ? treeSpiritById.get(featured) : undefined
+  const featuredLive = featuredTree ? liveSpiritFor(featuredTree) : undefined
+  const featuredOrigin = featuredTree ? liveOriginOfSpirit(featuredTree) : undefined
+  const wholeFeatured = Boolean(featuredLive && isWholeSpiritPicture(featuredLive))
+  const featuredWearable = featuredTree ? wearableIdsForSpirit(featuredTree) : []
+  const stageStyle = featuredOrigin ? (skyVars(featuredOrigin) as CSSProperties) : undefined
+
   return (
     <div className="almanac-page">
-      <section className="scene scene--melts read-head">
+      <section className="scene scene--melts ts-stage" style={stageStyle}>
         <Sky />
-        <div className="intro day__head">
-          <div>
+        <div className="ts-stage__inner">
+          <div className="ts-stage__copy">
             <Link className="text-link" to="/events">← {text(locale, 'Lịch Sky', 'Sky calendar')}</Link>
             <h1 id="page-title" className="title" tabIndex={-1}>Traveling Spirit</h1>
-            <p>{text(locale, `Ai đang ghé, khi nào tới lượt kế tiếp và ${archive.visits.length} đợt ghé từ năm 2020.`, `Who is here, when the next one arrives, and ${archive.visits.length} visits since 2020.`)}</p>
+            {current ? (
+              <p className="ts-stage__count">
+                <Countdown key={current.end} to={current.end!} prefix={text(locale, `${entryName(current, locale)} đang ghé, còn`, `${entryName(current, locale)} is here, leaves in`)} />
+              </p>
+            ) : next ? (
+              <p className="ts-stage__count">
+                <Countdown key={next.start} to={next.start} prefix={text(locale, 'Đợt kế tiếp tới sau', 'The next visit starts in')} />
+              </p>
+            ) : null}
+            <p className="ts-stage__sub">{text(locale, `Ai đang ghé, khi nào tới lượt kế tiếp và ${archive.visits.length} đợt ghé từ năm 2020.`, `Who is here, when the next one arrives, and ${archive.visits.length} visits since 2020.`)}</p>
             <div className="events-zone"><ZoneSelect zone={zone} onChange={setZone} /></div>
+            {featured && featuredTree ? (
+              <div className="ts-stage__actions">
+                <Link className="button button--glow" to={spiritUrl(featured)}>
+                  {text(locale, `Mở cây ${featuredTree.name}`, `Open ${featuredTree.name}'s tree`)}
+                </Link>
+                {featuredWearable.length ? (
+                  <Link className="button button--sky" to={`/wardrobe?look=${featuredWearable.join(',')}`}>
+                    {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-          {current ? (
-            <div className="day__fact">
-              <strong><Countdown key={current.end} to={current.end!} prefix={text(locale, `${entryName(current, locale)} đang ghé, còn`, `${entryName(current, locale)} is here, leaves in`)} /></strong>
-            </div>
-          ) : next ? (
-            <div className="day__fact">
-              <strong><Countdown key={next.start} to={next.start} prefix={text(locale, 'Đợt kế tiếp tới sau', 'The next visit starts in')} /></strong>
+
+          {featuredLive?.picture && featuredTree ? (
+            <div className={`ts-stage__spirit${wholeFeatured ? ' ts-stage__spirit--whole' : ''}`}>
+              <Link to={spiritUrl(featured!)} aria-label={featuredTree.name}>
+                <FittedPicture src={pictureUrl(featuredLive.picture, 'detail')} box={wholeFeatured ? undefined : featuredLive.box} alt="" />
+                <span className="ts-stage__name">
+                  {featuredOrigin ? <Emblem origin={featuredOrigin} /> : null}
+                  <span>
+                    <strong>{featuredTree.name}</strong>
+                    <small>{current ? text(locale, 'Đang ghé', 'Here now') : text(locale, 'Ghé gần nhất', 'Latest visitor')}</small>
+                  </span>
+                </span>
+              </Link>
             </div>
           ) : null}
         </div>
@@ -99,15 +140,26 @@ export function TravelingSpirits() {
           <p role="status">{text(locale, `${matches.length} spirit`, `${matches.length} spirits`)}</p>
           {!matches.length ? <Button className="button--quiet" onClick={() => narrow(() => { setQuery(''); setSeason('all') })}>{text(locale, 'Xóa bộ lọc', 'Clear filters')}</Button> : (
             <ul className="spirit-ledger">
-              {matches.slice(0, shown).map(({ spirit, visits, daysAway }) => (
-                <li key={spirit.id}>
-                  <Link to={spiritUrl(spirit.id)}>
-                    <span className="spirit-ledger__name">{spirit.name}</span>
-                    <span className="spirit-ledger__season">{seasonById.get(spirit.seasonId)!.name}</span>
-                    <span className="spirit-ledger__away">{visits.length ? text(locale, `Ghé ${visits.length} lần, vắng ${daysAway} ngày`, `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'}, away ${daysAway} days`) : text(locale, `Chưa trở lại, ${daysAway} ngày từ khi mùa kết thúc`, `Never returned, ${daysAway} days since its season`)}</span>
-                  </Link>
-                </li>
-              ))}
+              {matches.slice(0, shown).map(({ spirit, visits, daysAway }) => {
+                const seasonName = seasonById.get(spirit.seasonId)!.name
+                const liveSpirit = liveSpiritFor({ name: spirit.name, seasonId: spirit.seasonId, realm: null })
+                const liveOrigin = liveOriginFor(seasonName)
+                return (
+                  <li key={spirit.id}>
+                    <Link to={spiritUrl(spirit.id)}>
+                      <span className="spirit-ledger__who">
+                        {liveSpirit ? <SpiritFace spirit={liveSpirit} /> : null}
+                        <span className="spirit-ledger__name">{spirit.name}</span>
+                      </span>
+                      <span className="spirit-ledger__season">
+                        {liveOrigin ? <Emblem origin={liveOrigin} /> : null}
+                        <span>{seasonName}</span>
+                      </span>
+                      <span className="spirit-ledger__away">{visits.length ? text(locale, `Ghé ${visits.length} lần, vắng ${daysAway} ngày`, `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'}, away ${daysAway} days`) : text(locale, `Chưa trở lại, ${daysAway} ngày từ khi mùa kết thúc`, `Never returned, ${daysAway} days since its season`)}</span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           )}
           {shown < matches.length ? <Button className="button--quiet spirit-more" onClick={() => setShown(shown + PAGE)}>{text(locale, `Xem thêm ${Math.min(PAGE, matches.length - shown)}`, `Show ${Math.min(PAGE, matches.length - shown)} more`)}</Button> : null}

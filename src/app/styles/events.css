@@ -130,10 +130,51 @@
 .timeline-list__note { grid-column: 1 / -1; color: var(--muted); }
 .time-range { display: inline-block; white-space: nowrap; margin-right: .9rem; font-variant-numeric: tabular-nums; }
 .spirit-ledger > li { border-top: 1px solid var(--border); }
-.spirit-ledger a { padding: .75rem 0; color: var(--text); text-decoration: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: center; }
+.spirit-ledger a { padding: .65rem 0; color: var(--text); text-decoration: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: center; }
+.spirit-ledger__who { display: inline-flex; align-items: center; gap: .7rem; min-width: 0; }
+.spirit-ledger__who .face { width: 2.5rem; height: 2.5rem; }
 .spirit-ledger__name { font-weight: 600; }
-.spirit-ledger__season, .spirit-ledger__away { color: var(--muted); font-size: var(--font-small); }
+.spirit-ledger__season { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: var(--font-small); }
+.spirit-ledger__season .emblem { width: 1.55rem; height: 1.55rem; flex: none; }
+.spirit-ledger__away { color: var(--muted); font-size: var(--font-small); }
 .spirit-ledger a:hover .spirit-ledger__name { text-decoration: underline; text-underline-offset: .25em; }
+
+/* Traveling Spirit hero stage */
+.ts-stage { min-height: 29rem; padding: calc(var(--header-height) + 1.2rem) var(--page-side) 2.4rem; }
+.ts-stage .sky { --horizon: 5.5rem; --sun-x: 72%; --sun-y: 74%; }
+.ts-stage .cloud--sea { --high: 11.5rem; }
+.ts-stage .cloud--tower { --wide: 32vw; }
+.ts-stage__inner { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); align-items: end; gap: 1.5rem 3rem; max-width: 78rem; margin-inline: auto; }
+.ts-stage__copy { display: grid; gap: .6rem; align-self: center; color: var(--on-sky); text-shadow: 0 2px 16px rgba(10,8,26,.65); padding-bottom: 1.5rem; }
+.ts-stage__copy .text-link { color: var(--on-sky-soft); width: fit-content; }
+.ts-stage__copy .title { margin: 0; }
+.ts-stage__count { margin: 0; font: 480 clamp(1.25rem, 2vw, 1.75rem)/1.25 var(--font-display); color: #ffe6c4; }
+.ts-stage__sub { margin: 0; max-width: 38rem; color: var(--on-sky-soft); }
+.ts-stage__actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .5rem; }
+.ts-stage__spirit { position: relative; display: grid; justify-items: center; }
+.ts-stage__spirit::before { content: ''; position: absolute; z-index: 0; inset: 4% 8% 10%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-glow) 36%, transparent), transparent 74%); pointer-events: none; }
+.ts-stage__spirit::after { content: ''; position: absolute; z-index: 0; left: 50%; bottom: 2.1rem; width: 13rem; height: 2rem; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,232,190,.6), transparent); filter: blur(4px); pointer-events: none; }
+.ts-stage__spirit a { position: relative; z-index: 1; display: grid; justify-items: center; gap: .35rem; text-decoration: none; color: var(--on-sky); }
+.ts-stage__spirit .fitted { width: 16rem; height: 21rem; align-items: end; filter: drop-shadow(0 0 1.4rem rgba(255,226,178,.72)); transition: transform .25s var(--ease-light); }
+.ts-stage__spirit a:hover .fitted { transform: translateY(-4px); }
+.ts-stage__spirit--whole .fitted { align-items: center; }
+.ts-stage__spirit--whole .fitted__whole { width: 100%; height: 100%; display: grid; place-items: center; }
+.ts-stage__spirit--whole img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.ts-stage__name { display: inline-flex; align-items: center; gap: .55rem; padding: .35rem .9rem .35rem .5rem; border-radius: var(--round-pill); background: rgba(14,11,30,.54); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); }
+.ts-stage__name .emblem { width: 1.9rem; height: 1.9rem; }
+.ts-stage__name strong { display: block; font-size: .88rem; line-height: 1.2; }
+.ts-stage__name small { display: block; color: #ffe6c4; font-size: .75rem; }
+
+/* Archive emblems + faces */
+.archive-row__who { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.archive-row__who .emblem { width: 2.1rem; height: 2.1rem; flex: none; }
+.archive-row__who .face { width: 2.3rem; height: 2.3rem; flex: none; }
+
+@media (max-width: 899px) {
+  .ts-stage__inner { grid-template-columns: minmax(0, 1fr); }
+  .ts-stage__copy { padding-bottom: 0; }
+  .ts-stage__spirit .fitted { width: 11rem; height: 14rem; }
+}
 .visit-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-2); color: var(--muted); font-size: var(--font-small); }
 .filter-row, .channel-list { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
 .filter-row [aria-pressed='true'] { color: var(--accent-ink); background: var(--accent); }

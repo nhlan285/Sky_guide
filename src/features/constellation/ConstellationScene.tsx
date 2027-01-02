@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { playUiChime } from '../../shared/audio/uiChimes'
 import { clusters, compositionForViewport, destinations } from './celestialAtlas'
 import type { FeatureId } from './celestialAtlas'
 import { CelestialCluster } from './CelestialCluster'
@@ -29,6 +30,7 @@ export function ConstellationScene() {
     // Preserve standard link behavior for modified clicks and new tabs.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    playUiChime('star')
     travel(to, () => setSelected(feature))
   }
   const style = { '--constellation-visibility': visual.constellationVisibility } as CSSProperties

@@ -89,7 +89,8 @@
 .sky-tree { position: absolute; z-index: 3; top: calc(var(--header-height) + .8rem); right: var(--page-side); bottom: 7.4rem; width: min(54rem, 58vw); margin: 0; padding: 0; border: 0; color: var(--on-sky); --wax: #ffe6c4; --heart: #ffb0b5; --ember: #ffad83; }
 .sky-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sky-tree > svg path { fill: none; stroke: #ffe9cf; stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .6; vector-effect: non-scaling-stroke; }
-.sky-tree > svg path.lit { stroke: var(--candle); stroke-width: 3; stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 5px #ffd28a); }
+.sky-tree > svg path.lit { stroke: var(--candle); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: 0; opacity: 1; filter: drop-shadow(0 0 6px #ffd28a); animation: constellation-ignite .45s var(--ease-light) both; }
+@keyframes constellation-ignite { from { stroke-dashoffset: 100; opacity: .35; } to { stroke-dashoffset: 0; opacity: 1; } }
 .sky-tree > svg path.tree-line--row { stroke-dasharray: 3 6; opacity: .28; }
 
 .node { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: .7rem; transform: translate(-2.4rem, -50%); color: var(--on-sky); text-align: left; text-shadow: 0 1px 7px rgba(12,8,28,.95); cursor: pointer; }
@@ -168,6 +169,16 @@
 .tree-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: var(--space-3); }
 .tree-picker { max-width: 22rem; }
 
+/* Wax-run candle deficit calculator inside .tree-list */
+.candle-calc { margin-bottom: 1rem; border-radius: var(--round-card); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.candle-calc > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-height: 48px; padding: .65rem 1.1rem; font-weight: 500; cursor: pointer; }
+.candle-calc__badge { padding: .2rem .7rem; border-radius: var(--round-pill); color: var(--candle-ink); background: var(--candle); font-size: .8rem; font-weight: 600; }
+.candle-calc__badge--ok { color: #0c2c20; background: #9be5c4; }
+.candle-calc__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem 1rem; padding: .2rem 1.1rem 1.1rem; border-top: 1px solid var(--border); }
+.candle-calc__body label { display: grid; gap: .3rem; font-size: .82rem; color: var(--muted); }
+.candle-calc__body input { min-height: 44px; padding: 0 .85rem; border: 1px solid var(--border); border-radius: var(--round-pill); color: var(--text); background: var(--surface-soft); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.candle-calc__result { grid-column: 1 / -1; margin: .2rem 0 0; color: var(--text); font-size: .9rem; font-weight: 500; }
+
 .spirit-items { width: 100%; border-collapse: collapse; }
 .spirit-items :is(th, td) { padding: .6rem .75rem .6rem 0; border-top: 1px solid var(--border); text-align: left; font-weight: 400; vertical-align: baseline; }
 .spirit-items thead th { border-top: 0; color: var(--muted); font-size: var(--font-small); }
@@ -245,4 +256,5 @@
   .tree-node__light,
   .node__orb,
   .shelf__cast a { transition: none; }
+  .sky-tree > svg path.lit { animation: none; }
 }

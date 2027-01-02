@@ -148,3 +148,14 @@ export function DownloadIcon({ className = '' }: { className?: string }) {
     </svg>
   )
 }
+
+export function SoundIcon({ on, className = '' }: { on: boolean; className?: string }) {
+  return (
+    <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 10h3.5L13 6v12l-4.5-4H5Z" />
+      {on
+        ? <path d="M16.5 9.2a4.2 4.2 0 0 1 0 5.6M19 6.8a7.4 7.4 0 0 1 0 10.4" />
+        : <path d="M16.5 9.5l4 5M20.5 9.5l-4 5" />}
+    </svg>
+  )
+}
