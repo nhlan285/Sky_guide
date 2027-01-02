@@ -55,7 +55,7 @@ export function Events() {
 
   return (
     <div className="almanac-page almanac-page--calendar">
-      <DayScene now={now} zone={zone} short head={head} />
+      <DayScene now={now} zone={zone} short scrubbable head={head} />
 
       <div className="ground ground--events">
         <MonthCalendar now={now} zone={zone} day={day} onSelect={selectDay} />

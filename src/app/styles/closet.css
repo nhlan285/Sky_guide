@@ -60,10 +60,26 @@
 .rack__name input { flex: 1; min-width: 0; min-height: 44px; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--round-pill); color: var(--text); background: var(--surface-soft); font-size: .9375rem; }
 .rack__name .button { min-height: 44px; padding-inline: 1rem; }
 
+.rack__postcard { display: grid; gap: .65rem; padding: .75rem .85rem; margin-top: .45rem; border-radius: var(--round-card); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border); }
+.rack__postcard-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .88rem; }
+.rack__postcard-head > div { display: grid; gap: .08rem; }
+.rack__postcard-sky-name { color: var(--accent); font-size: .78rem; font-weight: 500; }
+.rack__postcard-close { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; transition: background-color .16s var(--ease-light), color .16s var(--ease-light); }
+.rack__postcard-close:hover,
+.rack__postcard-close:focus-visible { color: var(--text); background: var(--surface-high); }
+.rack__postcard-close .icon { width: 1.15rem; height: 1.15rem; }
+.rack__swatches { display: flex; flex-wrap: wrap; gap: .45rem; }
+.rack__swatch { width: 2.15rem; height: 2.15rem; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); cursor: pointer; transition: transform .16s var(--ease-light), box-shadow .16s var(--ease-light); }
+.rack__swatch:hover { transform: scale(1.08); }
+.rack__swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--candle), 0 0 12px color-mix(in srgb, var(--candle) 70%, transparent); transform: scale(1.08); }
+.rack__postcard-opt { display: inline-flex; align-items: center; gap: .55rem; font-size: .84rem; color: var(--muted); cursor: pointer; }
+.rack__postcard-opt input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+
 .closet__note { margin: .45rem 0 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
 
 .rack__do { display: flex; gap: .6rem; margin: .5rem -1.1rem 0; padding: .9rem 1.1rem 1.1rem; border-top: 1px solid var(--border); }
 .rack__do .button { flex: 1; padding-inline: .6rem; font-size: .9rem; white-space: nowrap; }
+.rack__do button[aria-expanded='true'] { box-shadow: inset 0 0 0 1.5px var(--candle); color: var(--accent); }
 .rack__do .button:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Ground section below the fitting room: worn item links, saved looks, classic link. */
@@ -129,9 +145,11 @@
   .slot .item-picture { width: 2.1rem; height: 2.1rem; }
   .cost { display: none; }
   .rack { padding: .8rem 1rem 0; }
-  .parts { display: flex; overflow-x: auto; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; gap: .25rem; }
+  .parts { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; gap: .3rem; }
   .parts::-webkit-scrollbar { display: none; }
-  .parts button { flex: none; width: 4.3rem; font-size: .75rem; }
+  .parts button { flex: none; width: auto; min-width: 4.4rem; padding: .35rem .65rem .45rem; white-space: nowrap; font-size: .75rem; }
+  .rack__swatches { gap: .55rem; }
+  .rack__swatch { width: 2.35rem; height: 2.35rem; }
   .rack__find { margin: .6rem 0; gap: .45rem; }
   .rack__find .field { flex: 1 1 0; min-width: 0; padding: 0 .75rem; gap: .4rem; }
   .rack__find .field input { font-size: .875rem; }

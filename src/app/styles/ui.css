@@ -134,8 +134,23 @@
 @keyframes waiting { to { background-position: -60% 0, 0 0; } }
 .empty { display: grid; justify-items: start; gap: .7rem; padding: 1.8rem; }
 .empty p { max-width: 34rem; color: var(--muted); }
+
+/* Calm sky loading skeleton (no spinner) + subtle route fade-in. */
+.scene-skeleton { min-height: 62dvh; }
+.scene-skeleton__head { height: 20rem; }
+.scene-skeleton__bars { display: grid; gap: .9rem; max-width: 32rem; padding: calc(var(--header-height) + 2.4rem) var(--page-side) 0; position: relative; z-index: 2; }
+.scene-skeleton__bar { height: 1.1rem; border-radius: var(--round-pill); background: linear-gradient(100deg, transparent 30%, rgba(255,244,230,.22) 50%, transparent 70%) 120% 0 / 240% 100%, rgba(255,244,230,.12); animation: waiting 1.5s linear infinite; }
+.scene-skeleton__bar--title { width: 62%; height: 2.5rem; }
+.scene-skeleton__bar--short { width: 42%; }
+.scene-skeleton__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; padding: 2rem var(--page-side); }
+.scene-skeleton__tile { height: 10.5rem; border-radius: var(--round-card); background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text) 10%, transparent) 50%, transparent 70%) 120% 0 / 240% 100%, var(--surface); animation: waiting 1.5s linear infinite; }
+
+.scene-main { animation: page-enter .22s var(--ease-light) both; }
+@keyframes page-enter { from { opacity: 0; } }
+.round--sound[aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--candle), 0 0 1rem color-mix(in srgb, var(--candle) 45%, transparent); color: #fff5e4; }
+
 @media (prefers-reduced-motion: reduce) {
   .button, .round, .find, .card, .stage-card, .chips button, .switch button, .top nav > a, .top__more-toggle { transition: none; }
   .button--glow:hover, .card:hover, .stage-card:hover, .card:active, .stage-card:active, .button:active, .round:active { transform: none; }
-  .card--waiting .fitted, .card--waiting span { animation: none; }
+  .card--waiting .fitted, .card--waiting span, .scene-skeleton__bar, .scene-skeleton__tile, .scene-main { animation: none; }
 }

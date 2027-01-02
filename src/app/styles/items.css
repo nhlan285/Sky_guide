@@ -28,6 +28,50 @@
 .bar .tray-chips { flex: 0 1 auto; }
 .browser__count { width: 100%; margin: -.3rem 0 0; color: var(--muted); font-size: .875rem; }
 .browser .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Standalone item detail page (/items/:id): full season sky showcase + calm ground below. */
+.item-stage { min-height: 34rem; padding: calc(var(--header-height) + 1.4rem) var(--page-side) 3.4rem; }
+.item-stage .sky { --horizon: 6.2rem; --sun-x: 28%; --sun-y: 72%; }
+.item-stage .cloud--sea { --high: 12rem; }
+.item-stage .cloud--tower { --wide: 32vw; }
+.item-stage__inner { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(16rem, 25rem) minmax(0, 1fr); align-items: center; gap: 2rem 3.5rem; max-width: 78rem; margin-inline: auto; }
+.item-stage__picture { position: relative; display: grid; place-items: center; min-height: 24rem; }
+.item-stage__picture::before { content: ''; position: absolute; inset: 12% 8% 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-glow) 36%, transparent), transparent 72%); pointer-events: none; z-index: 0; }
+.item-stage__picture::after { content: ''; position: absolute; left: 50%; bottom: .4rem; width: 13.5rem; height: 2.1rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255,233,190,.6), rgba(255,218,160,.15) 62%, transparent); filter: blur(4px); pointer-events: none; z-index: 0; }
+.item-stage__fitted { position: relative; z-index: 1; width: 100%; height: 24rem; filter: drop-shadow(0 0 1.8rem rgba(255,226,178,.72)); }
+.item-stage__skeleton { width: 16rem; height: 20rem; border-radius: var(--round-tray); background: rgba(255,245,235,.08); }
+.item-stage__facts { display: grid; gap: .75rem; align-content: center; color: var(--on-sky); text-shadow: 0 2px 16px rgba(10,8,26,.65); }
+.item-stage__back { display: inline-block; width: fit-content; color: var(--on-sky-soft); font-size: .9rem; text-decoration: none; }
+.item-stage__back:hover { color: #fff; text-decoration: underline; }
+.item-stage__eyebrow { margin: 0; color: #ffe6c4; font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.item-stage__facts .title { margin: 0; font-size: clamp(2.1rem, 3.6vw, 3.4rem); }
+.item-stage__spirit { display: inline-flex; align-items: center; gap: .85rem; width: fit-content; padding: .45rem 1.05rem .45rem .5rem; border-radius: var(--round-pill); color: var(--on-sky); background: rgba(14,11,30,.46); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,235,215,.22); text-decoration: none; transition: background .2s var(--ease-light), transform .2s var(--ease-light); }
+.item-stage__spirit:hover { background: rgba(24,18,48,.66); transform: translateY(-1px); }
+.item-stage__spirit .emblem { width: 2.6rem; height: 2.6rem; }
+.item-stage__spirit strong { display: block; font-size: .95rem; font-weight: 600; line-height: 1.25; }
+.item-stage__spirit small { display: block; color: var(--on-sky-soft); font-size: .8rem; }
+.item-stage__cost { display: inline-flex; align-items: center; gap: .45rem; margin: .25rem 0 .4rem; font: 480 1.65rem/1.2 var(--font-display); color: #fff4df; }
+.item-stage__cost .icon { width: 1.25rem; height: 1.25rem; color: var(--candle); }
+.sky-ui--light .item-stage__spirit { background: rgba(17,50,82,.56); }
+
+.ground--item-detail { display: grid; gap: 1.8rem; padding-top: 2rem; padding-bottom: 3rem; }
+.item-siblings h2 { margin: 0 0 .9rem; }
+.item-siblings__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
+.item-siblings__link { display: grid; text-decoration: none; }
+.item-siblings__link .stage-card { height: 100%; }
+
+@media (max-width: 1099px) {
+  .item-stage__inner { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); gap: 1.6rem 2rem; }
+  .item-stage__fitted { height: 19rem; }
+  .item-siblings__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .item-stage { min-height: 0; padding-bottom: 2.4rem; }
+  .item-stage__inner { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .item-stage__picture { min-height: 14rem; }
+  .item-stage__fitted { height: 15rem; }
+  .item-siblings__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .ground--items .tray-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 
 /* Item panel modal enhancements (spirit link + sibling items + candle prices). */

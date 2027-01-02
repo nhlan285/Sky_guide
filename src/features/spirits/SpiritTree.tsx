@@ -8,7 +8,9 @@ import { itemByLegacy, pictureUrl } from '../../data/live/catalog'
 import { layoutTree, paymentOf, toBuy, totalOf } from '../../data/spiritTrees/model'
 import type { NodeType, TreeSpirit, TreeVariant } from '../../data/spiritTrees/model'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { playUiChime } from '../../shared/audio/uiChimes'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
+import { CloseIcon } from '../../shared/ui/Icons'
 import { Button } from '../../shared/ui/primitives'
 import { choose, text } from '../almanac/copy'
 import type { Pair } from '../almanac/copy'
@@ -26,6 +28,28 @@ const variantWords: Record<TreeVariant, Pair> = {
 }
 
 const plainNodeTypes = new Set<NodeType>(['blessing', 'heart', 'seasonal-heart', 'wing-buff', 'quest', 'trust', 'dye', 'spell'])
+const WALLET_KEY = 'sky-guide-wallet'
+interface Wallet { candles: number; hearts: number; ascended: number }
+function readWallet(): Wallet {
+  try {
+    if (typeof localStorage === 'undefined') return { candles: 0, hearts: 0, ascended: 0 }
+    const raw = JSON.parse(localStorage.getItem(WALLET_KEY) ?? 'null') as Partial<Wallet> | null
+    return {
+      candles: Math.max(0, Math.floor(Number(raw?.candles) || 0)),
+      hearts: Math.max(0, Math.floor(Number(raw?.hearts) || 0)),
+      ascended: Math.max(0, Math.floor(Number(raw?.ascended) || 0)),
+    }
+  } catch {
+    return { candles: 0, hearts: 0, ascended: 0 }
+  }
+}
+function saveWallet(next: Wallet) {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(WALLET_KEY, JSON.stringify(next))
+  } catch {
+    // ignore storage quota / private mode failures
+  }
+}
 
 /** One spirit's tree as a constellation in the sky: tap what you want and the path below it lights up. */
 export function SpiritTree({
@@ -48,7 +72,20 @@ export function SpiritTree({
   const seasonRuns = spirit.seasonId !== null && Date.parse(seasonById.get(spirit.seasonId)!.endsAt) > now
   const [variant, setVariant] = useState<TreeVariant>(seasonRuns || !spirit.trees.some(value => value.variant === 'return') ? spirit.trees[0].variant : 'return')
   const [mode, setMode] = useState<'want' | 'own'>('want')
+  const [wallet, setWallet] = useState<Wallet>(() => readWallet())
+  const [stageCalcOpen, setStageCalcOpen] = useState(false)
   useEffect(() => { if (preselected) scene.current?.querySelector(`[data-item="${preselected}"]`)?.scrollIntoView({ block: 'center' }) }, [preselected])
+  function updateWallet(patch: Partial<Wallet>) {
+    setWallet(prev => {
+      const next = {
+        candles: Math.max(0, Math.min(99999, Math.floor(patch.candles ?? prev.candles) || 0)),
+        hearts: Math.max(0, Math.min(99999, Math.floor(patch.hearts ?? prev.hearts) || 0)),
+        ascended: Math.max(0, Math.min(99999, Math.floor(patch.ascended ?? prev.ascended) || 0)),
+      }
+      saveWallet(next)
+      return next
+    })
+  }
 
   const tree = spirit.trees.find(value => value.variant === variant)!, { rows, nodes, links } = layoutTree(tree)
   const owned = new Set(marks.owned), wanted = new Set(marks.wanted), buying = toBuy(tree, wanted, owned)
@@ -91,9 +128,49 @@ export function SpiritTree({
     </div>
   )
 
+  const targetCosts = totalOf(buying.length ? buying : left)
+  const needCandles = targetCosts.find(c => c.currency === 'candles')?.amount ?? 0
+  const needHearts = targetCosts.find(c => c.currency === 'hearts')?.amount ?? 0
+  const needAscended = targetCosts.find(c => c.currency === 'ascendedCandles')?.amount ?? 0
+  const shortCandles = Math.max(0, needCandles - wallet.candles)
+  const shortHearts = Math.max(0, needHearts - wallet.hearts)
+  const shortAscended = Math.max(0, needAscended - wallet.ascended)
+  const farmDays = shortCandles > 0 ? Math.ceil(shortCandles / 18) : 0
+  const hasAnyNeed = needCandles > 0 || needHearts > 0 || needAscended > 0
+
+  const calcBody = (
+    <div className="candle-calc__body">
+      <label>
+        <span>{text(locale, 'Nến đang có', 'Candles owned')}</span>
+        <input type="number" min="0" max="99999" inputMode="numeric" value={wallet.candles} onChange={event => updateWallet({ candles: Number(event.target.value) })} />
+      </label>
+      {needHearts > 0 ? (
+        <label>
+          <span>{text(locale, 'Tim đang có', 'Hearts owned')}</span>
+          <input type="number" min="0" max="99999" inputMode="numeric" value={wallet.hearts} onChange={event => updateWallet({ hearts: Number(event.target.value) })} />
+        </label>
+      ) : null}
+      {needAscended > 0 ? (
+        <label>
+          <span>{text(locale, 'Nến thăng hoa đang có', 'Ascended owned')}</span>
+          <input type="number" min="0" max="99999" inputMode="numeric" value={wallet.ascended} onChange={event => updateWallet({ ascended: Number(event.target.value) })} />
+        </label>
+      ) : null}
+      <p className="candle-calc__result">
+        {shortCandles === 0 && shortHearts === 0 && shortAscended === 0
+          ? text(locale, 'Bạn đã đủ toàn bộ tài nguyên cho phần đã chọn trên cây này.', 'You already have enough currency for your current selection.')
+          : [
+              shortCandles > 0 ? text(locale, `Còn thiếu ${shortCandles} nến (~${farmDays} ngày chạy sáp, ước tính 18 nến/ngày)`, `Need ${shortCandles} more candles (~${farmDays} wax-run ${farmDays === 1 ? 'day' : 'days'} at ~18/day)`) : '',
+              shortHearts > 0 ? text(locale, `${shortHearts} tim`, `${shortHearts} hearts`) : '',
+              shortAscended > 0 ? text(locale, `${shortAscended} nến thăng hoa`, `${shortAscended} ascended candles`) : '',
+            ].filter(Boolean).join(' · ')}
+      </p>
+    </div>
+  )
+
   const sumContent = (
-    <div className="tree-sum" role="status" aria-live="polite">
-      <div className="tree-sum__copy">
+    <div className="tree-sum">
+      <div className="tree-sum__copy" role="status" aria-live="polite">
         {buying.length ? (
           <>
             {totalOf(buying).length ? <Costs costs={totalOf(buying)} named /> : <strong>{text(locale, 'Không tốn nến', 'No candles needed')}</strong>}
@@ -114,25 +191,70 @@ export function SpiritTree({
         )}
       </div>
       {stage ? (
-        <div className="tree-sum__do">
-          <button
-            type="button"
-            className="button button--quiet"
-            disabled={!left.length || buying.length === left.length}
-            onClick={() => update({ ...marks, wanted: [...new Set([...marks.wanted, ...left.map(({ itemId }) => itemId)])] })}
-          >
-            {text(locale, 'Chọn cả cây', 'Pick the whole tree')}
-          </button>
-          <Link className="button button--glow" to={wardrobeTo}>
-            {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
-          </Link>
-        </div>
+        <>
+          <div className="tree-sum__do">
+            {hasAnyNeed ? (
+              <button
+                type="button"
+                className="button button--quiet tree-sum__calc-toggle"
+                aria-expanded={stageCalcOpen}
+                onClick={() => setStageCalcOpen(open => !open)}
+              >
+                {shortCandles > 0
+                  ? text(locale, `≈ ${farmDays} ngày sáp`, `≈ ${farmDays}d wax`)
+                  : shortHearts === 0 && shortAscended === 0 && (wallet.candles > 0 || wallet.hearts > 0 || wallet.ascended > 0)
+                    ? text(locale, 'Đủ nến', 'Ready')
+                    : text(locale, 'Tính ngày sáp', 'Wax calc')}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="button button--quiet"
+              disabled={!left.length || buying.length === left.length}
+              onClick={() => update({ ...marks, wanted: [...new Set([...marks.wanted, ...left.map(({ itemId }) => itemId)])] })}
+            >
+              {text(locale, 'Chọn cả cây', 'Pick the whole tree')}
+            </button>
+            <Link className="button button--glow" to={wardrobeTo}>
+              {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
+            </Link>
+          </div>
+          {stageCalcOpen && hasAnyNeed ? (
+            <div className="candle-calc-pop" role="region" aria-label={text(locale, 'Tính ngày chạy sáp', 'Wax-run calculator')}>
+              <div className="candle-calc-pop__head">
+                <strong>{text(locale, 'Tính ngày chạy sáp', 'Wax-run calculator')}</strong>
+                <button
+                  type="button"
+                  className="candle-calc-pop__close"
+                  aria-label={text(locale, 'Đóng', 'Close')}
+                  onClick={() => setStageCalcOpen(false)}
+                >
+                  <CloseIcon />
+                </button>
+              </div>
+              {calcBody}
+            </div>
+          ) : null}
+        </>
       ) : null}
     </div>
   )
 
   const listContent = (
     <div className="tree-list">
+      {hasAnyNeed ? (
+        <details className="candle-calc">
+          <summary>
+            <span>{text(locale, 'Tính ngày chạy sáp theo nến bạn đang có', 'Estimate wax-run days from your current candles')}</span>
+            {shortCandles > 0
+              ? <strong className="candle-calc__badge">{text(locale, `Thiếu ${shortCandles} nến (≈ ${farmDays} ngày)`, `Need ${shortCandles} candles (≈ ${farmDays}d)`)}</strong>
+              : shortHearts === 0 && shortAscended === 0 && (wallet.candles > 0 || wallet.hearts > 0 || wallet.ascended > 0)
+                ? <strong className="candle-calc__badge candle-calc__badge--ok">{text(locale, 'Đủ nến rồi', 'Ready to unlock')}</strong>
+                : null}
+          </summary>
+          {calcBody}
+        </details>
+      ) : null}
       {buying.length ? (
         <ol className="tree-buying">
           {buying.map(entry => {
@@ -205,6 +327,7 @@ export function SpiritTree({
                       return (
                         <path
                           key={to.entry.id}
+                          pathLength={100}
                           className={isLit ? 'lit' : undefined}
                           d={`M${x1} ${y1.toFixed(1)}Q${x1} ${y2.toFixed(1)} ${x2} ${y2.toFixed(1)}`}
                         />
@@ -235,7 +358,10 @@ export function SpiritTree({
                     className="visually-hidden"
                     checked={mode === 'want' ? on : has}
                     disabled={mode === 'want' && has}
-                    onChange={() => update(mode === 'want' ? toggleWanted(marks, tree, entry.itemId, on) : toggleOwned(marks, tree, entry.itemId))}
+                    onChange={() => {
+                      playUiChime('candle')
+                      update(mode === 'want' ? toggleWanted(marks, tree, entry.itemId, on) : toggleOwned(marks, tree, entry.itemId))
+                    }}
                   />
                   <span className="node__orb">
                     {liveItem?.picture ? (

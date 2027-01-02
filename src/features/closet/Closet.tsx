@@ -7,6 +7,7 @@ import { itemById, itemByLegacy, originById } from '../../data/live/catalog'
 import type { LiveItem } from '../../data/live/catalog'
 import { wornById } from '../../data/live/wear'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { playUiChime } from '../../shared/audio/uiChimes'
 import { BookmarkIcon, CloseIcon, DiceIcon, DownloadIcon, FlipIcon, SearchIcon, ShareIcon, UndoIcon } from '../../shared/ui/Icons'
 import { CategoryGlyph } from '../items/CategoryGlyph'
 import { ItemPicture } from '../stage/ItemCard'
@@ -24,6 +25,16 @@ import { partName, partShortName } from './words'
 const starter: Look = tidyLook([2304, 176, 1780])
 const askedItem = (value: string | null): LiveItem | undefined => value ? itemByLegacy.get(value) ?? (/^\d{1,6}$/.test(value) ? itemById.get(Number(value)) : undefined) : undefined
 const sameLook = (a: Look, b: Look) => a.length === b.length && a.every((id, index) => id === b[index])
+
+const postcardSkies: readonly { id: string; vi: string; en: string; sky?: readonly string[] }[] = [
+  { id: 'auto', vi: 'Theo áo choàng', en: 'Match look' },
+  { id: 'season-enchantment', vi: 'Hoàng hôn Enchantment', en: 'Enchantment dusk' },
+  { id: 'season-aurora', vi: 'Ánh cực quang AURORA', en: 'AURORA' },
+  { id: 'season-abyss', vi: 'Biển sâu Abyss', en: 'Abyss' },
+  { id: 'season-sanctuary', vi: 'Sanctuary', en: 'Sanctuary' },
+  { id: 'season-shattering', vi: 'Bão Shattering', en: 'Shattering' },
+  { id: 'night', vi: 'Đêm sao', en: 'Starry night', sky: ['#090f28', '#1c2b5e', '#4f5e9c', '#c3d5f2', '#20264a'] },
+]
 
 const partCategory: Record<Part, Category> = {
   outfit: 'outfit',
@@ -53,19 +64,26 @@ function ClosetPage() {
   })
   const [past, setPast] = useState<Look[]>([]), [side, setSide] = useState<Side>('front'), [part, setPart] = useState<Part>(() => { const asked = askedItem(params.get('item')); return asked && partOf(asked) || 'cape' })
   const [query, setQuery] = useState(''), [origin, setOrigin] = useState<string | null>(null), [picking, setPicking] = useState(false), [note, setNote] = useState(''), [missing, setMissing] = useState(0), [name, setName] = useState(''), [naming, setNaming] = useState(false)
+  const [postcardOpen, setPostcardOpen] = useState(false), [postcardSky, setPostcardSky] = useState('auto'), [postcardCaption, setPostcardCaption] = useState(true)
   const [unknown] = useState(() => params.has('item') && !askedItem(params.get('item')) || params.has('look') && !lookFromText(params.get('look')).length)
   const tabs = useRef<HTMLDivElement>(null), nameInput = useRef<HTMLInputElement>(null), noteMissing = useCallback((count: number) => setMissing(count), [])
 
   // The address is a way in, not the place where the look lives.
   useEffect(() => { if (params.has('look') || params.has('item')) setParams(new URLSearchParams(), { replace: true, preventScrollReset: true }) }, [params, setParams])
   useEffect(() => {
-    const row = tabs.current, tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2
+    const row = tabs.current, btn = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !btn) return
+    const outLeft = btn.offsetLeft < row.scrollLeft + 12
+    const outRight = btn.offsetLeft + btn.offsetWidth > row.scrollLeft + row.clientWidth - 12
+    if (outLeft || outRight) {
+      row.scrollLeft = Math.max(0, btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2)
+    }
   }, [part])
   useEffect(() => { if (naming) nameInput.current?.focus() }, [naming])
 
   const wear = (next: Look) => {
     if (sameLook(next, look)) return
+    playUiChime('soft')
     setPast(before => [...before.slice(-29), look]); setLook(next); setNote('')
     setStored(storage.write({ ...storage.read().value, draft: [...next] }))
   }
@@ -78,7 +96,27 @@ function ClosetPage() {
   const worn = look.map(id => itemById.get(id)!)
   const skyOriginId = (inPart(look, 'cape') ?? inPart(look, 'outfit'))?.origin ?? 'season-enchantment'
   const sky = skyOf({ id: skyOriginId })
-  const skyStyle = useMemo(() => skyVars({ id: skyOriginId }) as CSSProperties, [skyOriginId])
+  const activePostcardSky = postcardSkies.find(entry => entry.id === postcardSky) ?? postcardSkies[0]
+  const skyStyle = useMemo(() => {
+    if (postcardOpen && postcardSky !== 'auto') {
+      const preset = postcardSkies.find(entry => entry.id === postcardSky)
+      if (preset?.sky) {
+        const [top, middle, low, glow, ground] = preset.sky
+        return {
+          '--sky-top': top,
+          '--sky-middle': middle,
+          '--sky-low': low,
+          '--sky-glow': glow,
+          '--sky-ground': ground,
+          '--cloud-light': `color-mix(in srgb, ${glow} 72%, #fff)`,
+          '--cloud-shade': `color-mix(in srgb, ${middle} 74%, ${low})`,
+        } as CSSProperties
+      }
+      const presetOrigin = originById.get(postcardSky)
+      return skyVars(presetOrigin ?? { id: postcardSky }) as CSSProperties
+    }
+    return skyVars({ id: skyOriginId }) as CSSProperties
+  }, [postcardOpen, postcardSky, skyOriginId])
 
   const choices = useMemo(() => {
     const all = itemsForPart(part).filter(item => !origin || item.origin === origin)
@@ -100,12 +138,21 @@ function ClosetPage() {
     try { await navigator.clipboard.writeText(url); setNote(say(locale, 'Đã chép liên kết bộ này.', 'Link to this look copied.')) }
     catch { setNote(`${say(locale, 'Chép liên kết này:', 'Copy this link:')} ${url}`) }
   }
-  const download = async () => {
+  const download = async (withCard = postcardCaption) => {
     try {
-      const url = URL.createObjectURL(await drawFigure(side === 'back' ? backLayers : frontLayers, sky)), link = document.createElement('a')
+      const preset = postcardSkies.find(entry => entry.id === postcardSky)
+      const chosenSky = preset?.sky ?? (postcardSky === 'auto' ? sky : skyOf({ id: postcardSky }))
+      const blob = await drawFigure(side === 'back' ? backLayers : frontLayers, chosenSky, {
+        showCard: withCard,
+        title: name.trim() || say(locale, 'Trang phục Sky Guide', 'Sky Guide Look'),
+        items: worn.map(item => item.name),
+        totalText: prices.join(' + '),
+      })
+      const url = URL.createObjectURL(blob), link = document.createElement('a')
       link.href = url; link.download = 'sky-guide-look.png'; link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
-      setNote(say(locale, 'Đã tạo ảnh bộ này.', 'Picture of this look created.'))
+      setPostcardOpen(false)
+      setNote(say(locale, 'Đã tạo ảnh kỷ niệm bộ này.', 'Postcard picture of this look created.'))
     } catch { setNote(say(locale, 'Chưa tạo được ảnh. Kiểm tra mạng rồi thử lại.', 'The picture could not be made. Check your connection and try again.')) }
   }
 
@@ -281,10 +328,50 @@ function ClosetPage() {
             </form>
           ) : null}
 
+          {postcardOpen ? (
+            <div className="rack__postcard" role="region" aria-label={say(locale, 'Tùy chỉnh ảnh tải về', 'Postcard export options')}>
+              <div className="rack__postcard-head">
+                <div>
+                  <strong>{say(locale, 'Ảnh kỷ niệm Sky Postcard', 'Sky Postcard')}</strong>
+                  <span className="rack__postcard-sky-name">{locale === 'vi' ? activePostcardSky.vi : activePostcardSky.en}</span>
+                </div>
+                <button type="button" className="rack__postcard-close" onClick={() => setPostcardOpen(false)} aria-label={say(locale, 'Đóng', 'Close')}>
+                  <CloseIcon />
+                </button>
+              </div>
+              <div className="rack__swatches" role="group" aria-label={say(locale, 'Chọn nền trời', 'Pick sky backdrop')}>
+                {postcardSkies.map(entry => {
+                  const preview = entry.sky ?? (entry.id === 'auto' ? sky : skyOf({ id: entry.id }))
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className="rack__swatch"
+                      aria-pressed={postcardSky === entry.id}
+                      title={locale === 'vi' ? entry.vi : entry.en}
+                      style={{ background: `linear-gradient(${preview[0]}, ${preview[2]}, ${preview[3]})` }}
+                      onClick={() => setPostcardSky(entry.id)}
+                    >
+                      <span className="visually-hidden">{locale === 'vi' ? entry.vi : entry.en}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              <label className="rack__postcard-opt">
+                <input type="checkbox" checked={postcardCaption} onChange={event => setPostcardCaption(event.target.checked)} />
+                <span>{say(locale, 'In kèm tên món và tổng nến lên ảnh', 'Include item names and candle total')}</span>
+              </label>
+              <button type="button" className="button button--glow" onClick={() => void download(postcardCaption)}>
+                <DownloadIcon />
+                {say(locale, 'Xuất ảnh PNG', 'Export PNG')}
+              </button>
+            </div>
+          ) : null}
+
           {statusText ? <p className="closet__note" role="status">{statusText}</p> : null}
 
           <div className="rack__do">
-            <button type="button" className="button button--glow" onClick={() => naming ? save() : setNaming(true)} disabled={!look.length}>
+            <button type="button" className="button button--glow" onClick={() => { setPostcardOpen(false); if (naming) save(); else setNaming(true) }} disabled={!look.length}>
               <BookmarkIcon />
               {say(locale, 'Lưu bộ này', 'Save this look')}
             </button>
@@ -292,7 +379,7 @@ function ClosetPage() {
               <ShareIcon />
               {say(locale, 'Chép liên kết', 'Copy link')}
             </button>
-            <button type="button" className="button button--quiet" onClick={() => void download()}>
+            <button type="button" className="button button--quiet" aria-expanded={postcardOpen} onClick={() => { setNaming(false); setPostcardOpen(open => !open) }}>
               <DownloadIcon />
               {say(locale, 'Tải ảnh', 'Download picture')}
             </button>

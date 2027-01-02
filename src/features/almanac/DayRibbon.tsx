@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Sky } from '../../app/scenery/Sky'
 import type { Occurrence } from '../../data/schedule/rules'
@@ -39,16 +39,22 @@ function useDayTrack(now: number, zone: string, locale: 'vi' | 'en') {
 /**
  * Full-bleed 24-hour landscape sky used at the top of Explore and Sky Calendar.
  */
-export const DayScene = memo(function DayScene({ now, zone, short = false, head }: { now: number; zone: string; short?: boolean; head: ReactNode }) {
+export const DayScene = memo(function DayScene({ now, zone, short = false, scrubbable = false, head }: { now: number; zone: string; short?: boolean; scrubbable?: boolean; head: ReactNode }) {
   const { locale } = useLocale()
-  const { wallHour, start, share, shards, hours, hour, daytime, range, summary } = useDayTrack(now, zone, locale)
+  const [offsetHours, setOffsetHours] = useState(0)
+  const [activeShard, setActiveShard] = useState<number | null>(null)
+  const { wallHour, start, share, shards, hours, daytime, range, summary } = useDayTrack(now, zone, locale)
   const orbit = Array.from({ length: 97 }, (_, index) => start + index * 15 * MINUTE)
     .map((epoch, index) => `${index ? 'L' : 'M'}${(index / 96 * 100).toFixed(2)} ${sceneOrbitY(wallHour(epoch)).toFixed(2)}`).join('')
   const gradient = `linear-gradient(90deg, ${hours.map((value, index) => `${skyBandTone(wallHour(value))} ${((index + .5) / 24 * 100).toFixed(1)}%`).join(', ')})`
-  const nowShare = share(now)
-  const nowTop = sceneOrbitY(hour)
+  const previewEpoch = now + offsetHours * HOUR
+  const previewHour = wallHour(previewEpoch)
+  const previewDaytime = previewHour >= 6 && previewHour < 18
+  const nowShare = Math.min(98, Math.max(2, share(previewEpoch)))
+  const nowTop = sceneOrbitY(previewHour)
+  const activeHit = offsetHours > 0 ? shards.find(shard => previewEpoch >= shard.start && previewEpoch < shard.end!) : undefined
   return (
-    <section className={`scene scene--melts day${short ? ' day--short' : ''}`}>
+    <section className={`scene scene--melts day${short ? ' day--short' : ''}${scrubbable ? ' day--scrub' : ''}`}>
       <Sky>
         <div className="day__hours" style={{ background: gradient }} />
         <svg className="day__orbit" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
@@ -58,24 +64,67 @@ export const DayScene = memo(function DayScene({ now, zone, short = false, head 
       <div className="intro day__head">{head}</div>
       <div className="day__track" role="img" aria-label={`${text(locale, '24 giờ tới', 'The next 24 hours')}. ${summary}.`}>
         <div className="now" style={{ '--at': `${nowShare.toFixed(2)}%`, '--up': `${nowTop.toFixed(1)}%` } as CSSProperties}>
-          <i className={daytime ? 'now__orb now__orb--sun' : 'now__orb now__orb--moon'} />
+          <i className={(offsetHours ? previewDaytime : daytime) ? 'now__orb now__orb--sun' : 'now__orb now__orb--moon'} />
         </div>
         {shards.map(value => {
           const mid = (share(value.start) + share(value.end!)) / 2
-          const clamped = Math.min(95, Math.max(5, mid))
+          const clamped = Math.min(93, Math.max(7, mid))
+          const edgeClass = clamped <= 15 ? ' fall--edge-start' : clamped >= 85 ? ' fall--edge-end' : ''
+          const isOpen = activeShard === value.start
+          const isHot = previewEpoch >= value.start && previewEpoch < value.end!
           return (
-            <div key={value.start} className={`fall fall--${value.strong ? 'red' : 'black'}`} style={{ '--at': `${clamped.toFixed(2)}%` } as CSSProperties} title={range(value)}>
+            <button
+              key={value.start}
+              type="button"
+              className={`fall fall--${value.strong ? 'red' : 'black'}${edgeClass}${isOpen ? ' is-open' : ''}${isHot ? ' is-active-window' : ''}`}
+              style={{ '--at': `${clamped.toFixed(2)}%` } as CSSProperties}
+              aria-expanded={isOpen}
+              title={range(value)}
+              onClick={() => setActiveShard(isOpen ? null : value.start)}
+            >
               <span>{clock(value.start, zone, locale)}</span>
               <ShardGem strong={value.strong} />
-            </div>
+              <span className="fall__tip" role="tooltip">
+                <strong>{value.strong ? text(locale, 'Mảnh đỏ', 'Red shard') : text(locale, 'Mảnh đen', 'Black shard')}</strong>
+                <span>{range(value)}</span>
+              </span>
+            </button>
           )
         })}
         <div className="hours">
           {hours.filter((_, index) => index % 3 === 1).map(value => (
-            <span key={value} style={{ '--at': `${share(value).toFixed(3)}%` } as CSSProperties}>{clock(value, zone, locale)}</span>
+            <span key={value} style={{ '--at': `${Math.min(94, Math.max(6, share(value))).toFixed(3)}%` } as CSSProperties}>{clock(value, zone, locale)}</span>
           ))}
         </div>
       </div>
+      {scrubbable ? (
+        <div className="day__scrubber">
+          <label htmlFor="sky-time-scrub">
+            <span>{offsetHours === 0 ? text(locale, 'Trượt xem 24h tới', 'Scrub next 24h') : text(locale, `+${offsetHours} giờ (${clock(previewEpoch, zone, locale)})`, `+${offsetHours}h (${clock(previewEpoch, zone, locale)})`)}</span>
+            <input
+              id="sky-time-scrub"
+              type="range"
+              min="0"
+              max="23"
+              step="1"
+              value={offsetHours}
+              onChange={event => setOffsetHours(Number(event.target.value))}
+            />
+          </label>
+          {offsetHours > 0 ? (
+            <>
+              <span className={`day__scrubber-state${activeHit ? (activeHit.strong ? ' day__scrubber-state--red' : ' day__scrubber-state--black') : ''}`}>
+                {activeHit
+                  ? (activeHit.strong ? text(locale, 'Mảnh đỏ đang rơi', 'Red shard') : text(locale, 'Mảnh đen đang rơi', 'Black shard'))
+                  : text(locale, 'Trời yên', 'Clear sky')}
+              </span>
+              <button type="button" className="day__scrubber-reset" onClick={() => setOffsetHours(0)}>
+                {text(locale, 'Hiện tại', 'Now')}
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   )
 })

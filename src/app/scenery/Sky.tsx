@@ -22,10 +22,10 @@ const staticStars: readonly StarDot[] = (() => {
 })()
 
 const fourPointStars: readonly { x: number; y: number; s: number }[] = [
-  { x: 905, y: 62, s: 8 },
+  { x: 905, y: 122, s: 7.5 },
   { x: 78, y: 207, s: 7 },
   { x: 1334, y: 314, s: 8 },
-  { x: 652, y: 99, s: 5 },
+  { x: 652, y: 112, s: 5 },
   { x: 1164, y: 220, s: 6 },
   { x: 432, y: 257, s: 5 },
 ]
@@ -59,6 +59,17 @@ const DiamondSparkles = memo(function DiamondSparkles({ opacity }: { opacity: nu
   )
 })
 
+const lightMotes: readonly { x: string; d: string; dur: string; s: string }[] = [
+  { x: '9%', d: '-2.1s', dur: '11s', s: '3px' },
+  { x: '19%', d: '-7.4s', dur: '13s', s: '2.5px' },
+  { x: '31%', d: '-4.2s', dur: '10s', s: '3.5px' },
+  { x: '44%', d: '-8.6s', dur: '14s', s: '2.5px' },
+  { x: '56%', d: '-1.5s', dur: '12s', s: '3px' },
+  { x: '68%', d: '-5.8s', dur: '10.5s', s: '3.5px' },
+  { x: '79%', d: '-3.3s', dur: '13.5s', s: '2.5px' },
+  { x: '88%', d: '-9.2s', dur: '11.5s', s: '3px' },
+]
+
 export interface SkyProps {
   stars?: 'svg' | 'canvas' | 'none'
   visual?: SkyVisualState
@@ -67,6 +78,7 @@ export interface SkyProps {
   drift?: boolean
   sun?: boolean
   ground?: boolean
+  motes?: boolean
   children?: ReactNode
 }
 
@@ -78,6 +90,7 @@ export function Sky({
   drift = true,
   sun = true,
   ground = true,
+  motes = drift,
   children,
 }: SkyProps) {
   const stripClass = drift ? ' cloud--strip' : ''
@@ -91,6 +104,7 @@ export function Sky({
       ) : stars === 'svg' ? (
         <StaticStars />
       ) : null}
+      {motes ? <div className="sky__meteor" /> : null}
       <div className={`cloud cloud--veil${stripClass}`}>
         <i className="cloud__body" />
         <i className="cloud__light" />
@@ -113,6 +127,13 @@ export function Sky({
         <i className="cloud__body" />
         <i className="cloud__light" />
       </div>
+      {motes ? (
+        <div className="sky__motes">
+          {lightMotes.map((mote, index) => (
+            <i key={index} style={{ left: mote.x, width: mote.s, height: mote.s, animationDelay: mote.d, animationDuration: mote.dur }} />
+          ))}
+        </div>
+      ) : null}
       {ground ? <div className="sky__ground" /> : null}
       {mist ? (
         <div className={`cloud cloud--mist${stripClass}`}>

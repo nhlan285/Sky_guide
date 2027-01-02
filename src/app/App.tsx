@@ -3,7 +3,8 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 're
 import { Hub } from '../features/hub/Hub'
 import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
-import { CalendarIcon, ExploreIcon, ItemsIcon, SearchIcon, SeasonsIcon, WardrobeIcon } from '../shared/ui/Icons'
+import { CalendarIcon, ExploreIcon, ItemsIcon, SearchIcon, SeasonsIcon, SoundIcon, WardrobeIcon } from '../shared/ui/Icons'
+import { playUiChime, readUiSoundEnabled, writeUiSoundEnabled } from '../shared/audio/uiChimes'
 import { Sky } from './scenery/Sky'
 import { ConstellationLanding } from '../features/constellation/ConstellationLanding'
 import { SkyAtmosphere } from '../features/constellation/SkyAtmosphere'
@@ -40,6 +41,7 @@ export const moreLinks = [
 
 function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false)
+  const [soundOn, setSoundOn] = useState(() => readUiSoundEnabled())
   const moreButton = useRef<HTMLButtonElement>(null), more = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const { locale, setLocale, t } = useLocale()
@@ -55,6 +57,13 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
       setMoreOpen(false)
       moreButton.current?.focus()
     }
+  }
+
+  function toggleSound() {
+    const next = !soundOn
+    setSoundOn(next)
+    writeUiSoundEnabled(next)
+    if (next) playUiChime('star', true)
   }
 
   const nextLocale = locale === 'vi' ? 'en' : 'vi'
@@ -79,6 +88,16 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         <button type="button" className="find" aria-label={t('nav.searchPlaceholder')} onClick={onOpenSearch}>
           <SearchIcon />
           <span>{t('nav.searchPlaceholder')}</span>
+        </button>
+        <button
+          type="button"
+          className="round round--sound"
+          aria-pressed={soundOn}
+          title={locale === 'vi' ? (soundOn ? 'Tắt âm chuông giao diện' : 'Bật âm chuông Sky nhẹ') : (soundOn ? 'Mute UI chimes' : 'Enable subtle Sky chimes')}
+          aria-label={locale === 'vi' ? (soundOn ? 'Tắt âm chuông giao diện' : 'Bật âm chuông Sky nhẹ') : (soundOn ? 'Mute UI chimes' : 'Enable subtle Sky chimes')}
+          onClick={toggleSound}
+        >
+          <SoundIcon on={soundOn} />
         </button>
         <SkyControls iconOnly />
         <button type="button" className="round" lang={locale} aria-label={`${t('sky.language')}: ${t(`lang.${locale}`)}`} onClick={() => setLocale(nextLocale)}>
@@ -190,12 +209,34 @@ function Footer() {
   )
 }
 
+function SceneSkeleton({ label }: { label: string }) {
+  return (
+    <div className="scene-skeleton" role="status" aria-label={label}>
+      <section className="scene scene--melts scene-skeleton__head">
+        <Sky drift={false} towers={false} mist={false} />
+        <div className="scene-skeleton__bars">
+          <div className="scene-skeleton__bar scene-skeleton__bar--title" />
+          <div className="scene-skeleton__bar" />
+          <div className="scene-skeleton__bar scene-skeleton__bar--short" />
+        </div>
+      </section>
+      <div className="scene-skeleton__grid" aria-hidden="true">
+        <div className="scene-skeleton__tile" />
+        <div className="scene-skeleton__tile" />
+        <div className="scene-skeleton__tile" />
+        <div className="scene-skeleton__tile" />
+      </div>
+    </div>
+  )
+}
+
 /** The season stage fills the window and keeps its own title, place and focus while seasons change. */
 const isSeasons = (pathname: string) => pathname === '/seasons' || pathname.startsWith('/seasons/')
 const isSceneRoute = (pathname: string) =>
   isSeasons(pathname) ||
   pathname === '/hub' ||
   pathname === '/items' ||
+  pathname.startsWith('/items/') ||
   pathname === '/wardrobe' ||
   pathname === '/spirits' ||
   pathname.startsWith('/spirits/') ||
@@ -207,7 +248,7 @@ const isSceneRoute = (pathname: string) =>
   pathname === '/media' ||
   pathname === '/traveling-spirits' ||
   pathname === '/about' ||
-  (!pathname.startsWith('/items/') && !pathname.startsWith('/wardrobe/') && pathname !== '/')
+  (!pathname.startsWith('/wardrobe/') && pathname !== '/')
 
 function AppContent() {
   const { pathname, hash } = useLocation()
@@ -260,20 +301,20 @@ function AppContent() {
         <RouteLoadBoundary key={isStage ? '/seasons' : pathname} vi={locale === 'vi'}><Routes>
           <Route path="/" element={<ConstellationLanding />} />
           <Route path="/hub" element={<Hub />} />
-          <Route path="/seasons/:origin?" element={<Suspense fallback={<p className="stage-missing page-width" role="status">{t('state.loading')}</p>}><SeasonStage /></Suspense>} />
-          <Route path="/items" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><ItemBrowser /></Suspense>} />
-          <Route path="/items/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Items /></Suspense>} />
-          <Route path="/wardrobe" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Closet /></Suspense>} />
+          <Route path="/seasons/:origin?" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><SeasonStage /></Suspense>} />
+          <Route path="/items" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><ItemBrowser /></Suspense>} />
+          <Route path="/items/:id" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Items /></Suspense>} />
+          <Route path="/wardrobe" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Closet /></Suspense>} />
           <Route path="/wardrobe/classic" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><WardrobeEditor /></Suspense>} />
-          <Route path="/spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Spirits /></Suspense>} />
-          <Route path="/spirits/:id" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><SpiritPage /></Suspense>} />
-          <Route path="/traveling-spirits" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><TravelingSpirits /></Suspense>} />
-          <Route path="/music" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MusicPlayground /></Suspense>} />
-          <Route path="/media" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><MediaSamples /></Suspense>} />
-          <Route path="/events" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Events /></Suspense>} />
-          <Route path="/archive" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Archive /></Suspense>} />
-          <Route path="/leaks" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><Intel /></Suspense>} />
-          <Route path="/news" element={<Suspense fallback={<p role="status">{t('state.loading')}</p>}><News /></Suspense>} />
+          <Route path="/spirits" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Spirits /></Suspense>} />
+          <Route path="/spirits/:id" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><SpiritPage /></Suspense>} />
+          <Route path="/traveling-spirits" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><TravelingSpirits /></Suspense>} />
+          <Route path="/music" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><MusicPlayground /></Suspense>} />
+          <Route path="/media" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><MediaSamples /></Suspense>} />
+          <Route path="/events" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Events /></Suspense>} />
+          <Route path="/archive" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Archive /></Suspense>} />
+          <Route path="/leaks" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><Intel /></Suspense>} />
+          <Route path="/news" element={<Suspense fallback={<SceneSkeleton label={t('state.loading')} />}><News /></Suspense>} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes></RouteLoadBoundary>
