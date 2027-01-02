@@ -9,6 +9,7 @@ import { estimateNextWindow, spiritRecords, travelingSpiritAt } from '../../data
 import { addDays, skyDayOf, startOfSkyDay } from '../../data/schedule/zone'
 import { treeSpiritById } from '../../data/spiritTrees/trees'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_WARDROBE } from '../../shared/config/experimental'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { Button, SectionCard, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { TimelineList } from '../almanac/TimelineList'
@@ -73,7 +74,7 @@ export function TravelingSpirits() {
                 <Link className="button button--glow" to={spiritUrl(featured)}>
                   {text(locale, `Mở cây ${featuredTree.name}`, `Open ${featuredTree.name}'s tree`)}
                 </Link>
-                {featuredWearable.length ? (
+                {SHOW_WARDROBE && featuredWearable.length ? (
                   <Link className="button button--sky" to={`/wardrobe?look=${featuredWearable.join(',')}`}>
                     {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
                   </Link>

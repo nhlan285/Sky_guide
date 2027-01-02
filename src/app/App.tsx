@@ -5,6 +5,7 @@ import { SectionCard } from '../shared/ui/primitives'
 import { RouteLoadBoundary } from '../shared/ui/RouteLoadBoundary'
 import { CalendarIcon, ExploreIcon, ItemsIcon, SearchIcon, SeasonsIcon, SoundIcon, WardrobeIcon } from '../shared/ui/Icons'
 import { playUiChime, readUiSoundEnabled, writeUiSoundEnabled } from '../shared/audio/uiChimes'
+import { SHOW_MEDIA, SHOW_MUSIC, SHOW_WARDROBE } from '../shared/config/experimental'
 import { Sky } from './scenery/Sky'
 import { ConstellationLanding } from '../features/constellation/ConstellationLanding'
 import { SkyAtmosphere } from '../features/constellation/SkyAtmosphere'
@@ -34,10 +35,16 @@ function focusLookup() {
   document.getElementById('item-query')?.focus()
 }
 
-export const moreLinks = [
-  ['/traveling-spirits', 'hub.ts'], ['/news', 'hub.news'], ['/archive', 'nav.archive'], ['/spirits', 'nav.spirits'],
-  ['/music', 'nav.music'], ['/media', 'nav.media'], ['/leaks', 'nav.leaks'], ['/about', 'nav.about'],
-] as const
+export const moreLinks = ([
+  ['/traveling-spirits', 'hub.ts'],
+  ['/news', 'hub.news'],
+  ['/archive', 'nav.archive'],
+  ['/spirits', 'nav.spirits'],
+  ...(SHOW_MUSIC ? [['/music', 'nav.music'] as const] : []),
+  ...(SHOW_MEDIA ? [['/media', 'nav.media'] as const] : []),
+  ['/leaks', 'nav.leaks'],
+  ['/about', 'nav.about'],
+] as const)
 
 function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [moreOpen, setMoreOpen] = useState(false)
@@ -78,7 +85,7 @@ function Header({ onOpenSearch }: { onOpenSearch: () => void }) {
         <NavLink to="/seasons" onClick={() => setMoreOpen(false)}>{t('nav.seasons')}</NavLink>
         <NavLink to="/events" onClick={() => setMoreOpen(false)}>{t('nav.events')}</NavLink>
         <NavLink to="/items" onClick={() => setMoreOpen(false)}>{t('nav.itemLookup')}</NavLink>
-        <NavLink to="/wardrobe" onClick={() => setMoreOpen(false)}>{t('nav.wardrobe')}</NavLink>
+        {SHOW_WARDROBE ? <NavLink to="/wardrobe" onClick={() => setMoreOpen(false)}>{t('nav.wardrobe')}</NavLink> : null}
         <div ref={more} className={`top__more${moreOpen ? ' top__more--open' : ''}`} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMoreOpen(false) }}>
           <button ref={moreButton} type="button" className={`top__more-toggle${moreLinks.some(([to]) => pathname === to || pathname.startsWith(`${to}/`)) ? ' is-current' : ''}`} aria-expanded={moreOpen} aria-controls="more-nav" onClick={() => setMoreOpen(!moreOpen)}>{t('nav.more')}</button>
           <div id="more-nav" className="top__more-menu">{moreLinks.map(([to, key]) => <NavLink key={to} to={to} onClick={() => setMoreOpen(false)}>{t(key)}</NavLink>)}</div>
@@ -129,7 +136,7 @@ function BottomTabs() {
       <NavLink to="/hub"><ExploreIcon />{t('nav.hub')}</NavLink>
       <NavLink to="/seasons"><SeasonsIcon />{t('nav.seasons')}</NavLink>
       <NavLink to="/items"><ItemsIcon />{t('nav.itemLookup')}</NavLink>
-      <NavLink to="/wardrobe"><WardrobeIcon />{t('nav.wardrobe')}</NavLink>
+      {SHOW_WARDROBE ? <NavLink to="/wardrobe"><WardrobeIcon />{t('nav.wardrobe')}</NavLink> : null}
       <NavLink to="/events"><CalendarIcon />{t('nav.eventsShort')}</NavLink>
     </nav>
   )

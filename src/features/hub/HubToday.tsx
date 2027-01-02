@@ -9,6 +9,7 @@ import { nextShard } from '../../data/schedule/shards'
 import { timelineAt } from '../../data/schedule/timeline'
 import { travelingSpiritAt } from '../../data/schedule/travelingSpirits'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_MUSIC } from '../../shared/config/experimental'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { DayRibbon, DayScene } from '../almanac/DayRibbon'
 import { activityCopy, choose, entryName, shardColour, text } from '../almanac/copy'
@@ -31,6 +32,7 @@ const kindSamples = quickKinds.map(([group, glyph]) => ({
   sample: liveItems.find(item => groupOf(item.type) === group && (group === 'emote' ? item.icon : item.picture)),
 }))
 const seasonDoorCast = castOf('season-abyss').filter(spirit => spirit.picture).slice(0, 5)
+const spiritDoorCast = castOf('season-sanctuary').filter(spirit => spirit.picture).slice(0, 5)
 const musicDoorItems = liveItems.filter(item => groupOf(item.type) === 'held' && item.picture && /harp|lyre|horn|piano|guitar|violin|flute|drum|bell|cello|ukulele/i.test(item.name)).slice(0, 4)
 const seasonCount = origins.filter(origin => origin.kind === 'season').length
 
@@ -231,16 +233,29 @@ export function HubDoors() {
         </div>
       </Link>
 
-      <Link className="scene door" style={skyVars({ id: 'season-aurora' }) as CSSProperties} to="/music">
-        <Sky drift={false} towers={false} mist={false} />
-        <h2 className="section">{t('nav.music')}</h2>
-        <p>{locale === 'vi' ? '32 nhạc cụ và 12 tiếng gọi, chơi bằng phím máy hoặc ngón tay.' : '32 instruments and 12 calls, playable by keyboard or touch.'}</p>
-        <div className="door__cast door__cast--items">
-          {musicDoorItems.map(item => (
-            <FittedPicture key={item.id} src={pictureUrl(item.picture!, 'cards')} box={item.box} />
-          ))}
-        </div>
-      </Link>
+      {SHOW_MUSIC ? (
+        <Link className="scene door" style={skyVars({ id: 'season-aurora' }) as CSSProperties} to="/music">
+          <Sky drift={false} towers={false} mist={false} />
+          <h2 className="section">{t('nav.music')}</h2>
+          <p>{locale === 'vi' ? '32 nhạc cụ và 12 tiếng gọi, chơi bằng phím máy hoặc ngón tay.' : '32 instruments and 12 calls, playable by keyboard or touch.'}</p>
+          <div className="door__cast door__cast--items">
+            {musicDoorItems.map(item => (
+              <FittedPicture key={item.id} src={pictureUrl(item.picture!, 'cards')} box={item.box} />
+            ))}
+          </div>
+        </Link>
+      ) : (
+        <Link className="scene door" style={skyVars({ id: 'season-sanctuary' }) as CSSProperties} to="/spirits">
+          <Sky drift={false} towers={false} mist={false} />
+          <h2 className="section">{t('nav.spirits')}</h2>
+          <p>{locale === 'vi' ? 'Mọi cây spirit theo từng mùa — chạm món muốn mua để tính đường mở và số ngày chạy sáp.' : 'Every seasonal spirit tree — tap what you want to tally the path and wax-run days.'}</p>
+          <div className="door__cast">
+            {spiritDoorCast.map(spirit => (
+              <FittedPicture key={spirit.id} src={pictureUrl(spirit.picture!, 'cards')} box={spirit.box} />
+            ))}
+          </div>
+        </Link>
+      )}
     </section>
   )
 }
