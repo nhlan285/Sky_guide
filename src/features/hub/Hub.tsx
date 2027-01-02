@@ -6,6 +6,7 @@ import { officialEditions } from '../../data/events/officialEditions'
 import { catalogueSummary } from '../../data/itemLookup/summary.ts'
 import type { Category } from '../../data/itemLookup/model.ts'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_MEDIA, SHOW_MUSIC, SHOW_WARDROBE } from '../../shared/config/experimental'
 import { Button, StatusBadge, TextInput } from '../../shared/ui/primitives'
 import { itemCopy } from '../items/copy.ts'
 import { CategoryGlyph } from '../items/CategoryGlyph.tsx'
@@ -42,12 +43,12 @@ export function Hub() {
   const totalCount = (catalogueSummary?.accepted ?? 1808).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US')
 
   const moreShortcuts = [
-    { to: '/wardrobe', label: t('nav.wardrobe') },
+    ...(SHOW_WARDROBE ? [{ to: '/wardrobe', label: t('nav.wardrobe') }] : []),
     { to: '/spirits', label: t('nav.spirits') },
     { to: '/traveling-spirits', label: t('hub.ts') },
     { to: '/events', label: t('nav.events') },
     { to: '/archive', label: t('nav.archive') },
-    { to: '/media', label: t('nav.media') },
+    ...(SHOW_MEDIA ? [{ to: '/media', label: t('nav.media') }] : []),
     { to: '/leaks', label: t('nav.leaks') },
     { to: '/about', label: t('nav.about') },
   ]
@@ -81,10 +82,17 @@ export function Hub() {
         <Sky drift={false} towers={false} mist={false} />
         <h2 className="section">{locale === 'vi' ? 'Sân khấu mùa' : 'Season stage'}</h2>
       </Link>
-      <Link className="scene door" to="/music">
-        <Sky drift={false} towers={false} mist={false} />
-        <h2 className="section">{t('nav.music')}</h2>
-      </Link>
+      {SHOW_MUSIC ? (
+        <Link className="scene door" to="/music">
+          <Sky drift={false} towers={false} mist={false} />
+          <h2 className="section">{t('nav.music')}</h2>
+        </Link>
+      ) : (
+        <Link className="scene door" to="/spirits">
+          <Sky drift={false} towers={false} mist={false} />
+          <h2 className="section">{t('nav.spirits')}</h2>
+        </Link>
+      )}
     </section>
   )
 

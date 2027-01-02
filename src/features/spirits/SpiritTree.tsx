@@ -9,6 +9,7 @@ import { layoutTree, paymentOf, toBuy, totalOf } from '../../data/spiritTrees/mo
 import type { NodeType, TreeSpirit, TreeVariant } from '../../data/spiritTrees/model'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { playUiChime } from '../../shared/audio/uiChimes'
+import { SHOW_WARDROBE } from '../../shared/config/experimental'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { CloseIcon } from '../../shared/ui/Icons'
 import { Button } from '../../shared/ui/primitives'
@@ -209,15 +210,17 @@ export function SpiritTree({
             ) : null}
             <button
               type="button"
-              className="button button--quiet"
+              className={SHOW_WARDROBE ? 'button button--quiet' : 'button button--glow'}
               disabled={!left.length || buying.length === left.length}
               onClick={() => update({ ...marks, wanted: [...new Set([...marks.wanted, ...left.map(({ itemId }) => itemId)])] })}
             >
               {text(locale, 'Chọn cả cây', 'Pick the whole tree')}
             </button>
-            <Link className="button button--glow" to={wardrobeTo}>
-              {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
-            </Link>
+            {SHOW_WARDROBE ? (
+              <Link className="button button--glow" to={wardrobeTo}>
+                {text(locale, 'Mặc thử bộ này', 'Try this outfit')}
+              </Link>
+            ) : null}
           </div>
           {stageCalcOpen && hasAnyNeed ? (
             <div className="candle-calc-pop" role="region" aria-label={text(locale, 'Tính ngày chạy sáp', 'Wax-run calculator')}>

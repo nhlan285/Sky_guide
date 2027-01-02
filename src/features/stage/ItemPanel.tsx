@@ -6,6 +6,7 @@ import { itemsBySpirit, originById, spiritById } from '../../data/live/catalog'
 import type { LiveItem } from '../../data/live/catalog'
 import { canWear } from '../../data/live/wear'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_MUSIC, SHOW_WARDROBE } from '../../shared/config/experimental'
 import { CandleIcon, CloseIcon } from '../../shared/ui/Icons'
 import { ItemCard, ItemPicture, SpiritFace } from './ItemCard'
 import { skyVars } from './skies'
@@ -34,8 +35,8 @@ export function ItemPanel({ item: initialItem, onClose }: { item: LiveItem; onCl
     item.dye && say(locale, 'Nhuộm màu được', 'Can be dyed'),
   ].filter((note): note is string => typeof note === 'string')
 
-  const wearable = canWear(item)
-  const playable = Boolean(item.instrument)
+  const wearable = SHOW_WARDROBE && canWear(item)
+  const playable = SHOW_MUSIC && Boolean(item.instrument)
   const hasPrimary = wearable || playable
 
   return (
@@ -110,11 +111,11 @@ export function ItemPanel({ item: initialItem, onClose }: { item: LiveItem; onCl
             {wearable ? <Link className="button button--glow" to={`/wardrobe?item=${item.id}`} onClick={onClose}>{say(locale, 'Mặc thử', 'Try it on')}</Link> : null}
             {playable ? <Link className={`button${wearable ? '' : ' button--glow'}`} to={`/music?instrument=${item.id}`} onClick={onClose}>{say(locale, 'Chơi thử', 'Play it')}</Link> : null}
             {item.legacy ? (
-              <Link className={`button${hasPrimary ? ' button--quiet' : ''}`} to={`/items/${item.legacy}${pathname === '/items' ? search : ''}`} onClick={onClose}>
+              <Link className={`button${hasPrimary ? ' button--quiet' : ' button--glow'}`} to={`/items/${item.legacy}${pathname === '/items' ? search : ''}`} onClick={onClose}>
                 {say(locale, 'Xem trong cây', 'See details & tree')}
               </Link>
             ) : item.wiki ? (
-              <a className={`button${hasPrimary ? ' button--quiet' : ''}`} href={item.wiki} target="_blank" rel="noopener noreferrer">
+              <a className={`button${hasPrimary ? ' button--quiet' : ' button--glow'}`} href={item.wiki} target="_blank" rel="noopener noreferrer">
                 {say(locale, 'Xem trên Sky Wiki', 'Open on Sky Wiki')}
               </a>
             ) : null}

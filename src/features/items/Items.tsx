@@ -10,6 +10,7 @@ import { fileUrl, illustrate, itemIcon } from '../../data/itemIcons/icons.ts'
 import { imageSources } from '../../data/itemLookup/media.ts'
 import { itemByLegacy, itemsBySpirit, originById, pictureUrl, spiritById } from '../../data/live/catalog'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_MUSIC, SHOW_WARDROBE } from '../../shared/config/experimental'
 import { FittedPicture } from '../../shared/ui/FittedPicture'
 import { CandleIcon } from '../../shared/ui/Icons'
 import { SectionCard } from '../../shared/ui/primitives'
@@ -132,18 +133,18 @@ function ItemDetail({ entry, search }: { entry: LookupEntry; search: string }) {
             </p>
 
             <div className="item-detail__actions">
-              {canWear ? (
+              {SHOW_WARDROBE && canWear ? (
                 <Link className="button button--glow" to={`/wardrobe?item=${entry.id}`}>
                   {vi ? 'Mặc thử trong tủ đồ' : 'Try it on in the wardrobe'}
                 </Link>
               ) : null}
-              {musicInstrument ? (
-                <Link className={`button ${canWear ? 'button--sky' : 'button--glow'}`} to={`/music?instrument=${entry.id}`}>
+              {SHOW_MUSIC && musicInstrument ? (
+                <Link className={`button ${SHOW_WARDROBE && canWear ? 'button--sky' : 'button--glow'}`} to={`/music?instrument=${entry.id}`}>
                   {vi ? 'Chơi thử nhạc cụ' : 'Play this instrument'}
                 </Link>
               ) : null}
               {liveOrigin ? (
-                <Link className="button button--sky" to={liveSpirit ? `/seasons/${liveOrigin.id}?spirit=${liveSpirit.id}` : `/seasons/${liveOrigin.id}`}>
+                <Link className={`button ${(SHOW_WARDROBE && canWear) || (SHOW_MUSIC && musicInstrument) ? 'button--sky' : 'button--glow'}`} to={liveSpirit ? `/seasons/${liveOrigin.id}?spirit=${liveSpirit.id}` : `/seasons/${liveOrigin.id}`}>
                   {vi ? 'Xem trên sân khấu mùa' : 'See on the season stage'}
                 </Link>
               ) : null}
