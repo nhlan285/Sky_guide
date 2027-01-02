@@ -6,6 +6,7 @@ import { wornById } from '../../data/live/wear'
 import { skyDayOf } from '../../data/schedule/zone'
 import { lookUrl, tidyLook } from '../closet/look'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SHOW_WARDROBE } from '../../shared/config/experimental'
 import { Cast } from './Cast'
 import { ItemPanel } from './ItemPanel'
 import { GroupChips, ItemGrid, SpiritFaces } from './ItemTray'
@@ -75,8 +76,8 @@ function Stage() {
     <section className={`tray${all ? ' tray--all' : ''}`} aria-label={say(locale, 'Món đồ', 'Items')}>
       <div className="tray__head">
         <div aria-live="polite"><h2 className="panel-title">{all ? say(locale, 'Mọi món', 'Every item') : spirit?.name ?? say(locale, 'Món không thuộc spirit nào', 'Items without a spirit')}</h2>
-          <p>{all ? count(found.length) : `${count(found.length)}${say(locale, ', chạm một món để xem giá và mặc thử', ', tap one for its price and to try it on')}`}</p></div>
-        {set.length > 1 ? <Link className="button button--glow" to={lookUrl(set)}>{say(locale, 'Mặc thử cả bộ', 'Try the whole set')}</Link> : null}
+          <p>{all ? count(found.length) : `${count(found.length)}${SHOW_WARDROBE ? say(locale, ', chạm một món để xem giá và mặc thử', ', tap one for its price and to try it on') : say(locale, ', chạm một món để xem giá và chi tiết', ', tap one for its price and details')}`}</p></div>
+        {SHOW_WARDROBE && set.length > 1 ? <Link className="button button--glow" to={lookUrl(set)}>{say(locale, 'Mặc thử cả bộ', 'Try the whole set')}</Link> : null}
         {!all && rest.length ? <button type="button" className="tray__loose" aria-pressed={!spirit} onClick={() => change({ spirit: spirit ? loose : null })}>{say(locale, `Món khác (${rest.length})`, `Other items (${rest.length})`)}</button> : null}
         {toggle}
       </div>

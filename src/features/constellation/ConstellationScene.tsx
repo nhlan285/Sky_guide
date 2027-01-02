@@ -3,11 +3,27 @@ import type { CSSProperties, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { playUiChime } from '../../shared/audio/uiChimes'
+import { SHOW_MUSIC, SHOW_WARDROBE } from '../../shared/config/experimental'
 import { clusters, compositionForViewport, destinations } from './celestialAtlas'
-import type { FeatureId } from './celestialAtlas'
+import type { CompositionName, FeatureId } from './celestialAtlas'
 import { CelestialCluster } from './CelestialCluster'
 import { useTheme } from './useTheme.tsx'
 import { useSkyNavigation } from './useSkyNavigation'
+
+// Symmetric 4-constellation celestial arch used when experimental Wardrobe & Music constellations are hidden.
+const symmetricFourPositions: Record<CompositionName, Partial<Record<FeatureId, readonly [number, number]>>> = {
+  wide: { ts: [.14, .37], items: [.32, .18], seasons: [.68, .18], news: [.86, .37] },
+  desktop: { ts: [.14, .37], items: [.32, .18], seasons: [.68, .18], news: [.86, .37] },
+  tablet: { ts: [.15, .36], items: [.33, .17], seasons: [.67, .17], news: [.85, .36] },
+  portrait: { ts: [.26, .16], items: [.74, .16], seasons: [.26, .34], news: [.74, .34] },
+  landscape: { ts: [.14, .56], items: [.36, .74], seasons: [.64, .74], news: [.86, .56] },
+  compact: { ts: [.22, .46], items: [.78, .46], seasons: [.22, .8], news: [.78, .8] },
+}
+
+const visibleClusters = clusters.filter(cluster =>
+  (cluster.id !== 'wardrobe' || SHOW_WARDROBE) && (cluster.id !== 'music' || SHOW_MUSIC),
+)
+const useSymmetricFour = !SHOW_WARDROBE && !SHOW_MUSIC
 
 export function ConstellationScene() {
   const container = useRef<HTMLDivElement>(null)
@@ -37,9 +53,10 @@ export function ConstellationScene() {
   return (
     <div ref={container} className={`constellation-scene constellation-scene--${layout.name}${selected ? ' is-departing' : ''}`} style={{ ...style, '--cluster-width': `${layout.clusterWidth}px`, '--cluster-height': `${layout.clusterHeight}px` } as CSSProperties}>
       <nav className="constellation-navigation" aria-label={t('landing.navigation')}>
-        {clusters.map(cluster => {
+        {visibleClusters.map(cluster => {
           const feature = cluster.id
-          const [x, y] = layout.clusters[feature]
+          const custom = useSymmetricFour ? symmetricFourPositions[layout.name][feature] : undefined
+          const [x, y] = custom ? [custom[0] * size.width, custom[1] * size.height] : layout.clusters[feature]
           const to = destinations[feature]
           return <Link key={feature} to={to} className={`celestial-cluster${selected === feature ? ' is-selected' : ''}`}
             style={{ left: x, top: y }} onClick={event => enter(event, to, feature)}>
