@@ -27,6 +27,20 @@ export function skyOf({ id }: Pick<LiveOrigin, 'id'>): Sky {
   return skies[own[id] ?? names[[...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % names.length]]
 }
 
+/** CSS variables for a season's sky and its derived cloud colours. */
+export function skyVars(origin: Pick<LiveOrigin, 'id'>): Record<string, string> {
+  const [top, middle, low, glow, ground] = skyOf(origin)
+  return {
+    '--sky-top': top,
+    '--sky-middle': middle,
+    '--sky-low': low,
+    '--sky-glow': glow,
+    '--sky-ground': ground,
+    '--cloud-light': `color-mix(in srgb, ${glow} 72%, #fff)`,
+    '--cloud-shade': `color-mix(in srgb, ${middle} 74%, ${low})`,
+  }
+}
+
 /** Places emblems on the arc: `step` counts from the middle, `reach` is how many stand on each side. Percent across, 0 to 1 down. */
 export function onArc(step: number, reach: number): { x: number; y: number } {
   const angle = step / (reach + .25) * 1.32

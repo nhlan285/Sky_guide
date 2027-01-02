@@ -1,11 +1,15 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Sky } from '../../app/scenery/Sky'
 import { castOf, items, originById, originsOfKind, spiritById } from '../../data/live/catalog'
 import type { LiveItem, LiveOrigin } from '../../data/live/catalog'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { SearchIcon } from '../../shared/ui/Icons'
 import { ItemPanel } from './ItemPanel'
 import { GroupChips, ItemGrid, SpiritFaces } from './ItemTray'
 import { Emblem, OriginPicker } from './OriginPicker'
+import { skyVars } from './skies'
 import { foldText, groupOf, groups, kindName, originLabel, say, searchText } from './words'
 import { usesOldFilters } from './oldFilters'
 
@@ -29,17 +33,39 @@ export function findItems(pool: readonly LiveItem[], query: string): readonly Li
   return [...found.filter(item => foldText(item.name).startsWith(first)), ...found.filter(item => !foldText(item.name).startsWith(first))]
 }
 
-/** A strip of season emblems, so the usual choice is one tap away. */
+/** A horizon rail of season emblems, so the usual choice is one tap away. */
 export function OriginStrip({ chosen, onChoose, onMore }: { chosen: LiveOrigin | undefined; onChoose: (id: string | null) => void; onMore: () => void }) {
   const { locale } = useLocale(), strip = useRef<HTMLDivElement>(null), listed = !chosen || chosen.kind === 'season' ? originsOfKind('season') : originsOfKind(chosen.kind)
   useEffect(() => {
-    const row = strip.current, item = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    const row = strip.current, item = row?.querySelector<HTMLElement>('[aria-current="true"]')
     if (row && item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2
   }, [chosen?.id])
-  return <div className="origin-strip"><div ref={strip} className="origin-strip__row" role="group" aria-label={kindName(chosen?.kind ?? 'season', locale, true)}>
-    <button type="button" className="origin-strip__all" aria-pressed={!chosen} onClick={() => onChoose(null)}>{say(locale, 'Mọi nơi', 'Anywhere')}</button>
-    {listed.map(origin => <button key={origin.id} type="button" aria-pressed={chosen?.id === origin.id} onClick={() => onChoose(chosen?.id === origin.id ? null : origin.id)}><Emblem origin={origin} /><span>{originLabel(origin)}</span></button>)}
-  </div><button type="button" className="button button--quiet" onClick={onMore}>{say(locale, 'Vùng đất, sự kiện, cửa hàng', 'Realms, events, shops')}</button></div>
+  return (
+    <nav className="rail" aria-label={kindName(chosen?.kind ?? 'season', locale, true)}>
+      <div ref={strip} className="rail__track">
+        <button type="button" className="rail__item rail__all" aria-current={!chosen ? 'true' : undefined} onClick={() => onChoose(null)}>
+          <span className="emblem emblem--letter" aria-hidden="true">✦</span>
+          <span>{say(locale, 'Mọi nơi', 'Anywhere')}</span>
+        </button>
+        {listed.map(origin => (
+          <button
+            key={origin.id}
+            type="button"
+            className="rail__item"
+            aria-current={chosen?.id === origin.id ? 'true' : undefined}
+            onClick={() => onChoose(chosen?.id === origin.id ? null : origin.id)}
+          >
+            <Emblem origin={origin} />
+            <span>{originLabel(origin)}</span>
+          </button>
+        ))}
+        <button type="button" className="rail__item rail__more" onClick={onMore}>
+          <span className="emblem emblem--letter" aria-hidden="true">⋯</span>
+          <span>{say(locale, 'Nơi khác', 'Other')}</span>
+        </button>
+      </div>
+    </nav>
+  )
 }
 
 export function ItemBrowser() {
@@ -60,16 +86,60 @@ export function ItemBrowser() {
   }, [params, setParams])
   const pool = useMemo(() => everything.filter(item => (!origin || item.origin === origin.id) && (!spirit || item.spirit === spirit.id)), [origin, spirit])
   const found = useMemo(() => findItems(group ? pool.filter(item => groupOf(item.type) === group) : pool, slowQuery), [pool, group, slowQuery])
-  return <div className="browser">
-    <div className="page-intro"><h1 id="page-title" tabIndex={-1}>{say(locale, 'Món đồ', 'Items')}</h1><p>{say(locale, 'Chọn mùa, chọn khuôn mặt spirit, rồi nhìn ảnh mà tìm.', 'Pick a season, pick a spirit by its face, then find it by eye.')}</p></div>
-    <input id="item-query" className="tray__search browser__search" type="search" value={query} onChange={event => change({ q: event.target.value })} placeholder={say(locale, 'Tên món, spirit, mùa hoặc loại', 'Item, spirit, season or kind')} aria-label={say(locale, 'Tìm món đồ', 'Search items')} />
-    <OriginStrip chosen={origin} onChoose={id => change({ origin: id, by: null })} onMore={() => setPicking(true)} />
-    {cast.length ? <SpiritFaces spirits={cast} chosen={spirit?.id ?? null} onChoose={id => change({ by: id })} /> : null}
-    <GroupChips items={pool} chosen={group} onChoose={next => change({ type: next })} />
-    <p className="browser__count" role="status">{say(locale, `${found.length.toLocaleString('vi')} món`, `${found.length.toLocaleString('en')} ${found.length === 1 ? 'item' : 'items'}`)}{spirit ? say(locale, ` của ${spirit.name}`, ` from ${spirit.name}`) : origin ? say(locale, ` trong ${origin.name}`, ` in ${origin.name}`) : ''}</p>
-    <ItemGrid items={found} listKey={`list ${params}`} showSpirit={!spirit} onOpen={setOpen}
-      empty={<><p>{say(locale, 'Không thấy món nào. Thử từ khác, hoặc bỏ bớt bộ lọc.', 'Nothing found. Try another word or fewer filters.')}</p><button type="button" className="button button--quiet" onClick={() => setParams(new URLSearchParams(), { replace: true })}>{say(locale, 'Bỏ mọi bộ lọc', 'Clear every filter')}</button></>} />
-    {open ? <ItemPanel item={open} onClose={() => setOpen(null)} /> : null}
-    {picking ? <OriginPicker chosen={origin?.id ?? null} allLabel={say(locale, 'Mọi nơi', 'Anywhere')} onChoose={id => change({ origin: id, by: null })} onClose={() => setPicking(false)} /> : null}
-  </div>
+
+  return (
+    <div className="browser">
+      <section className="scene scene--melts lookup" style={origin ? skyVars(origin) as CSSProperties : undefined}>
+        <Sky />
+        <div className="intro lookup__row">
+          <div>
+            <h1 id="page-title" className="title" tabIndex={-1}>{say(locale, 'Món đồ', 'Items')}</h1>
+            <p>{say(locale, 'Chọn mùa, chọn khuôn mặt spirit, rồi nhìn ảnh mà tìm.', 'Pick a season, pick a spirit by its face, then find it by eye.')}</p>
+          </div>
+          <label className="big-find" htmlFor="item-query">
+            <SearchIcon />
+            <input
+              id="item-query"
+              type="search"
+              value={query}
+              onChange={event => change({ q: event.target.value })}
+              placeholder={say(locale, 'Tên món, spirit, mùa hoặc loại', 'Item, spirit, season or kind')}
+              aria-label={say(locale, 'Tìm món đồ', 'Search items')}
+            />
+          </label>
+        </div>
+        <OriginStrip chosen={origin} onChoose={id => change({ origin: id, by: null })} onMore={() => setPicking(true)} />
+      </section>
+
+      <div className="ground ground--items">
+        <div className="bar">
+          {cast.length ? <SpiritFaces spirits={cast} chosen={spirit?.id ?? null} onChoose={id => change({ by: id })} /> : null}
+          <GroupChips items={pool} chosen={group} onChoose={next => change({ type: next })} showCount />
+          <p className={query || spirit || !origin ? 'browser__count' : 'sr-only'} role="status">
+            {say(locale, `${found.length.toLocaleString('vi')} món`, `${found.length.toLocaleString('en')} ${found.length === 1 ? 'item' : 'items'}`)}
+            {spirit ? say(locale, ` của ${spirit.name}`, ` from ${spirit.name}`) : origin ? say(locale, ` trong ${origin.name}`, ` in ${origin.name}`) : ''}
+          </p>
+        </div>
+
+        <ItemGrid
+          items={found}
+          listKey={`list ${params}`}
+          showSpirit={!spirit}
+          onOpen={setOpen}
+          empty={
+            <div className="empty">
+              <h2 className="panel-title">{query ? say(locale, `Chưa thấy món nào tên “${query}”`, `Nothing found for “${query}”`) : say(locale, 'Không có món nào khớp bộ lọc này', 'No items match these filters')}</h2>
+              <p>{say(locale, 'Thử tên ngắn hơn, hoặc bỏ bớt bộ lọc rồi tìm bằng hình.', 'Try a shorter word, or clear filters and browse by sight.')}</p>
+              <button type="button" className="button button--quiet" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                {say(locale, 'Bỏ mọi bộ lọc', 'Clear every filter')}
+              </button>
+            </div>
+          }
+        />
+      </div>
+
+      {open ? <ItemPanel item={open} onClose={() => setOpen(null)} /> : null}
+      {picking ? <OriginPicker chosen={origin?.id ?? null} allLabel={say(locale, 'Mọi nơi', 'Anywhere')} onChoose={id => change({ origin: id, by: null })} onClose={() => setPicking(false)} /> : null}
+    </div>
+  )
 }

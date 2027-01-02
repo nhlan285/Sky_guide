@@ -1,31 +1,31 @@
-import { memo, useRef } from 'react'
+import { useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Sky } from '../../app/scenery/Sky'
 import { originsOfKind } from '../../data/live/catalog'
 import type { LiveOrigin } from '../../data/live/catalog'
 import { useLocale } from '../../shared/i18n/useLocale'
 import { Emblem } from './OriginPicker'
-import { onArc, skyOf } from './skies'
+import { onArc, skyVars } from './skies'
 import { useScreen } from './useScreen'
 import { originLabel, say } from './words'
 
-/** The same scattered stars on every visit. */
-const stars = (() => {
-  let seed = 7
-  const next = () => (seed = seed * 16807 % 2147483647) / 2147483647
-  return Array.from({ length: 130 }, () => ({ x: next() * 1440, y: next() * 420, size: .5 + next() * 1.3, light: .2 + next() * .6 }))
-})()
-const Stars = memo(function Stars() {
-  return <svg className="scene__stars" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">{stars.map(({ x, y, size, light }, index) => <circle key={index} cx={x.toFixed(1)} cy={y.toFixed(1)} r={size.toFixed(2)} fill="#fff" opacity={light.toFixed(2)} />)}</svg>
-})
-
-export function Scene({ origin, children, className = '' }: { origin: LiveOrigin; children: ReactNode; className?: string }) {
-  const [top, middle, low, glow, ground] = skyOf(origin)
-  return <div className={`scene ${className}`} style={{ '--sky-top': top, '--sky-middle': middle, '--sky-low': low, '--sky-glow': glow, '--sky-ground': ground } as CSSProperties}>
-    <Stars />
-    <div className="scene__moon" aria-hidden="true" /><div className="scene__mist" aria-hidden="true" /><div className="scene__ground" aria-hidden="true" />
-    {children}
-  </div>
+export function Scene({ origin, children, className = '', drift = true, towers = true, mist = true }: {
+  origin: LiveOrigin
+  children: ReactNode
+  className?: string
+  drift?: boolean
+  towers?: boolean
+  mist?: boolean
+}) {
+  return (
+    <div className={`scene ${className}`} style={skyVars(origin) as CSSProperties}>
+      <Sky drift={drift} towers={towers} mist={mist}>
+        <div className="stage__moon" />
+      </Sky>
+      {children}
+    </div>
+  )
 }
 
 const reaches = { phone: 2, tablet: 3, desktop: 5 }

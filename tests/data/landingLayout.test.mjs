@@ -40,7 +40,7 @@ test('six unique clusters contain bounded local stars, valid edges and original 
 })
 
 test('every responsive composition keeps all six required destinations', () => {
-  assert.deepEqual(new Set(Object.values(destinations)), new Set(['/items', '/events', '/traveling-spirits', '/news', '/music', '/wardrobe']))
+  assert.deepEqual(new Set(Object.values(destinations)), new Set(['/items', '/events', '/seasons', '/news', '/music', '/wardrobe']))
   for (const preset of Object.values(compositions)) assert.deepEqual(Object.keys(preset.clusters).sort(), [...features].sort())
 })
 

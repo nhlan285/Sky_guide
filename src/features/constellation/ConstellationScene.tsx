@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../shared/i18n/useLocale'
+import { playUiChime } from '../../shared/audio/uiChimes'
 import { clusters, compositionForViewport, destinations } from './celestialAtlas'
 import type { FeatureId } from './celestialAtlas'
 import { CelestialCluster } from './CelestialCluster'
@@ -29,6 +30,7 @@ export function ConstellationScene() {
     // Preserve standard link behavior for modified clicks and new tabs.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    playUiChime('star')
     travel(to, () => setSelected(feature))
   }
   const style = { '--constellation-visibility': visual.constellationVisibility } as CSSProperties
@@ -49,7 +51,7 @@ export function ConstellationScene() {
       <div className="landing-identity" style={{ left: layout.title[0], top: layout.title[1], width: layout.titleWidth, height: layout.titleHeight }}>
         <h1 id="page-title" tabIndex={-1}>{t('landing.title')}</h1>
         <p>{t('landing.subtitle')}</p>
-        <Link to="/hub" className="landing-enter" onClick={event => enter(event, '/hub', 'hub')}>{t('landing.enter')} <span aria-hidden="true">↗</span></Link>
+        <Link to="/hub" className="button button--glow landing-enter" onClick={event => enter(event, '/hub', 'hub')}>{t('landing.enter')}</Link>
       </div>
     </div>
   )
